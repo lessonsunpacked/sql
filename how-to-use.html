@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Introduction to SQL with MySQL textbook by Ethan Akarapunchai."><meta name="author" content="Ethan Akarapunchai"><title>How to Use This Book</title><link rel="stylesheet" href="assets/css/chapter.css?v=f559cbf7959e"><script src="assets/js/chapter.js?v=5c327e3b4a3c" defer></script></head>
+<body><a class="skip-link" href="#lesson">Skip to content</a><header class="course-header"><div><span class="course-title">Introduction to SQL with MySQL</span></div></header><div class="book-layout"><aside class="book-sidebar"><details class="contents-panel" open><summary>Contents</summary><nav aria-label="Textbook contents"><a class="contents-link" href="index.html">Table of Contents</a><section class="sidebar-unit"><h2>Before You Begin</h2><ul><li><a class="front-matter-link" href="cover.html">Cover</a></li><li><a class="front-matter-link" href="copyright-and-licensing.html">Copyright and Licensing</a></li><li><a class="front-matter-link" href="dedication.html">Dedication</a></li><li><a class="front-matter-link" href="preface.html">Preface</a></li><li><a class="front-matter-link" href="how-to-use.html" aria-current="page">How to Use This Book</a></li></ul></section><section class="sidebar-unit"><h2>Chapters</h2><ul><li><a href="chapter-01.html"><span class="sidebar-number">1</span><span>Getting Started with VS Code and MySQL</span></a></li><li><a href="chapter-02.html"><span class="sidebar-number">2</span><span>Introduction to Relational Databases</span></a></li><li><a href="chapter-03.html"><span class="sidebar-number">3</span><span>Database Design</span></a></li><li><a href="chapter-04.html"><span class="sidebar-number">4</span><span>Exploring the Lakeview Database</span></a></li><li><a href="chapter-05.html"><span class="sidebar-number">5</span><span>Creating and Managing Tables</span></a></li><li><a href="chapter-06.html"><span class="sidebar-number">6</span><span>Retrieving, Filtering, and Sorting Data</span></a></li><li><a href="chapter-07.html"><span class="sidebar-number">7</span><span>Aggregate Functions and Grouping</span></a></li><li><a href="chapter-08.html"><span class="sidebar-number">8</span><span>Joining Related Tables</span></a></li><li><a href="chapter-09.html"><span class="sidebar-number">9</span><span>Subqueries and Set Operations</span></a></li><li><a href="chapter-10.html"><span class="sidebar-number">10</span><span>Transactions and Data Integrity</span></a></li><li><a href="chapter-11.html"><span class="sidebar-number">11</span><span>Views, Indexes, and Database Objects</span></a></li><li><a href="chapter-12.html"><span class="sidebar-number">12</span><span>Database Security and User Permissions</span></a></li><li><a href="chapter-13.html"><span class="sidebar-number">13</span><span>SQL Functions, Stored Procedures, and Triggers</span></a></li></ul></section><section class="sidebar-unit"><h2>Appendices</h2><ul><li><a href="appendix-a.html">Appendix A — Sakila Streaming Startup Project</a></li></ul></section><p><a class="contents-link" href="references.html">References</a></p><p><a class="contents-link" href="about-the-author.html">About the Author</a></p></nav></details></aside><div class="reading-pane"><main id="lesson" class="lesson-content"><h1>How to Use This Book</h1>
+<p>If you’re studying on your own, begin with Chapter 1 and follow the chapters in order. If you’re taking a course, follow your instructor’s reading and assignment sequence.</p>
+<h2>Who this book is for</h2>
+<p>The book assumes no prior SQL or database experience. Basic computer skills include opening folders, saving files, and installing software. New terms are defined alongside concrete records and examples so that their meaning can be related to the data being studied.</p>
+<h2>How the chapters progress</h2>
+<ul>
+<li><strong>Chapter 1</strong> prepares VS Code, SQLTools, and MySQL, then loads and previews the supplied Lakeview database. Follow the prepared commands; no prior SQL is assumed.</li>
+<li><strong>Chapter 2</strong> explains database vocabulary using the records you have opened.</li>
+<li><strong>Chapter 3</strong> develops a database design from requirements and refines it through normalization.</li>
+<li><strong>Chapter 4</strong> examines the complete Lakeview College database, its field definitions, relationships, and ERD as a reference for SQL.</li>
+<li><strong>Chapters 5–13</strong> build SQL skills, beginning with tables and data changes, then queries, transactions, database objects, permissions, and stored routines.</li>
+</ul>
+<h2>Which database goes with each activity?</h2>
+<table>
+<thead>
+<tr>
+<th>Database</th>
+<th>What the records describe</th>
+<th>When you use it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Lakeview College</strong></td>
+<td>A fictional college with students, instructors, course sections, and enrollments</td>
+<td>Follow the textbook examples and video walkthroughs here. Return to Lakeview for the independent labs.</td>
+</tr>
+<tr>
+<td><strong>Chinook</strong></td>
+<td>A digital music store with artists, albums, tracks, customers, and invoices</td>
+<td>Beginning in Chapter 5, use Chinook for the guided lessons. You’ll practice the chapter’s skill with a different set of records.</td>
+</tr>
+<tr>
+<td><strong>Sakila</strong></td>
+<td>A DVD rental business with films, customers, rentals, and payments</td>
+<td>If your course assigns the <a href="appendix-a.html">term project</a>, use Sakila to recommend a film collection and a market for a streaming startup to test.</td>
+</tr>
+</tbody></table>
+<h2>Using the chapter files</h2>
+<p>Chapter 1 sets up Lakeview. Keep that database as you move through the book. Some illustrations show just the columns or records needed to explain an example.</p>
+<p>Starting in Chapter 5, download <strong>Lesson and lab files</strong> from the chapter’s resource panel and work through the activities in this order, unless your instructor gives you a different sequence.</p>
+<ol>
+<li><strong>Follow the walkthrough in Lakeview.</strong> Read the example or watch the video. Use the walkthrough starter to try the SQL at each practice pause, then compare your result with the one shown.</li>
+<li><strong>Practice with the lesson files in Chinook.</strong> Open the lesson starter and use the same skill to answer a question about the music store.</li>
+<li><strong>Apply the skill with the lab files in Lakeview.</strong> Open the lab starter and work through the college’s task independently. Follow your instructor’s directions for what to submit.</li>
+</ol>
+<p>Keep the book&#39;s SQL files in one local folder named <code>sql-scripts</code>. The folder stores your saved commands. MySQL stores the database separately. Chapter 1 explains how these parts work together.</p>
+<h2>Notation used in this book</h2>
+<p>The notation below distinguishes interface labels, model elements, and stored values. Chapter 2 introduces the database terms in context.</p>
+<ul>
+<li><strong>Button and menu names:</strong> Bold, using the label shown on screen: <strong>Copy</strong>, <strong>Extensions</strong>, or <strong>File → Open Folder</strong>.</li>
+<li><strong>Entity name:</strong> A singular name starting with a capital letter: Student.</li>
+<li><strong>Table name:</strong> The exact table name in code formatting: <code>students</code>.</li>
+<li><strong>Column name:</strong> The exact column name in code formatting: <code>student_name</code>.</li>
+<li><strong>Value in a paragraph:</strong> Italics: <em>Maya Patel</em>.</li>
+<li><strong>Value in a table:</strong> Regular text: Maya Patel.</li>
+<li><strong>Values in SQL code:</strong> Text values appear in single quotation marks, such as <code>&#39;Maya Patel&#39;</code>. Numeric values appear without quotation marks, such as <code>101</code> or <code>3.50</code>. The quotation marks mark the beginning and end of text; they are not part of the stored value.</li>
+</ul>
+<p>Code formatting also identifies filenames, settings, and SQL commands. Inline expressions can document a concept without constituting a complete executable statement. The accompanying instructions and complete code blocks identify what should be run.</p>
+<h2>How to work through examples</h2>
+<ol>
+<li><strong>Read the question and starting data.</strong> Identify what the example is trying to find or change.</li>
+<li><strong>Predict the result.</strong> Use the small tables to work out which records should appear and what one result row represents.</li>
+<li><strong>Run the intended statements.</strong> Follow the chapter&#39;s connection, starting-data, and execution-order instructions.</li>
+<li><strong>Compare and explain.</strong> Check the values and row count, then explain why the query produced them.</li>
+<li><strong>Save your script.</strong> Keep the statements so you can reopen, review, and adapt them later.</li>
+</ol>
+<p>Each query’s output appears directly below its code. Result tables display all their rows as part of the page.</p>
+<p>A difference between an expected and observed result calls for checking the selected database, starting data, query conditions, and ordering. Successful execution confirms that a statement was accepted, whereas comparison with the question establishes whether it produced the intended result. Correct source records should be preserved while a query error is investigated.</p>
+<h2>Checks, answers, and illustrations</h2>
+<p>Try each self-check before opening its answer. Select the question or answer control to reveal the explanation. Compare the answer with your reasoning, then revisit the relevant table or example if needed.</p>
+<p>Figures are numbered by chapter: Figure 1-1 is the first figure in Chapter 1, and Figure 2-1 starts the sequence in Chapter 2. References in the paragraphs link to the matching labeled figure.</p>
+<p>Select an illustration to open a larger view when you need to inspect labels or relationship symbols. Use <strong>Actual size</strong> to inspect a detailed image, or <strong>Open original image</strong> to view it in a separate tab. Your instructor provides graded assignments, project requirements, and submission instructions separately. Each lab or project introduces its required database and setup files.</p>
+<h2>Set Up and Reset the Lakeview Database</h2>
+<p>Chapter 1 walks you through creating and loading <code>lakeview</code> with two supplied scripts. Run them in this order:</p>
+<ol>
+<li><strong><code>lakeview-schema.sql</code></strong> creates the database if it is missing and creates its six tables, columns, keys, and constraints. When run again, it resets the textbook tables and named demonstration objects.</li>
+<li><strong><code>lakeview-data.sql</code></strong> populates those tables with the full set of fictional records. When run again, it replaces their sample rows with the documented starting data.</li>
+</ol>
+<p>See <a href="chapter-01.html#lakeview-setup">Chapter 1 — Load the full Lakeview database</a> for the downloads and step-by-step instructions. Later examples depend on their specified starting states, including accepted transaction changes carried into subsequent chapters. Retain a correct dataset throughout the sequence; a reset is a recovery procedure for an incorrect practice copy.</p>
+<p>These scripts replace changes you have made to the textbook tables and demonstration objects. Keep any work you need before resetting. A reset is not a way to save or back up your work.</p>
+<p>A saved <code>.sql</code> file preserves instructions, while the database holds the current rows resulting from their execution. Retain your scripts and complete each transaction exercise before beginning another chapter or performing a reset.</p>
+<h2>Software Used in This Book</h2>
+<p>The examples use MySQL 8.4 LTS and the following tools. An <strong>extension</strong> adds features to VS Code.</p>
+<ul>
+<li><strong>MySQL</strong> is the database management system (DBMS). It stores and manages the databases and executes SQL statements.</li>
+<li><strong>Visual Studio Code (VS Code)</strong> is the code editor. You use it to write and save SQL scripts.</li>
+<li><strong>SQLTools and its MySQL driver</strong> are VS Code extensions. SQLTools lets you run SQL statements and view results in VS Code. The MySQL driver enables SQLTools to connect to a MySQL server.</li>
+</ul>
+<p>Chapter 1 provides the installation, connection, and full-dataset import procedure. With this environment established, the later explanations can be examined against an actual database.</p>
+<p>Syntax and behavior can differ among database systems, and software interfaces can vary between releases. The named settings and purposes of the steps remain the basis for following the procedure. Chapter 1 links the relevant official installation instructions.</p>
+<h2>Team term project</h2>
+<p>If your course assigns the team project, start Discovery after Chapter 4 and Query Design after Chapter 8. <a href="appendix-a.html">Open Appendix A — Sakila Streaming Startup Project</a>.</p>
+<h2 id="teaching-with-this-book">Teaching with this book</h2>
+
+<p>Considering this book for your course? Use the <a href="contact.html">contact form</a> to request teaching permission and any instructor materials you need. Ethan Akarapunchai reviews each request and shares approved materials privately. See <a href="copyright-and-licensing.html">Copyright and Licensing</a> for the terms.</p>
+<p>You may reorder chapters to suit your course and its learning objectives. When moving a chapter earlier, check which skills students will need and which records its examples expect. For instance, a report that counts enrollments by department uses both grouping and joins. You can schedule that report once students have practiced both skills.</p>
+</main><footer class="course-footer"><nav class="book-navigation" aria-label="Chapter navigation"><a rel="prev" href="preface.html">Previous: Preface</a><a href="index.html">Table of Contents</a><a rel="next" href="chapter-01.html">Next: Chapter 1</a></nav></footer></div></div><dialog id="image-viewer" aria-label="Enlarged illustration"><div class="image-toolbar"><a class="open-original" target="_blank" rel="noopener">Open original image</a><button type="button" class="zoom-image">Actual size</button><button type="button" class="close-image">Close image</button></div><p class="image-status" role="status" hidden></p><img alt="" hidden></dialog><div class="sr-only" id="copy-status" role="status"></div></body></html>

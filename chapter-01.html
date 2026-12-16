@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Introduction to SQL with MySQL textbook by Ethan Akarapunchai."><meta name="author" content="Ethan Akarapunchai"><title>Chapter 1 — Getting Started with VS Code and MySQL</title><link rel="stylesheet" href="assets/css/chapter.css?v=f559cbf7959e"><script src="assets/js/chapter.js?v=5c327e3b4a3c" defer></script></head>
+<body><a class="skip-link" href="#lesson">Skip to content</a><header class="course-header"><div><span class="course-title">Introduction to SQL with MySQL</span></div></header><div class="book-layout"><aside class="book-sidebar"><details class="contents-panel" open><summary>Contents</summary><nav aria-label="Textbook contents"><a class="contents-link" href="index.html">Table of Contents</a><section class="sidebar-unit"><h2>Before You Begin</h2><ul><li><a class="front-matter-link" href="cover.html">Cover</a></li><li><a class="front-matter-link" href="copyright-and-licensing.html">Copyright and Licensing</a></li><li><a class="front-matter-link" href="dedication.html">Dedication</a></li><li><a class="front-matter-link" href="preface.html">Preface</a></li><li><a class="front-matter-link" href="how-to-use.html">How to Use This Book</a></li></ul></section><section class="sidebar-unit"><h2>Chapters</h2><ul><li><a href="chapter-01.html" aria-current="page"><span class="sidebar-number">1</span><span>Getting Started with VS Code and MySQL</span></a></li><li><a href="chapter-02.html"><span class="sidebar-number">2</span><span>Introduction to Relational Databases</span></a></li><li><a href="chapter-03.html"><span class="sidebar-number">3</span><span>Database Design</span></a></li><li><a href="chapter-04.html"><span class="sidebar-number">4</span><span>Exploring the Lakeview Database</span></a></li><li><a href="chapter-05.html"><span class="sidebar-number">5</span><span>Creating and Managing Tables</span></a></li><li><a href="chapter-06.html"><span class="sidebar-number">6</span><span>Retrieving, Filtering, and Sorting Data</span></a></li><li><a href="chapter-07.html"><span class="sidebar-number">7</span><span>Aggregate Functions and Grouping</span></a></li><li><a href="chapter-08.html"><span class="sidebar-number">8</span><span>Joining Related Tables</span></a></li><li><a href="chapter-09.html"><span class="sidebar-number">9</span><span>Subqueries and Set Operations</span></a></li><li><a href="chapter-10.html"><span class="sidebar-number">10</span><span>Transactions and Data Integrity</span></a></li><li><a href="chapter-11.html"><span class="sidebar-number">11</span><span>Views, Indexes, and Database Objects</span></a></li><li><a href="chapter-12.html"><span class="sidebar-number">12</span><span>Database Security and User Permissions</span></a></li><li><a href="chapter-13.html"><span class="sidebar-number">13</span><span>SQL Functions, Stored Procedures, and Triggers</span></a></li></ul></section><section class="sidebar-unit"><h2>Appendices</h2><ul><li><a href="appendix-a.html">Appendix A — Sakila Streaming Startup Project</a></li></ul></section><p><a class="contents-link" href="references.html">References</a></p><p><a class="contents-link" href="about-the-author.html">About the Author</a></p></nav></details></aside><div class="reading-pane"><main id="lesson" class="lesson-content"><p class="lesson-number">CHAPTER 1</p><h1>Getting Started with VS Code and MySQL</h1>
+<p>Before you can work with a database, you need a place to write commands and a program to run them. In this chapter, you will prepare Visual Studio Code and MySQL on your computer, save a short SQL script, and check the results. <strong>SQL (Structured Query Language)</strong> is the language used to give instructions to a database. No prior SQL or database experience is assumed.</p>
+<p>The examples in this book use a sample database for a fictional school called Lakeview College. It contains information about students, courses, instructors, and class registrations. In this chapter, you will use the supplied files to set up that database on your computer and check that you can connect to it. You do not need to understand every setup command yet. Later chapters explain the database’s structure and design through examples drawn from its records.</p>
+<aside class="callout chapter-resources" aria-labelledby="chapter-resources-title">
+<h2 id="chapter-resources-title">Chapter resources</h2>
+<div class="resource-groups">
+<div>
+<h3>Files</h3>
+<ul>
+<li><a href="assets/data/chapter-01-student-files.zip">Lesson and lab files (ZIP)</a></li>
+<li><a href="assets/data/lakeview-schema.sql">Lakeview schema (SQL)</a></li>
+<li><a href="assets/data/lakeview-data.sql">Lakeview sample data (SQL)</a></li>
+</ul>
+</div>
+<div>
+<h3>Videos (macOS)</h3>
+<ol>
+<li><a href="https://nakarapunchai.github.io/sql-instructor/assets/data/chapter-01-part-1.mp4">VS Code and Extensions</a></li>
+<li><a href="https://nakarapunchai.github.io/sql-instructor/assets/data/chapter-01-part-2.mp4">MySQL and SQLTools</a></li>
+<li><a href="https://nakarapunchai.github.io/sql-instructor/assets/data/chapter-01-part-3.mp4">SQL and Lakeview Installation</a></li>
+</ol>
+</div>
+</div>
+</aside>
+
+<p>Ethan Akarapunchai created the Lakeview College schema and sample records for this book. The lesson and lab ZIP also includes scripts for Luis Rocha’s <a href="https://github.com/lerocha/chinook-database">Chinook Database</a> and its <a href="https://github.com/lerocha/chinook-database/blob/master/LICENSE.md">MIT license</a>.</p>
+<h2>What you will learn</h2>
+<ul>
+<li>Explain how VS Code, MySQL Server, and SQLTools work together.</li>
+<li>Install and start the tools on Windows or macOS.</li>
+<li>Organize a workspace and save SQL scripts.</li>
+<li>Connect to a local server, create a practice database, and inspect the results.</li>
+<li>Load the supplied schema and data files in order.</li>
+<li>Verify all six tables, inspect real records, and distinguish data from structure.</li>
+<li>Recognize common setup problems and repeat a connection check.</li>
+</ul>
+<h2>Before you begin</h2>
+<p>Use your own computer and follow the instructions for its operating system: Windows or macOS. You need an Internet connection to download the tools and permission to install MySQL. If your school manages the computer, use its approved installation or ask for help before installing another server. Murach (2023, Appendices A–B) also covers installing and starting MySQL on Windows and macOS.</p>
+<p>Follow the setup sequence in <a class="figure-reference" href="chapter-01.html#figure-1-1">Figure 1-1</a>.</p>
+<figure class="book-figure" id="figure-1-1" aria-labelledby="figure-1-1-caption"><ol class="setup-flow" aria-label="SQL setup sequence">
+<li><span class="flow-number" aria-hidden="true">1</span><span>Install the tools</span></li>
+<li><span class="flow-number" aria-hidden="true">2</span><span>Connect to MySQL</span></li>
+<li><span class="flow-number" aria-hidden="true">3</span><span>Run a connection check</span></li>
+<li><span class="flow-number" aria-hidden="true">4</span><span>Load the sample data</span></li>
+</ol><figcaption id="figure-1-1-caption"><span class="figure-label">Figure 1-1.</span> Steps for setting up the SQL environment.</figcaption></figure>
+
+
+<p>Check the result at each stage before continuing. The supplied commands help you prepare the environment; later chapters explain how to write SQL yourself.</p>
+<h2>1.1 Understand your SQL workspace</h2>
+<p><strong>Visual Studio Code (VS Code)</strong> is the editor where you write and save commands. A saved file containing SQL commands is a <strong>SQL script</strong>. <strong>MySQL Server</strong> is the program that stores the database and runs those commands. A <strong>database</strong> is an organized collection of related information. Inside it, a <strong>table</strong> arranges records in rows and columns. For example, one student row can contain an ID, a name, and an email address under three column headings. <a class="figure-reference" href="chapter-01.html#figure-1-2">Figure 1-2</a> shows how the editor, server, and saved scripts fit together.</p>
+<figure class="book-figure" id="figure-1-2" aria-labelledby="figure-1-2-caption"><p><img src="figures/002.png" alt="Local SQL environment with one lakeview database and one sql-scripts folder: VS Code opens and saves scripts; SQLTools and its MySQL driver send SQL to a local MySQL Server and receive results. MySQL stores the database separately from the scripts."></p>
+<figcaption id="figure-1-2-caption"><span class="figure-label">Figure 1-2.</span> The local SQL environment: editor, connection, server, and script files.</figcaption></figure>
+
+
+<p>An <strong>extension</strong> adds features to VS Code. The <strong>SQLTools</strong> extension sends your SQL to MySQL and shows its response. Its <strong>MySQL driver</strong>, a second extension, supplies the connection support needed for MySQL (SQLTools, n.d.).</p>
+<p>The connection in this chapter uses <code>localhost</code>, which means your own computer. Your database is separate from the databases on someone else&#39;s computer, even when both have the same name. After installation, local SQL practice does not require an Internet connection.</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>What it does</th>
+<th>What you should see</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>VS Code</td>
+<td>Opens folders and edits files</td>
+<td><strong>Explorer</strong> and an editor tab</td>
+</tr>
+<tr>
+<td>MySQL Server</td>
+<td>Stores databases and executes SQL</td>
+<td>A running server or service</td>
+</tr>
+<tr>
+<td>SQLTools and MySQL driver</td>
+<td>Connect VS Code to MySQL</td>
+<td>A saved connection and query results</td>
+</tr>
+<tr>
+<td>A <code>.sql</code> file</td>
+<td>Saves SQL commands as text</td>
+<td>A file you can reopen and run</td>
+</tr>
+</tbody></table></div>
+<h3>Read the connections</h3>
+<p>A script moves between the workspace folder and VS Code as a file. SQLTools sends selected statements from the editor to MySQL, which executes them and returns a result or an error. All three parts of this environment run locally on the same computer.</p>
+<p><a class="figure-reference" href="chapter-01.html#figure-1-2">Figure 1-2</a> distinguishes two kinds of interaction. SQLTools and its MySQL driver handle communication between VS Code and the database server. Opening and saving scripts are file operations between VS Code and the local folder. Saving a script preserves its SQL text; execution is a separate action, and query results are not stored in the script.</p>
+<p>The workspace folder holds your <code>.sql</code> files. MySQL manages its own data files separately. Internet access is needed to download the tools; after setup, this local practice workflow does not require Git, a GitHub account, or Codespaces.</p>
+<p>Closing VS Code does not delete the database. Saving a <code>.sql</code> file saves the commands in that file; it does not save a copy of the database or its results. Keep this distinction in mind when opening, saving, and running scripts.</p>
+<blockquote>
+<p><strong>Check:</strong> Where are table rows stored: in the editor tab or in MySQL?</p>
+<details><summary>Show answer</summary><p>MySQL manages the table rows. The editor tab contains SQL text that you may send to MySQL.</p></details></blockquote>
+<h2>1.2 Install VS Code</h2>
+<p>Microsoft (2026) provides separate installers for Windows and macOS. Download VS Code from the <a href="https://code.visualstudio.com/download">official download page</a>. Choose the installer for your operating system and processor.</p>
+<h3>Windows</h3>
+<ol class="task-list">
+<li><strong>Download the Windows User Setup installer.</strong></li>
+<li><strong>Run the <code>.exe</code> file</strong> and complete the installation prompts.</li>
+<li><strong>Open Visual Studio Code from the Start menu.</strong></li>
+</ol>
+<p>User Setup installs VS Code for your Windows account. See the <a href="https://code.visualstudio.com/docs/setup/windows">official Windows instructions</a> for other installation options.</p>
+<h3>macOS</h3>
+<ol class="task-list">
+<li><strong>Download the macOS version</strong> for Apple silicon or Intel, or choose Universal.</li>
+<li><strong>Open the download.</strong> If it is a disk image, drag <strong>Visual Studio Code.app</strong> into <strong>Applications</strong>. If it is a ZIP archive, extract it first and move the app into <strong>Applications</strong>.</li>
+<li><strong>Open VS Code from Applications.</strong></li>
+</ol>
+<p>See the <a href="https://code.visualstudio.com/docs/setup/mac">official macOS instructions</a> for the current package and system requirements.</p>
+<h3>Identify the main areas</h3>
+<p>Open VS Code and locate these areas before continuing:</p>
+<ul>
+<li><strong>Activity Bar</strong>: icons for <strong>Explorer</strong>, <strong>Search</strong>, <strong>Source Control</strong>, and <strong>Extensions</strong>.</li>
+<li><strong>Explorer</strong>: the folders and files you have opened.</li>
+<li><strong>Editor</strong>: the contents of an open file.</li>
+<li><strong>Status Bar</strong>: information such as the file&#39;s language mode and cursor position.</li>
+<li><strong>Terminal</strong>: a panel available through <strong>Terminal → New Terminal</strong>.</li>
+</ul>
+<p>The <strong>terminal</strong> accepts commands for your computer. SQLTools sends SQL commands to MySQL. The instructions identify which place to use so that you do not enter a SQL statement at the wrong prompt.</p>
+<p>You now have an editor. Next, install the server that will run your SQL.</p>
+<h2>1.3 Install MySQL Community Server</h2>
+<p>This walkthrough uses <strong>MySQL 8.4 LTS</strong>. LTS means Long-Term Support, a release series intended for continued maintenance. Download the latest available 8.4 maintenance release that supports your operating system from the <a href="https://dev.mysql.com/downloads/mysql/8.4.html">MySQL Community Server downloads</a>. If you already have a working MySQL installation, check its version before installing another server.</p>
+<p>You need permission to install and configure a server on the computer. On a managed computer, use the installation provided or approved by its administrator. During setup, <strong>root</strong> names MySQL’s initial administrator account. Its password belongs to MySQL, not to your Windows or Mac login. A <strong>port</strong>, normally 3306 here, is the numbered connection point used to reach the server.</p>
+<h3>Windows</h3>
+<ol class="task-list">
+<li><strong>Choose the Windows MSI package</strong> for MySQL Community Server 8.4. An MSI is a Windows installation package. Install any prerequisite requested by the installer, including the Microsoft Visual C++ runtime.</li>
+<li><strong>Run the MSI installer.</strong> When prompted, open <strong>MySQL Configurator</strong>.</li>
+<li>Choose a configuration suitable for a development computer and keep <strong>TCP/IP port 3306</strong> unless another installation uses it. A local-only setup does not need a firewall rule for remote clients.</li>
+<li><strong>Set a root password</strong> and keep it in a password manager.</li>
+<li><strong>Configure MySQL to run as a Windows service.</strong> Note its actual service name and apply the configuration.</li>
+<li><strong>Open Services</strong> from the Start menu, find that MySQL service, and confirm it is <strong>Running</strong>.</li>
+</ol>
+<p>The MSI installs the server; Configurator prepares it to run. See Oracle’s (2026) <a href="https://dev.mysql.com/doc/refman/8.4/en/windows-installation.html">Windows installation guide</a> and <a href="https://dev.mysql.com/doc/refman/8.4/en/mysql-configurator-workflow-server.html">Configurator guide</a> if the screens differ.</p>
+<h3>macOS</h3>
+<ol class="task-list">
+<li><strong>Choose a supported macOS DMG package</strong> matching your processor: ARM for Apple silicon or x86 for Intel.</li>
+<li>Open the disk image, then <strong>run the <code>.pkg</code> installer</strong>.</li>
+<li><strong>Follow the installation prompts</strong> to install the server and its management components. Set and retain the root password when prompted. Complete any initial-password instructions shown by your package.</li>
+<li><strong>Open the MySQL settings pane</strong>, usually in System Settings, and check that the server is running. Start it if necessary.</li>
+</ol>
+<p>If the settings pane is unavailable, follow the package&#39;s <a href="https://dev.mysql.com/doc/refman/8.4/en/macos-installation-pkg.html">official macOS installation instructions</a>. Avoid installing a second copy merely because the pane is in a different location.</p>
+<h3>Optional command-line connection check</h3>
+<p>This optional check confirms that MySQL is running before you connect through SQLTools. You may skip it and use the SQLTools connection test in Section 1.6 instead.</p>
+<p>Open a terminal and use only the command for your platform. The path locates the MySQL client program. <code>-u root</code> selects the MySQL account, and <code>-p</code> asks for its password. These examples assume the standard installation path; change it if your installation differs.</p>
+<p><strong>Windows PowerShell:</strong></p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-powershell">&amp; &quot;C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe&quot; -u root -p</code></pre></div><p><strong>macOS Terminal:</strong></p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-bash">/usr/local/mysql/bin/mysql -u root -p</code></pre></div><p>Enter your MySQL root password when prompted. The password may not appear as you type. A successful connection displays <code>mysql&gt;</code>, which means the client is ready to accept SQL.</p>
+<p><code>SELECT VERSION();</code> asks MySQL to report its server version. The semicolon ends the instruction. At <code>mysql&gt;</code>, run:</p>
+<p class="task-action">Check the server version in the MySQL client.</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT VERSION();</code></pre></div><p>The result is a small table containing the server version. Your exact version number may differ. If the prompt changes to <code>-&gt;</code>, check that you included the final semicolon; MySQL is waiting for the rest of the statement. Type <code>exit</code> to return to the operating-system terminal. Do not type the displayed <code>mysql&gt;</code> prompt as part of a command.</p>
+<p>This check confirms that the client can reach MySQL. SQLTools will provide another way to send SQL to that same server.</p>
+<h2>1.4 Install SQLTools and the MySQL driver</h2>
+<ol class="task-list">
+<li><strong>Open Extensions in VS Code.</strong></li>
+<li>Search for <code>@id:mtxr.sqltools</code> and install <strong><a href="https://marketplace.visualstudio.com/items?itemName=mtxr.sqltools">SQLTools</a></strong>.</li>
+<li>Search for <code>@id:mtxr.sqltools-driver-mysql</code> and install <strong><a href="https://marketplace.visualstudio.com/items?itemName=mtxr.sqltools-driver-mysql">SQLTools MySQL/MariaDB/TiDB</a></strong>.</li>
+<li><strong>Open the SQLTools view from the Activity Bar.</strong></li>
+</ol>
+<p>The extension IDs identify the intended packages even if a display name changes. The driver may install the core extension automatically; confirm that both are present. MySQL Workbench is not needed for this walkthrough because SQLTools provides the query interface.</p>
+<p>You have installed the two extensions needed for MySQL connections. SQLTools also includes a <strong>formatter</strong>, which arranges code to make it easier to read. A separate formatter extension is not required for this setup. In a SQL file, use <strong>Format Document</strong>. If VS Code offers several formatters, use <strong>Format Document With…</strong> and select <strong>SQLTools</strong>. Formatting arranges indentation and line breaks; it does not execute SQL.</p>
+<h2>1.5 Build a reusable workspace</h2>
+<ol class="task-list">
+<li><strong>Open Documents</strong> in File Explorer on Windows or Finder on macOS. Create a new folder and name it <code>sql-scripts</code>. The folder can be empty at this point.</li>
+<li>Return to VS Code and choose <strong>File → Open Folder</strong>. In the folder chooser, locate Documents, select <code>sql-scripts</code>, and choose <strong>Open</strong>. Check that the folder appears in Explorer.</li>
+<li>If VS Code asks whether you trust the folder’s authors, <strong>trust the folder you created</strong> for your own practice.</li>
+<li><strong>Optionally choose File → Save Workspace As.</strong> Save <code>sql-scripts.code-workspace</code> inside the folder. This extra file remembers the workspace; it is not a SQL script.</li>
+</ol>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-text">sql-scripts/
+├── sql-scripts.code-workspace
+├── setup-check.sql
+├── chapter-05.sql
+├── lakeview-check.sql
+├── lakeview-schema.sql
+└── lakeview-data.sql</code></pre></div><p>The <code>sql-scripts</code> folder contains the files used throughout the book: <code>setup-check.sql</code> for connection checks, <code>lakeview-schema.sql</code> and <code>lakeview-data.sql</code> for setup, and <code>lakeview-check.sql</code> for verification. Chapter 5 adds <code>chapter-05.sql</code>. The listing represents the folder as these files are added; empty placeholder files are unnecessary.</p>
+<p>The <code>.code-workspace</code> file remembers which folder to open. It does not move the files or store the MySQL database. If you use <strong>Open Folder</strong> without saving a workspace file, you can still complete every SQL step below.</p>
+<h2>1.6 Connect SQLTools to MySQL</h2>
+<p>With the server running and SQLTools installed, you can connect the editor to the server. The connection settings describe where MySQL is running and which MySQL account you will use. They do not create a new database.</p>
+<ol class="task-list">
+<li><strong>Confirm that MySQL Server is running.</strong></li>
+<li>Open the SQLTools view and choose <strong>Add New Connection</strong>.</li>
+<li><strong>Select the MySQL driver</strong> and enter the settings below.</li>
+</ol>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value for this walkthrough</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Connection name</strong></td>
+<td><strong>Local MySQL</strong></td>
+</tr>
+<tr>
+<td><strong>Server or host</strong></td>
+<td><code>localhost</code></td>
+</tr>
+<tr>
+<td><strong>Port</strong></td>
+<td>3306, or the port you configured</td>
+</tr>
+<tr>
+<td><strong>Username</strong></td>
+<td><code>root</code> for initial local setup, or an account with permission to create the practice database</td>
+</tr>
+<tr>
+<td><strong>Database</strong></td>
+<td><code>mysql</code> initially; switch to <code>lakeview</code> after creating it</td>
+</tr>
+<tr>
+<td><strong>Password mode</strong></td>
+<td><strong>SQLTools Driver Credentials</strong> on your own computer; <strong>Ask on connect</strong> on a shared or borrowed computer</td>
+</tr>
+</tbody></table></div>
+<p>The current driver requires a database name when saving a connection. Use the existing <code>mysql</code> system database only as the initial connection default. Selecting it does not change its data. After connecting, the script below creates <code>lakeview</code> and selects it with <code>USE lakeview;</code>. Leave the system database&#39;s tables unchanged.</p>
+<ol class="task-list" start="4">
+<li>Choose <strong>Test Connection</strong> if available and enter your MySQL password when requested. Use the password created for this MySQL account during setup—the same one used for the Terminal connection check. It may differ from your Mac login password.</li>
+<li><strong>Save the connection and choose Connect.</strong> Enter the password again if prompted.</li>
+</ol>
+<p>Use root only for administrative setup on your own practice server. A later chapter explains how to create accounts with narrower permissions. Keep passwords out of SQL files and shared workspace settings. If you want the extension to remember a password, use its secure <strong>SQLTools Driver Credentials</strong> option rather than plain-text storage.</p>
+<p>With SQLTools Driver Credentials on your own computer, enter the password and click the key button in the password prompt to store it securely until you Sign Out through the Accounts menu. On a shared or borrowed computer, use Ask on connect instead.</p>
+<p>A saved connection records the settings needed to reach a server. The server must already be running, and the database must be created separately.</p>
+<h2 class="guided-demo-heading"><span class="guided-demo-icon" aria-hidden="true">▶</span><span><span class="guided-demo-kicker">Follow along</span>Hands-On Practice</span></h2>
+<h3>Create and save your first script</h3>
+<p>Your tools are ready for a short test. In <strong>Explorer</strong>, use <strong>New File</strong>, name it <code>setup-check.sql</code>, and enter the supplied script below. The <code>.sql</code> ending identifies the file as a SQL script.</p>
+<p>Read its instructions in this order: <code>SELECT VERSION()</code> checks the server; <code>CREATE DATABASE IF NOT EXISTS lakeview</code> creates the practice database if needed; <code>USE lakeview</code> selects it; the final two <code>SELECT</code> statements report the selected database and calculate 2 + 3. <code>AS</code> gives each check a readable result heading. Lines beginning with <code>-- </code> are comments, not commands.</p>
+<p class="task-action"><span class="step-number">1.</span> Create, save, and run your setup script.</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">-- Confirm that this connection reaches a MySQL server.
+SELECT VERSION() AS server_version;
+
+-- Create the book database if it does not already exist.
+CREATE DATABASE IF NOT EXISTS lakeview;
+USE lakeview;
+
+-- Confirm the active database and run a small calculation.
+SELECT DATABASE() AS active_database;
+SELECT 2 + 3 AS connection_check;</code></pre></div><p class="task-action">Save the file.</p>
+<p>Select the SQLTools connection named <strong>Local MySQL</strong>, highlight all the statements, and open the <strong>Command Palette</strong>:</p>
+<ul>
+<li>Windows: <strong>Ctrl+Shift+P</strong></li>
+<li>macOS: <strong>Cmd+Shift+P</strong></li>
+</ul>
+<p class="task-action">Choose <strong>SQLTools Connection: Run Current Query</strong> to run the selected SQL from the editor.</p>
+<p>Read the returned tables in order. The version text depends on your installation; the two named checks should return:</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Result column</th>
+<th>Expected value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>active_database</code></td>
+<td><code>lakeview</code></td>
+</tr>
+<tr>
+<td><code>connection_check</code></td>
+<td>5</td>
+</tr>
+</tbody></table></div>
+<p>If you run a statement on its own after reconnecting, first run <code>USE lakeview;</code> in that same connection session. Creating the database does not automatically select it in every future connection. You can also edit the saved connection to use <code>lakeview</code> as its default database now that it exists.</p>
+<h3>Inspect the database</h3>
+<p>Run these statements in the same connection:</p>
+<p class="task-action"><span class="step-number">2.</span> Inspect the database and its table list.</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SHOW DATABASES;
+USE lakeview;
+SHOW TABLES;</code></pre></div><p>In a fresh setup, the database list includes <code>lakeview</code>, but its table list is empty until the supplied schema is loaded. The next step creates and populates those tables. Refresh the SQLTools connection explorer if its displayed list has not updated.</p>
+<p>The other names in <code>SHOW DATABASES</code> depend on your account&#39;s permissions. MySQL may also show system databases such as <code>information_schema</code>, <code>mysql</code>, <code>performance_schema</code>, and <code>sys</code>. Leave those databases unchanged.</p>
+<p><a id="lakeview-setup" style="display:block; scroll-margin-top:5rem"></a></p>
+<h3>Load the full Lakeview database</h3>
+<p>The full Lakeview dataset supplies the records used throughout the course. Chapters 2–4 examine selected records to explain relationships and design decisions. Because one student can have several registrations, the registration table contains more rows than the student table.</p>
+<p>A <strong>table</strong> organizes records into rows and columns, like a list with named headings. The <strong>schema file</strong> creates those tables and their rules. The <strong>data file</strong> adds the sample records. You will learn how those rules work in later chapters.</p>
+<p><a class="figure-reference" href="chapter-01.html#figure-1-3">Figure 1-3</a> shows the order for initial setup: run the schema file, run the data file, then verify the tables and record counts. If the correct dataset is already loaded, keep it and proceed to the checks.</p>
+<figure class="book-figure" id="figure-1-3" aria-labelledby="figure-1-3-caption"><p><img src="figures/001.png" alt="The schema file creates six empty tables; the data file fills those tables. The final panel lists the expected row counts for verification."></p>
+<figcaption id="figure-1-3-caption"><span class="figure-label">Figure 1-3.</span> Loading the Lakeview tables and sample records in order.</figcaption></figure>
+
+
+<p>Download both files using the links below, or save the copies supplied by your instructor in <code>sql-scripts</code>. Ask your instructor if you cannot locate the supplied files:</p>
+<ol>
+<li><a href="assets/data/lakeview-schema.sql">lakeview-schema.sql</a></li>
+<li><a href="assets/data/lakeview-data.sql">lakeview-data.sql</a></li>
+</ol>
+<p>Use your local <code>lakeview</code> practice database only. The schema file removes and recreates the named practice tables. The data file replaces their sample rows. Keep your own work separate before resetting. Neither file is a backup. If the correct full Lakeview database is already loaded from earlier work, skip the import steps and run the checks below. Import these files for a first setup or a necessary recovery, not merely because you reopened this chapter.</p>
+<p class="task-action"><span class="step-number">3.</span> Run the complete schema file on your local practice server.</p>
+<p>First open <code>lakeview-schema.sql</code> in VS Code. Read its opening comments and confirm that the active SQLTools connection is your local practice server. Select the entire file and run <strong>SQLTools Connection: Run Current Query</strong>. Wait for it to finish and check <strong>Console</strong> for errors. This creates the six tables; it does not yet load their records.</p>
+<p class="task-action"><span class="step-number">4.</span> Run the complete data file and check for errors.</p>
+<p>Next open <code>lakeview-data.sql</code>, select the entire file, and run it through the same connection. Wait for successful completion before continuing. This file loads the related rows in the required order and uses a transaction, which Chapter 10 explains. If an import reports an error, stop and read it. After an interrupted import, reconnect and repeat schema first, then data.</p>
+<h3>Practice: inspect the tables and records</h3>
+<p>Create and save <code>lakeview-check.sql</code> in <code>sql-scripts</code>. Begin with:</p>
+<p class="task-action"><span class="step-number">5.</span> Create and run the Lakeview check script.</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">USE lakeview;
+SHOW TABLES;</code></pre></div><p>The result should list <code>courses</code>, <code>departments</code>, <code>enrollments</code>, <code>instructors</code>, <code>sections</code>, and <code>students</code>. These are <strong>six tables, not six data rows</strong>. Each table contains its own records.</p>
+<p class="task-action"><span class="step-number">6.</span> Refresh the explorer and inspect the table columns.</p>
+<p>Refresh the SQLTools connection explorer and expand <code>lakeview</code>. Expand a table to see its columns. Notice the table and column names. Chapter 3 develops the design, and Chapter 4 provides a complete model and field catalog; you do not need to interpret keys or relationships yet. If the explorer has not updated, use <strong>SQLTools Sidebar: Refresh</strong>; the query result lets you check the database independently of the sidebar.</p>
+<p>Add these checks. Select and run one statement at a time so you can read each result:</p>
+<p class="task-action"><span class="step-number">7.</span> Run the row-count checks one at a time.</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT COUNT(*) AS department_count FROM departments;
+SELECT COUNT(*) AS student_count FROM students;
+SELECT COUNT(*) AS instructor_count FROM instructors;
+SELECT COUNT(*) AS course_count FROM courses;
+SELECT COUNT(*) AS section_count FROM sections;
+SELECT COUNT(*) AS enrollment_count FROM enrollments;</code></pre></div><p>Each statement produces one number. <code>COUNT(*)</code> counts the records in the table named after <code>FROM</code>; <code>AS</code> labels the result. For example, the student check should return 100 under <code>student_count</code>. Compare all six results with the supplied starting data:</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Table</th>
+<th align="right">Starting rows</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>departments</code></td>
+<td align="right">3</td>
+</tr>
+<tr>
+<td><code>students</code></td>
+<td align="right">100</td>
+</tr>
+<tr>
+<td><code>instructors</code></td>
+<td align="right">9</td>
+</tr>
+<tr>
+<td><code>courses</code></td>
+<td align="right">12</td>
+</tr>
+<tr>
+<td><code>sections</code></td>
+<td align="right">111</td>
+</tr>
+<tr>
+<td><code>enrollments</code></td>
+<td align="right">1,727</td>
+</tr>
+</tbody></table></div>
+<p>A working connection confirms that the server can be reached. The row counts provide a separate check that the expected data was loaded.</p>
+<p>Now add and run the following statements <strong>one at a time</strong> to view actual records:</p>
+<p class="task-action"><span class="step-number">8.</span> Preview records from each table.</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT * FROM departments ORDER BY department_id;
+SELECT * FROM students ORDER BY student_id LIMIT 5;
+SELECT * FROM instructors ORDER BY instructor_id LIMIT 5;
+SELECT * FROM courses ORDER BY course_id LIMIT 5;
+SELECT * FROM sections ORDER BY crn LIMIT 5;
+SELECT * FROM enrollments ORDER BY student_id, crn LIMIT 5;</code></pre></div><p>In these inspection queries, <code>SELECT *</code> requests all columns, <code>FROM</code> identifies the source table, and <code>LIMIT 5</code> restricts the result to at most five rows. The limit applies to the displayed result; the remaining records stay in the database. <code>ORDER BY</code> gives the preview a predictable order. Later chapters develop these clauses in detail.</p>
+<p>The student preview begins with <em>Maya</em>, <em>Leo</em>, <em>Nora</em>, and <em>Owen</em>, followed by another student. Seeing only five rows is expected even though the table contains 100. The department result contains three rows: IT, Political Science, and Business. The full dataset covers six terms from <em>Spring 2024</em> through <em>Fall 2026</em>.</p>
+<p>Finally inspect a table&#39;s structure:</p>
+<p class="task-action"><span class="step-number">9.</span> Inspect the structure of students.</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">DESCRIBE students;</code></pre></div><p>The result describes the definitions of <code>student_id</code>, <code>student_name</code>, and <code>email</code>, including their names and data types. Unlike the student preview, it reports structure rather than student records. This distinction separates the <strong>schema</strong>, which describes how data is organized, from the <strong>data</strong>, the values stored under that structure. Chapters 2–4 examine keys and missing-value rules in detail.</p>
+<p>Retain the setup files and the full database for subsequent chapters. A correct dataset can be used repeatedly without another import. If an incorrect practice copy must be restored, the schema file rebuilds the named structures and the data file replaces their rows; run schema before data. Chapter 2 examines the meaning of the records loaded here.</p>
+<h2>Common setup problems</h2>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Connection refused or <code>ECONNREFUSED</code></td>
+<td>Start the MySQL service or server. Confirm the host and configured port.</td>
+</tr>
+<tr>
+<td>Access denied or error 1045</td>
+<td>Check the username, password, and server instance. Do not reinstall MySQL as a first response.</td>
+</tr>
+<tr>
+<td>Unknown database or error 1049</td>
+<td>Connect using an existing database such as <code>mysql</code>, create the practice database if appropriate, then select it.</td>
+</tr>
+<tr>
+<td>No database selected or error 1046</td>
+<td>Run <code>USE lakeview;</code> in the active session or choose the intended default database.</td>
+</tr>
+<tr>
+<td><code>CREATE</code> is not recognized in the terminal</td>
+<td>Run the SQL through SQLTools or inside the <code>mysql&gt;</code> client, not at a PowerShell or shell prompt.</td>
+</tr>
+<tr>
+<td><code>mysql</code> is not found in the terminal</td>
+<td>Use the full client path shown above, adjusted for your installation. SQLTools does not require the client executable to be on your PATH.</td>
+</tr>
+<tr>
+<td>MySQL is missing from SQLTools connection types</td>
+<td>Confirm that the SQLTools MySQL driver is installed and enabled.</td>
+</tr>
+<tr>
+<td>SQLTools shows an old database list</td>
+<td>Refresh the connection explorer or reconnect.</td>
+</tr>
+<tr>
+<td>A table does not exist after setup</td>
+<td>Confirm that you ran the entire schema file on the same connection, then run the data file.</td>
+</tr>
+<tr>
+<td>Tables exist but the counts are zero</td>
+<td>The schema created the structures; run the entire data file and check <strong>Console</strong> for errors.</td>
+</tr>
+<tr>
+<td>A syntax error appears only after running</td>
+<td>Read the MySQL result/error message. Editor highlighting is not proof that a statement is valid.</td>
+</tr>
+</tbody></table></div>
+<p>If you forget the root password, use the official recovery instructions for your installed MySQL version or seek assistance. Password recovery is a separate administrative task, not part of the normal connection workflow.</p>
+<h2>Readiness check</h2>
+<p>Before moving to the next chapter, confirm that you can:</p>
+<ul class="task-list">
+<li><strong>Open the same workspace and find <code>setup-check.sql</code>.</strong></li>
+<li><strong>Confirm that MySQL Server is running.</strong></li>
+<li><strong>Connect SQLTools to your own local server.</strong></li>
+<li>Run the script and obtain <code>lakeview</code> and <em>5</em> in the check results.</li>
+<li>Load the schema file first and the data file second.</li>
+<li>Find all six tables and confirm the 100 student records.</li>
+<li>Preview records from each table and distinguish rows from column definitions.</li>
+<li>Explain why the <code>.sql</code> file and the database are separate.</li>
+<li>Disconnect and reconnect, then select the intended database again.</li>
+</ul>
+<p>These are self-checks. Any graded setup task and its submission requirements belong in a separate lab.</p>
+<h2>Chapter Summary</h2>
+<p>You can now save SQL scripts in VS Code, send commands through SQLTools, and read MySQL’s response. The Lakeview database contains six tables with the expected sample records. Keep that database and your saved scripts. Chapter 2 uses the records you have opened to explain tables, keys, and relationships without requiring new SQL.</p>
+<p>This installation walkthrough adapts the supplied VS Code/MySQL setup and workspace reference guides.</p>
+<h2 id="additional-resources"><span id="additional-reading">Additional Resources</span></h2>
+
+<ul>
+<li><a href="https://www.oreilly.com/library/view/learning-mysql-2nd/9781492085911/ch01.html">Installing MySQL</a>. Read the opening of Chapter 1 in <em>Learning MySQL</em> for the roles of the server and its client tools. Use this textbook’s installation steps for version 8.4.</li>
+</ul>
+<!-- bibliography
+Microsoft. (2026, December 2). *Download and install Visual Studio Code*. <https://code.visualstudio.com/docs/getstarted/overview>
+
+Murach, J. (2023). *Murach’s MySQL* (4th ed.). Mike Murach & Associates.
+
+Oracle. (2026, December 1). *MySQL 8.4 reference manual* (Rev. 85063). <https://dev.mysql.com/doc/refman/8.4/en/>
+
+SQLTools. (n.d.). *SQLTools*. Retrieved December 3, 2026, from <https://vscode-sqltools.mteixeira.dev/en/home>
+
+Grippa, V. M., & Kuzmichev, S. (2021). *Learning MySQL* (2nd ed.). O’Reilly Media. <https://www.oreilly.com/library/view/learning-mysql-2nd/9781492085911/>
+--></main><footer class="course-footer"><nav class="book-navigation" aria-label="Chapter navigation"><a rel="prev" href="how-to-use.html">Previous: How to Use This Book</a><a href="index.html">Table of Contents</a><a rel="next" href="chapter-02.html">Next: Chapter 2</a></nav></footer></div></div><dialog id="image-viewer" aria-label="Enlarged illustration"><div class="image-toolbar"><a class="open-original" target="_blank" rel="noopener">Open original image</a><button type="button" class="zoom-image">Actual size</button><button type="button" class="close-image">Close image</button></div><p class="image-status" role="status" hidden></p><img alt="" hidden></dialog><div class="sr-only" id="copy-status" role="status"></div></body></html>

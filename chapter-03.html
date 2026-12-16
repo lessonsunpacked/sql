@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Introduction to SQL with MySQL textbook by Ethan Akarapunchai."><meta name="author" content="Ethan Akarapunchai"><title>Chapter 3 — Database Design</title><link rel="stylesheet" href="assets/css/chapter.css?v=f559cbf7959e"><script src="assets/js/chapter.js?v=5c327e3b4a3c" defer></script></head>
+<body><a class="skip-link" href="#lesson">Skip to content</a><header class="course-header"><div><span class="course-title">Introduction to SQL with MySQL</span></div></header><div class="book-layout"><aside class="book-sidebar"><details class="contents-panel" open><summary>Contents</summary><nav aria-label="Textbook contents"><a class="contents-link" href="index.html">Table of Contents</a><section class="sidebar-unit"><h2>Before You Begin</h2><ul><li><a class="front-matter-link" href="cover.html">Cover</a></li><li><a class="front-matter-link" href="copyright-and-licensing.html">Copyright and Licensing</a></li><li><a class="front-matter-link" href="dedication.html">Dedication</a></li><li><a class="front-matter-link" href="preface.html">Preface</a></li><li><a class="front-matter-link" href="how-to-use.html">How to Use This Book</a></li></ul></section><section class="sidebar-unit"><h2>Chapters</h2><ul><li><a href="chapter-01.html"><span class="sidebar-number">1</span><span>Getting Started with VS Code and MySQL</span></a></li><li><a href="chapter-02.html"><span class="sidebar-number">2</span><span>Introduction to Relational Databases</span></a></li><li><a href="chapter-03.html" aria-current="page"><span class="sidebar-number">3</span><span>Database Design</span></a></li><li><a href="chapter-04.html"><span class="sidebar-number">4</span><span>Exploring the Lakeview Database</span></a></li><li><a href="chapter-05.html"><span class="sidebar-number">5</span><span>Creating and Managing Tables</span></a></li><li><a href="chapter-06.html"><span class="sidebar-number">6</span><span>Retrieving, Filtering, and Sorting Data</span></a></li><li><a href="chapter-07.html"><span class="sidebar-number">7</span><span>Aggregate Functions and Grouping</span></a></li><li><a href="chapter-08.html"><span class="sidebar-number">8</span><span>Joining Related Tables</span></a></li><li><a href="chapter-09.html"><span class="sidebar-number">9</span><span>Subqueries and Set Operations</span></a></li><li><a href="chapter-10.html"><span class="sidebar-number">10</span><span>Transactions and Data Integrity</span></a></li><li><a href="chapter-11.html"><span class="sidebar-number">11</span><span>Views, Indexes, and Database Objects</span></a></li><li><a href="chapter-12.html"><span class="sidebar-number">12</span><span>Database Security and User Permissions</span></a></li><li><a href="chapter-13.html"><span class="sidebar-number">13</span><span>SQL Functions, Stored Procedures, and Triggers</span></a></li></ul></section><section class="sidebar-unit"><h2>Appendices</h2><ul><li><a href="appendix-a.html">Appendix A — Sakila Streaming Startup Project</a></li></ul></section><p><a class="contents-link" href="references.html">References</a></p><p><a class="contents-link" href="about-the-author.html">About the Author</a></p></nav></details></aside><div class="reading-pane"><main id="lesson" class="lesson-content"><p class="lesson-number">CHAPTER 3</p><h1>Database Design</h1>
+<p>A store manager uses sales records to decide what to reorder. A clinic uses appointment bookings to plan staffing, and a transit planner uses passenger counts to decide when to add a bus. In each case, the value of the data depends on the question someone needs to answer.</p>
+<p>A registrar checks enrollment before deciding whether to open another class. She sees that 28 students have registered for 30 seats. Those counts are <strong>data</strong>. Comparing them gives her <strong>information</strong> she can use to answer a student’s question about availability. Two seats are still open. That answer is <strong>information</strong>. If five more students are waiting, she has a reason to consider opening another section.</p>
+<p>At Lakeview College, Maya Patel calls the registration office with a question of her own. “Which classes am I registered for this term?” The clerk can answer today by reading a worksheet. Can the office still give Maya a reliable answer after a course is renamed or she drops a class? <strong>Database design</strong> means deciding which facts to store, what each record represents, and how records connect so that an office can answer questions like hers.</p>
+<p>The video and this chapter follow the same case. Work with the records shown here. You can leave the full Lakeview database from Chapter 1 as it is.</p>
+<aside class="callout chapter-resources" aria-labelledby="chapter-resources-title">
+<h2 id="chapter-resources-title">Chapter resources</h2>
+<div class="resource-groups">
+<div>
+<h3>Files</h3>
+<ul>
+<li><a href="assets/data/chapter-03-student-files.zip">Lesson and lab files (ZIP)</a></li>
+<li><a href="assets/data/registration-1nf-worksheet.csv">Registration worksheet (CSV)</a></li>
+</ul>
+</div>
+<div>
+<h3>Videos</h3>
+<ul>
+<li><a href="https://youtu.be/TkJ2nvsv6Zw">Database Design (38 minutes)</a></li>
+<li><a href="https://nakarapunchai.github.io/sql-instructor/assets/data/MySQL_Data_Types.mp4">MySQL Data Types (supplement)</a></li>
+</ul>
+</div>
+</div>
+</aside>
+
+<h2>What you will learn</h2>
+<ul>
+<li>Recognize update, insertion, and deletion problems in a registration worksheet.</li>
+<li>Use business rules to identify entities, describe their attributes, and determine relationships in both directions.</li>
+<li>Design a table for each scheduled offering and a junction table for registrations.</li>
+<li>Read a six-table data model and choose keys that identify and connect its rows.</li>
+<li>Check the design through third normal form and test it against the office’s original needs.</li>
+</ul>
+<p><a id="business-problem" style="display:block; scroll-margin-top:5rem"></a></p>
+<h2>3.1 Begin with the work and its problems</h2>
+<p>Lakeview lists two courses this term, <em>Database Foundations</em> (C10) and <em>Web Foundations</em> (C20). In the existing worksheet, <strong>one row represents one student</strong>. The clerk keeps that student’s classes and grades together in the row. A class registration number (CRN) identifies a particular scheduled class. Here are selected fields from the worksheet.</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Student ID</th>
+<th>Student</th>
+<th>CRNs in this student’s row</th>
+<th>Course codes, in the same order</th>
+<th>Grades, in the same order</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>101</td>
+<td>Maya Patel</td>
+<td>10501, 10503</td>
+<td>C10, C20</td>
+<td>A, B</td>
+</tr>
+<tr>
+<td>102</td>
+<td>Leo Ortiz</td>
+<td>10501</td>
+<td>C10</td>
+<td>Pending</td>
+</tr>
+<tr>
+<td>103</td>
+<td>Nora Kim</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>104</td>
+<td>Owen Brooks</td>
+<td>10502</td>
+<td>C10</td>
+<td>C</td>
+</tr>
+</tbody></table></div>
+<p>Read across Maya’s row. Her A belongs to 10501 and her B belongs to 10503. Leo already has a registration and is waiting for a grade. Nora has a student record and has yet to register. The full worksheet also carries the course title, class schedule, instructor, and department alongside each class.</p>
+<p>Registration staff reported three problems with this arrangement.</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>What the clerk tries to do</th>
+<th>What happens in the worksheet</th>
+<th>Design problem</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Rename C10 to <em>Introduction to Databases</em></td>
+<td>The clerk updates Leo’s copy. Maya’s and Owen’s rows still show the old title.</td>
+<td><strong>Update anomaly</strong>. Changing one fact requires several edits.</td>
+</tr>
+<tr>
+<td>Enter a newly approved course, <em>Data Ethics</em></td>
+<td>The catalog needs the course now, but nobody has registered. Whose student row could hold it?</td>
+<td><strong>Insertion anomaly</strong>. Recording a course requires unrelated student data.</td>
+</tr>
+<tr>
+<td>Withdraw Maya from 10503</td>
+<td>In this sample, Maya has the only entry for 10503. Deleting that registration also removes the worksheet’s description of the class.</td>
+<td><strong>Deletion anomaly</strong>. Removing one fact also removes a fact the office still needs.</td>
+</tr>
+</tbody></table></div>
+<h3>How a database system would answer Maya</h3>
+<p>Lakeview is considering a database system so that the office can keep a course on file and record registrations independently. Four parts would work together when Maya calls.</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Its role in the lookup</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>People</td>
+<td>The registration clerk enters Maya’s student ID, 101. Instructors could use the same records for rosters and administrators for planning.</td>
+</tr>
+<tr>
+<td>Application</td>
+<td>A registration form accepts the ID and displays the matching classes. A developer might build the application with Python or PHP.</td>
+</tr>
+<tr>
+<td>Database management system (DBMS)</td>
+<td>Software such as MySQL, PostgreSQL, or SQL Server manages stored data. In this course the application sends a SQL query to MySQL, which retrieves the matching records.</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>Related tables hold the student, class, and registration records that supply the answer.</td>
+</tr>
+</tbody></table></div>
+<p>The design must let the clerk correct a course title once, enter a course before anyone registers, and withdraw a student while keeping the class on file. These requirements give us three tests to return to at the end of the chapter. Lakeview assigns one instructor to each scheduled class. Co-teaching and billing are outside the scope of this case.</p>
+<figure class="book-figure" id="figure-3-1" aria-labelledby="figure-3-1-caption"><p><img src="figures/014.svg" alt="Database design begins with the registration problem, describes the required facts, develops a structure, and checks it against the requirements. Decisions can be revisited."></p>
+<figcaption id="figure-3-1-caption"><span class="figure-label">Figure 3-1.</span> The database design process.</figcaption></figure>
+
+
+<h2>3.2 Identify entities, attributes, and instances</h2>
+<p>What does the office need to keep track of? Designers call the process of describing these things and their relationships <strong>data modeling</strong>. An <strong>entity</strong> is a person, place, thing, or event the office needs to distinguish and describe. An <strong>entity type</strong> names a category, such as Student. Maya Patel is one <strong>instance</strong> of Student. The facts we record about each student, such as a student ID, name, and email, are <strong>attributes</strong>.</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Entity type</th>
+<th>One instance at Lakeview</th>
+<th>Attributes the office records</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Student</td>
+<td>Maya Patel</td>
+<td>Student ID, name, email</td>
+</tr>
+<tr>
+<td>Course</td>
+<td>Database Foundations</td>
+<td>Course ID, title, credits</td>
+</tr>
+<tr>
+<td>Department</td>
+<td>IT</td>
+<td>Department ID, name</td>
+</tr>
+<tr>
+<td>Instructor</td>
+<td>Alex Chen</td>
+<td>Instructor ID, name</td>
+</tr>
+</tbody></table></div>
+<p>In a relational database, each of these entity types can become a <strong>table</strong>. Each attribute becomes a <strong>column</strong> (also called a field), and one <strong>row</strong> represents one instance. For example, the values in this row all describe Maya.</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>student_id</th>
+<th>student_name</th>
+<th>email</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>101</td>
+<td>Maya Patel</td>
+<td>maya@example.test</td>
+</tr>
+</tbody></table></div>
+<p>A course can also have a record before it has any students. That is how the office can remember <em>Data Ethics</em> as soon as the catalog approves it.</p>
+<p><a id="fields-types-and-rules" style="display:block; scroll-margin-top:5rem"></a></p>
+<h2>3.3 Define fields, types, and allowed values</h2>
+<p>A <strong>data type</strong> tells the database what kind of value a field holds and how it can be used. Three common families are text, numbers, and dates or times. Staff can add numeric credits, sort dates chronologically, and preserve the leading zero in the text label <code>01</code>. In the worksheet, <em>Fall 2026</em> is a term label, so Lakeview stores it as text.</p>
+<p>The following types cover the fields you will encounter as you design Lakeview’s tables. <a href="https://nakarapunchai.github.io/sql-instructor/assets/data/MySQL_Data_Types.mp4">Watch MySQL Data Types</a> for a fuller treatment.</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Lakeview use</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>INT</code></td>
+<td><code>student_id</code>, <code>credits</code></td>
+<td>Whole-number values</td>
+</tr>
+<tr>
+<td><code>CHAR(5)</code></td>
+<td><code>crn</code></td>
+<td>A five-character section identifier</td>
+</tr>
+<tr>
+<td><code>CHAR(3)</code></td>
+<td><code>course_id</code></td>
+<td>A short code such as C10</td>
+</tr>
+<tr>
+<td><code>CHAR(2)</code></td>
+<td><code>section_number</code>, department and instructor IDs</td>
+<td>Short labels and identifiers</td>
+</tr>
+<tr>
+<td><code>CHAR(1)</code></td>
+<td><code>grade</code></td>
+<td>A single-letter grade</td>
+</tr>
+<tr>
+<td><code>VARCHAR(80)</code></td>
+<td>Student and instructor names, course titles</td>
+<td>Text with varying lengths, up to the stated capacity</td>
+</tr>
+<tr>
+<td><code>VARCHAR(100)</code></td>
+<td><code>email</code></td>
+<td>Text contact information that may be missing</td>
+</tr>
+<tr>
+<td><code>VARCHAR(60)</code></td>
+<td><code>department_name</code></td>
+<td>Department text up to sixty characters</td>
+</tr>
+<tr>
+<td><code>VARCHAR(20)</code></td>
+<td><code>term</code></td>
+<td>A label such as Fall 2026</td>
+</tr>
+</tbody></table></div>
+<p>The number in a text type states its capacity. A section label <code>01</code> is text even though it contains digits: the leading zero is part of the label, and staff do not add section labels together. Names need enough capacity for realistic future values, not just the shortest name in today&#39;s example.</p>
+<p>A <strong>domain</strong> is the set of allowed values. A type alone does not express every rule. Lakeview allows credits from 1 through 6 and grades A, B, C, D, or F. An integer can represent 7, but that does not make 7 a valid Lakeview credit value. Lakeview uses <code>NULL</code> for a pending grade, meaning the grade has yet to be recorded. A required name cannot be missing.</p>
+<p>A <strong>constraint</strong> is a declared requirement the DBMS checks. Some constraints implement business requirements, such as a unique registration pair. Others express database rules, such as the requirement that every row identifier be present and unique. Chapter 5 introduces the SQL needed to declare basic types and constraints.</p>
+<details><summary>Check: Does selecting INT by itself enforce the credit range 1–6?</summary><p>No. INT can represent 7. The separate allowed-value rule restricts Lakeview credits to 1 through 6.</p></details>
+
+<h2>3.4 Determine relationships and choose keys</h2>
+<p>A <strong>business rule</strong> describes how work happens at Lakeview. Three rules tell us which pairs to investigate. Students register for courses. Departments manage catalog courses. Instructors teach courses. For each pair, read the relationship in both directions. Given one record on this side, how many records may it connect to on the other? A one-to-one (1:1) relationship is possible. For instance, if each student has one active ID card and each active card belongs to one student, the answer is one in both directions. Course registration gives a different answer, as Maya’s and Leo’s records show.</p>
+<h3>What exactly did Maya register for?</h3>
+<p>Start with Student and Course. Maya takes both C10 and C20, so a student can take several courses. Now start with C10. Maya and Leo both take it, so a course can have several students. This is a <strong>many-to-many (M:M)</strong> relationship. A single course ID in Maya’s student row has room for only one choice. A single student ID in the C10 course row has the same problem in reverse.</p>
+<p>To implement M:M in related tables, we need a <strong>junction table</strong> with a row for each pairing. Before we decide what belongs in that row, there is a question about the registration itself. Knowing that Maya chose C10, can the clerk tell which class she attends?</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Scheduled offering</th>
+<th>Course</th>
+<th>Term</th>
+<th>Section number</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CRN 10501</td>
+<td>C10</td>
+<td>Fall 2026</td>
+<td>01</td>
+</tr>
+<tr>
+<td>CRN 10502</td>
+<td>C10</td>
+<td>Fall 2026</td>
+<td>02</td>
+</tr>
+</tbody></table></div>
+<p>Both offerings have the same course ID. <strong>Section</strong> is our fifth entity because the office needs to identify each scheduled offering separately. Each Section row carries the course ID. The section number distinguishes groups within a course and term, and the CRN identifies a particular offering. Read the relationship in both directions. One course can offer several sections. Each section belongs to exactly one course. We write this as <strong>one-to-many (1:M)</strong> from Course to Section.</p>
+<figure class="book-figure" id="figure-3-2" aria-labelledby="figure-3-2-caption"><p><img src="figures/005.svg" alt="Course C10 has two scheduled sections with distinct CRNs and instructor assignments."></p>
+<figcaption id="figure-3-2-caption"><span class="figure-label">Figure 3-2.</span> One catalog course with two scheduled sections.</figcaption></figure>
+
+
+<h3>Where does one registration go?</h3>
+<p>Trace Maya’s registrations in <a class="figure-reference" href="chapter-03.html#figure-3-3">Figure 3-3</a>. She joins 10501 and 10503. Now start at 10501 and trace back. Both Maya and Leo join that section. Student and Section still have an M:M relationship.</p>
+<figure class="book-figure" id="figure-3-3" aria-labelledby="figure-3-3-caption"><p><img src="figures/011.svg" alt="Maya joins sections 10501 and 10503. Leo also joins 10501."></p>
+<figcaption id="figure-3-3-caption"><span class="figure-label">Figure 3-3.</span> Reading the student–section pairs in both directions.</figcaption></figure>
+
+
+<p><strong>Enrollment</strong> is the junction table and our sixth entity. Build one row by answering three questions. Who registered? Maya’s <code>student_id</code> is 101. Which offering did she join? Its <code>crn</code> is 10501. What grade did she earn in that offering? A. Her other registration gets its own row.</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>student_id</th>
+<th>crn</th>
+<th>grade</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>101</td>
+<td>10501</td>
+<td>A</td>
+</tr>
+<tr>
+<td>101</td>
+<td>10503</td>
+<td>B</td>
+</tr>
+<tr>
+<td>102</td>
+<td>10501</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>104</td>
+<td>10502</td>
+<td>C</td>
+</tr>
+</tbody></table></div>
+<p>A student can have many enrollment rows. A section can also have many enrollment rows. Each enrollment links exactly one student to exactly one section. Leo’s pending grade is stored as <code>NULL</code>. Nora appears in Student and has no row in Enrollment.</p>
+<figure class="book-figure" id="figure-3-4" aria-labelledby="figure-3-4-caption"><p><img src="figures/010.svg" alt="The enrollment linking table connects existing student and section records through individual registration rows."></p>
+<figcaption id="figure-3-4-caption"><span class="figure-label">Figure 3-4.</span> Enrollments linking student records to scheduled sections.</figcaption></figure>
+
+
+<h3>Who offers the course, and who teaches the class?</h3>
+<p>C10 and C20 both belong to department D1. A department can offer many courses, and each course belongs to one department. Storing <code>department_id</code> in Course records that relationship.</p>
+<p>The teaching assignment raises a different question. Alex Chen teaches section 10501 of C10, and Sam Rivera teaches section 10502 of the same course. Sam also teaches 10503 of C20. A course can have several instructors, and an instructor can teach several courses. Where can the office record <strong>which instructor teaches which offering</strong>? Section already identifies the offering and its course. Under Lakeview’s one-instructor-per-section rule, adding <code>instructor_id</code> to Section records the assignment. It also lets the office find all the sections taught by Sam.</p>
+<h3>Read the six-table model</h3>
+<p>We can now represent all six tables in an <strong>entity-relationship diagram (ERD)</strong>. Each box represents an entity type and each line a relationship (Elmasri &amp; Navathe, 2016, Chapter 3). Follow Course to Section in <a class="figure-reference" href="chapter-03.html#figure-3-5">Figure 3-5</a>. The fork at the Section end means “many”; the small circle allows zero. A newly approved course can therefore have no sections yet. Read back toward Course: the two short bars mean that each section belongs to exactly one course. The field labels inside the boxes show how the tables implement those links.</p>
+<figure class="book-figure" id="figure-3-5" aria-labelledby="figure-3-5-caption"><p><img src="figures/009.svg" alt="Department connects to Course. Course and Instructor each connect to Section. Student and Section each connect to Enrollment."></p>
+<figcaption id="figure-3-5-caption"><span class="figure-label">Figure 3-5.</span> Lakeview’s six-table registration model.</figcaption></figure>
+
+
+<p><a id="choose-keys" style="display:block; scroll-margin-top:5rem"></a></p>
+<h3>Choose identifiers and define references</h3>
+<p>Now that we know what each row represents, we can choose its <strong>keys</strong>. Consider Student. Its ID identifies Maya even if another student shares her name.</p>
+<p>A <strong>candidate key (CK)</strong> is a field or combination that identifies a record with no unnecessary component. Removing a component would lose the guarantee of uniqueness. A <strong>superkey</strong> also identifies a record, but may include unnecessary fields. Student ID plus student name is a superkey; student ID alone is the candidate key in this example.</p>
+<p>Student ID is a candidate key for students. To see why a table could have another, suppose a teaching dataset also assigns every student a unique, fictional SSN. In that example each field qualifies on its own. Lakeview’s installed Student table uses student ID. A name is not guaranteed unique, and Lakeview does not require an email to be unique or present. A few distinct-looking sample values do not establish an identity rule.</p>
+<p>Select one candidate as the <strong>primary key (PK)</strong>. It must uniquely identify every row, and no component may be <code>NULL</code>. Any remaining candidate key is an <strong>alternate key (AK)</strong> and retains its uniqueness and required-value rules. Other descriptive fields do not become alternate keys merely because they were not selected as the PK.</p>
+<h3>Identify a registration with a pair</h3>
+<p>Student <em>101</em> can appear in several registrations. CRN <em>10501</em> can also appear in several registrations because it contains several students. Neither identifier alone identifies one enrollment. Together, <strong>(<code>student_id</code>, <code>crn</code>)</strong> identify the registration, so the pair is one <strong>composite primary key</strong>.</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Pair</th>
+<th>Registration identified</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>(101, 10501)</td>
+<td>Maya in section 10501</td>
+</tr>
+<tr>
+<td>(101, 10503)</td>
+<td>Maya in section 10503</td>
+</tr>
+<tr>
+<td>(102, 10501)</td>
+<td>Leo in section 10501</td>
+</tr>
+</tbody></table></div>
+<p>Repeating either component is allowed; repeating the complete pair would duplicate a registration. The grade describes that registration and is not part of its key. A changed grade does not create a different registration.</p>
+<p>A separate <code>enrollment_id</code> is another possible design, but it would still need a uniqueness rule on the student–section pair. Lakeview uses the pair because it already identifies the required record and the current model has no table that needs a separate enrollment identifier. Choose from the work and its rules, rather than adding an ID mechanically.</p>
+<h3>Keep the other section identifier</h3>
+<p>A CRN uniquely identifies one scheduled section in Lakeview. The combination <strong>(<code>course_id</code>, <code>term</code>, <code>section_number</code>)</strong> also identifies that section. CRN is the selected PK; the course–term–section combination remains an alternate key. Section <code>01</code> can occur in several courses. If Maya remembers the course, term, and section number, the clerk can use that alternate key to find her class. A uniqueness constraint protects the combination, and an index on the same fields can speed up the search.</p>
+<p>In the supplementary wide registration draft later in this chapter, adding <code>student_id</code> to that section combination gives another candidate key for a registration. Check this key during normalization too. Choosing one PK does not remove the other candidate keys.</p>
+<p>A <strong>natural key</strong> comes from identifying information used by the organization. A <strong>surrogate key</strong> is an identifier introduced to distinguish records. For example, (101, 10501) identifies Maya’s registration from two facts used by the office. A generated enrollment ID such as 9001 could identify the same row. In that alternative, 9001 is the surrogate PK and the required, unique student–section pair is a natural alternate key. Introducing an extra identifier does not remove the organization&#39;s other uniqueness requirements.</p>
+<h3>Put references where the relationship requires them</h3>
+<p>A <strong>foreign key (FK)</strong> stores a reference to an identified record in a related table. In Lakeview, each FK refers to that table’s PK. The referenced table is the <strong>parent</strong>; the table holding the reference is the <strong>child</strong>.</p>
+<p>For example, <code>enrollments.student_id</code> refers to <code>students.student_id</code>, and <code>enrollments.crn</code> refers to <code>sections.crn</code>. Find 101 in the Enrollment table above. It appears twice because Maya registered for two sections. In Student, the primary key value 101 appears once. <strong>Primary key values must be unique. Foreign key values can repeat</strong>, allowing many child rows to refer to one parent. In Enrollment, the complete primary key is the pair (student ID, CRN). Each component also serves as a foreign key.</p>
+<h2>3.5 Check the proposed design</h2>
+<p>We now have six related tables. Before accepting the design, we will check what one row describes and whether every fact belongs there. This process is called <strong>normalization</strong>. A check might uncover a reason to split a table and add another to the model. The number of tables by itself tells us little about the quality of the design.</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Question to ask</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>☐ First normal form (1NF)</td>
+<td>Does each cell hold one value for its purpose, with repeated occurrences recorded in separate rows?</td>
+</tr>
+<tr>
+<td>☐ Second normal form (2NF)</td>
+<td>After 1NF, does each descriptive field depend on the whole of every candidate key?</td>
+</tr>
+<tr>
+<td>☐ Third normal form (3NF)</td>
+<td>After 2NF, have we removed indirect dependencies such as storing a department’s name in Course?</td>
+</tr>
+</tbody></table></div>
+<p>These terms may be unfamiliar on a first reading. Start with the two grades in Maya’s worksheet row. Each check asks a question you can answer from the records.</p>
+<p><a id="normalization" style="display:block; scroll-margin-top:5rem"></a></p>
+<h2>3.6 First normal form: one value at a time</h2>
+<p>An <strong>atomic</strong> value is one unit for the task at hand. A course title can occupy one cell, even when it contains several words. Maya’s list of two CRNs in one cell fails this check because the clerk must be able to find each registration separately. Storing a list of grades beside the CRNs introduces another risk: a change in the order of either list can give the wrong grade to a registration.</p>
+<p>Could the clerk solve this by adding four numbered CRN and grade pairs to Student? Maya takes two courses, so two pairs sit empty. To find everyone in 10503, the clerk has to search four places. If a graduating student receives permission to take a fifth course, there is nowhere to enter it without changing the columns. These numbered pairs are a <strong>repeating group</strong>.</p>
+<p>In Enrollment the clerk adds a fifth <strong>row</strong>. The fields stay the same, each cell holds one value, and the grade stays with its registration. Enrollment meets both 1NF requirements. Each cell holds an atomic value, and there are no repeating groups.</p>
+<figure class="book-figure" id="figure-3-6" aria-labelledby="figure-3-6-caption"><p><img src="figures/008.png" alt="Selected student IDs, CRNs, and grades before and after separating each registration into its own row. Maya retains A for 10501 and B for 10503; Leo retains a pending grade."></p>
+<figcaption id="figure-3-6-caption"><span class="figure-label">Figure 3-6.</span> Replacing lists with individual registration rows.</figcaption></figure>
+
+
+<h2>3.7 Ask what determines each fact</h2>
+<p>Suppose a clerk looks up Maya twice today, once for each of her classes. Both lookups use student ID 101. If her contact details have stayed the same, both should return the same email. Which field determines the email in those results?</p>
+<p>This rule is a <strong>functional dependency</strong>: a field or combination of fields determines another value. In <code>student_id</code> → <code>email</code>, read the arrow as “determines.” The left side is the <strong>determinant</strong>, and the right side is the <strong>dependent</strong> value. The table below applies that same reading to the other facts.</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Dependency</th>
+<th>Meaning in this design</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>student_id</code> → <code>student_name</code>, <code>email</code></td>
+<td>One student ID identifies one current student contact record</td>
+</tr>
+<tr>
+<td>(<code>student_id</code>, <code>crn</code>) → <code>grade</code></td>
+<td>A particular student–section registration determines its grade</td>
+</tr>
+<tr>
+<td><code>crn</code> → <code>course_id</code>, <code>term</code>, <code>section_number</code>, <code>instructor_id</code></td>
+<td>A CRN identifies one scheduled section and assignment</td>
+</tr>
+<tr>
+<td><code>course_id</code> → <code>course_title</code>, <code>credits</code>, <code>department_id</code></td>
+<td>A catalog course determines those course facts</td>
+</tr>
+<tr>
+<td><code>instructor_id</code> → <code>instructor_name</code></td>
+<td>An instructor ID identifies that instructor&#39;s name</td>
+</tr>
+<tr>
+<td><code>department_id</code> → <code>department_name</code></td>
+<td>A department ID identifies that department&#39;s name</td>
+</tr>
+</tbody></table></div>
+<p>The first rule says two valid current records with the same student ID cannot disagree about the current email. It does not mean an email can never change over time.</p>
+<p>The grade needs the whole student–section pair. CRN 10501 alone cannot determine it: Maya has A and Leo&#39;s grade is pending. Student 101 alone also cannot determine it: Maya has A in one section and B in another. Dependencies come from the rules and record meanings, not accidental similarities in a small sample.</p>
+<p><a class="figure-reference" href="chapter-03.html#figure-3-7">Figure 3-7</a> compares these dependencies using the same records. Read each arrow as “determines”; the grade depends on the pair, while student and section descriptions need their own identifiers.</p>
+<figure class="book-figure" id="figure-3-7" aria-labelledby="figure-3-7-caption"><p><img src="figures/007.png" alt="Student ID determines student contact details, CRN determines section details, and the student–section pair determines a grade."></p>
+<figcaption id="figure-3-7-caption"><span class="figure-label">Figure 3-7.</span> Identifiers determining student, section, and registration facts.</figcaption></figure>
+
+
+<p>You can now ask whether a description needs the whole registration key or only one part. That question leads to the next normalization check.</p>
+<h2>3.8 Second normal form: check the whole key</h2>
+<p>Suppose we add <code>email</code> to Enrollment. Would the clerk need to know which section Maya joined to find her email? Student ID alone determines her current email. If we stored it here, it would depend on just part of the candidate key (student ID, CRN). This is a <strong>partial dependency</strong>. In our six-table design, email already belongs in Student. Grade, by contrast, belongs in Enrollment because it takes both fields to identify whose grade in which class.</p>
+<p><strong>Second normal form (2NF)</strong> requires 1NF and rules out partial dependencies of descriptive fields outside the candidate keys. Check <strong>every candidate key</strong>. Consider Section: CRN identifies a row, and so does (course ID, term, section number). If course title were stored in Section, it would depend on course ID alone, one part of that second key. Keeping the title in Course passes this check even when the same course runs several times.</p>
+<h2>3.9 Third normal form: check for an indirect dependency</h2>
+<p>Follow C10 to department D1 and then to the name <em>IT</em>. If we put the department name in Course, it would depend on the course ID through the department ID. That indirect relationship is a <strong>transitive dependency</strong>. Several courses could repeat the same name, bringing back the risk of an inconsistent rename. In our model Course keeps the department ID and Department keeps the name. Likewise, Section carries the instructor ID and Instructor keeps the instructor’s name.</p>
+<p>For this design, <strong>third normal form (3NF)</strong> means that the tables pass 2NF and that these indirect dependencies have been removed. Together the checks explain why the facts can stay in the six tables we designed.</p>
+<h3>Worked example: starting from a 14-field registration draft</h3>
+<p>The video builds the model from the office’s business rules. We can also test the reasoning from the opposite direction. Imagine an analyst starts with a copy of the four registrations, one row per student–section pair, and includes all the descriptions from the worksheet. Where do the same checks lead? Use the <a href="assets/data/registration-1nf-worksheet.csv">four-row registration worksheet</a> to follow the four registrations below. Nora and any courses without registrations must still be kept in their independent source lists.</p>
+<p><strong>After 1NF.</strong> The three panels show the same four rows of one wide table. Student ID and CRN repeat across panels to help you follow each row.</p>
+<p><strong>Student facts and registration</strong></p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th><code>student_id</code></th>
+<th><code>student_name</code></th>
+<th><code>email</code></th>
+<th><code>crn</code></th>
+<th><code>grade</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>101</td>
+<td>Maya Patel</td>
+<td>maya@example.test</td>
+<td>10501</td>
+<td>A</td>
+</tr>
+<tr>
+<td>101</td>
+<td>Maya Patel</td>
+<td>maya@example.test</td>
+<td>10503</td>
+<td>B</td>
+</tr>
+<tr>
+<td>102</td>
+<td>Leo Ortiz</td>
+<td>leo@example.test</td>
+<td>10501</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>104</td>
+<td>Owen Brooks</td>
+<td>NULL</td>
+<td>10502</td>
+<td>C</td>
+</tr>
+</tbody></table></div>
+<p>Course and department facts, in the same row order</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th><code>student_id</code></th>
+<th><code>crn</code></th>
+<th><code>course_id</code></th>
+<th><code>course_title</code></th>
+<th><code>credits</code></th>
+<th><code>department_id</code></th>
+<th><code>department_name</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>101</td>
+<td>10501</td>
+<td>C10</td>
+<td>Database Foundations</td>
+<td>3</td>
+<td>D1</td>
+<td>IT</td>
+</tr>
+<tr>
+<td>101</td>
+<td>10503</td>
+<td>C20</td>
+<td>Web Foundations</td>
+<td>3</td>
+<td>D1</td>
+<td>IT</td>
+</tr>
+<tr>
+<td>102</td>
+<td>10501</td>
+<td>C10</td>
+<td>Database Foundations</td>
+<td>3</td>
+<td>D1</td>
+<td>IT</td>
+</tr>
+<tr>
+<td>104</td>
+<td>10502</td>
+<td>C10</td>
+<td>Database Foundations</td>
+<td>3</td>
+<td>D1</td>
+<td>IT</td>
+</tr>
+</tbody></table></div>
+<p>Schedule and instructor facts, in the same row order</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th><code>student_id</code></th>
+<th><code>crn</code></th>
+<th><code>term</code></th>
+<th><code>section_number</code></th>
+<th><code>instructor_id</code></th>
+<th><code>instructor_name</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>101</td>
+<td>10501</td>
+<td>Fall 2026</td>
+<td>01</td>
+<td>I7</td>
+<td>Alex Chen</td>
+</tr>
+<tr>
+<td>101</td>
+<td>10503</td>
+<td>Fall 2026</td>
+<td>01</td>
+<td>I8</td>
+<td>Sam Rivera</td>
+</tr>
+<tr>
+<td>102</td>
+<td>10501</td>
+<td>Fall 2026</td>
+<td>01</td>
+<td>I7</td>
+<td>Alex Chen</td>
+</tr>
+<tr>
+<td>104</td>
+<td>10502</td>
+<td>Fall 2026</td>
+<td>02</td>
+<td>I8</td>
+<td>Sam Rivera</td>
+</tr>
+</tbody></table></div>
+<p><strong>After 2NF.</strong> The student name and email depend on student ID alone. The scheduled class details depend on CRN alone. Move the student facts to Student, keep the registration pair and its grade in Enrollment, and examine the remaining section facts. Section also has a candidate key made up of course ID, term, and section number. The course title and credits depend on course ID alone, so the course descriptions move to their own draft.</p>
+<p>The table below shows where each field belongs after the 2NF checks.</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Table after the 2NF checks</th>
+<th>Complete fields</th>
+<th>Selected PK</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>students</code></td>
+<td><code>student_id</code>, <code>student_name</code>, <code>email</code></td>
+<td><code>student_id</code></td>
+</tr>
+<tr>
+<td><code>enrollments</code></td>
+<td><code>student_id</code>, <code>crn</code>, <code>grade</code></td>
+<td>(<code>student_id</code>, <code>crn</code>)</td>
+</tr>
+<tr>
+<td><code>courses_draft</code></td>
+<td><code>course_id</code>, <code>course_title</code>, <code>credits</code>, <code>department_id</code>, <code>department_name</code></td>
+<td><code>course_id</code></td>
+</tr>
+<tr>
+<td><code>sections_draft</code></td>
+<td><code>crn</code>, <code>course_id</code>, <code>term</code>, <code>section_number</code>, <code>instructor_id</code>, <code>instructor_name</code></td>
+<td><code>crn</code></td>
+</tr>
+</tbody></table></div>
+<p><code>courses_draft</code> and <code>sections_draft</code> are analysis labels, not additional tables to create in the installed database. The section&#39;s alternate-key rule still applies. The partial dependencies have been separated. Next, check whether department and instructor names describe these records directly or describe another identified record.</p>
+<p><a class="figure-reference" href="chapter-03.html#figure-3-8">Figure 3-8</a> shows the complete field allocation at this stage. Department and instructor names remain in the draft tables for the next check; the student–section pair and its grade remain together in <code>enrollments</code>.</p>
+<figure class="book-figure" id="figure-3-8" aria-labelledby="figure-3-8-caption"><p><img src="figures/012.png" alt="Complete field lists for students, enrollments, courses_draft, and sections_draft after the 2NF checks, including the alternate section key."></p>
+<figcaption id="figure-3-8-caption"><span class="figure-label">Figure 3-8.</span> The draft tables after checking partial dependencies.</figcaption></figure>
+
+
+<p><strong>After 3NF.</strong> Department ID determines department name, and instructor ID determines instructor name. Move those names to Department and Instructor. Their IDs stay in Course and Section as references. The result matches the six-table diagram we assembled before choosing keys.</p>
+<figure class="book-figure" id="figure-3-9" aria-labelledby="figure-3-9-caption"><p><img src="figures/013.png" alt="Before and after records show department names moved from courses_draft to departments, and instructor names moved from sections_draft to instructors. The reference identifiers remain."></p>
+<figcaption id="figure-3-9-caption"><span class="figure-label">Figure 3-9.</span> Separating department and instructor descriptions in the 3NF check.</figcaption></figure>
+
+
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Final table</th>
+<th>Complete fields</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>students</code></td>
+<td><code>student_id</code>, <code>student_name</code>, <code>email</code></td>
+</tr>
+<tr>
+<td><code>departments</code></td>
+<td><code>department_id</code>, <code>department_name</code></td>
+</tr>
+<tr>
+<td><code>instructors</code></td>
+<td><code>instructor_id</code>, <code>instructor_name</code></td>
+</tr>
+<tr>
+<td><code>courses</code></td>
+<td><code>course_id</code>, <code>course_title</code>, <code>credits</code>, <code>department_id</code></td>
+</tr>
+<tr>
+<td><code>sections</code></td>
+<td><code>crn</code>, <code>course_id</code>, <code>term</code>, <code>section_number</code>, <code>instructor_id</code></td>
+</tr>
+<tr>
+<td><code>enrollments</code></td>
+<td><code>student_id</code>, <code>crn</code>, <code>grade</code></td>
+</tr>
+</tbody></table></div>
+<p>The worked example gives each fact the same home it has in the six-table model. We can now use the registration records to check that the links preserve the original information.</p>
+<h2>3.10 Validate the design and preserve independent records</h2>
+<p>Follow Maya&#39;s original registration (101, 10501, A):</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Follow this identifier</th>
+<th>Record supplying the fact</th>
+<th>Value recovered</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>(<code>student_id</code>, <code>crn</code>) = (101, 10501)</td>
+<td><code>enrollments</code></td>
+<td>grade A</td>
+</tr>
+<tr>
+<td><code>student_id</code> = 101</td>
+<td><code>students</code></td>
+<td>Maya Patel; maya@example.test</td>
+</tr>
+<tr>
+<td><code>crn</code> = 10501</td>
+<td><code>sections</code></td>
+<td>C10; Fall 2026; section 01; instructor I7</td>
+</tr>
+<tr>
+<td><code>course_id</code> = C10</td>
+<td><code>courses</code></td>
+<td>Database Foundations; 3 credits; department D1</td>
+</tr>
+<tr>
+<td><code>instructor_id</code> = I7</td>
+<td><code>instructors</code></td>
+<td>Alex Chen</td>
+</tr>
+<tr>
+<td><code>department_id</code> = D1</td>
+<td><code>departments</code></td>
+<td>IT</td>
+</tr>
+</tbody></table></div>
+<p>Repeat the check for (101, 10503, B), (102, 10501, NULL), and (104, 10502, C). The pending grade is still missing, but its registration still exists. Reorganizing the facts has preserved their associations. Splitting a table into related tables is called <strong>decomposition</strong>. A <strong>lossless decomposition</strong> allows the original rows to be reconstructed from the related tables. Check the identifiers as well as the row count. Four rows could still put Maya’s A in the wrong section.</p>
+<p>Also keep Nora&#39;s student record, catalog courses, scheduled sections, instructors, and departments from their independent source lists. A registration selection cannot produce a student who has never registered, nor an unrelated catalog course. Keeping such records is part of validating the information requirements.</p>
+<p>Try the three changes the registration office reported at the start.</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Change</th>
+<th>What the clerk can now do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Rename C10 to <em>Introduction to Databases</em></td>
+<td>Edit the title in one Course row. Every section that refers to C10 leads to the new title.</td>
+</tr>
+<tr>
+<td>Approve <em>Data Ethics</em></td>
+<td>Enter C30, its title, two credits, and department D2 in Course before any class is scheduled.</td>
+</tr>
+<tr>
+<td>Withdraw Maya from 10503</td>
+<td>Remove (101, 10503) from Enrollment. Maya keeps her place in 10501, and section 10503 and its catalog course remain on file.</td>
+</tr>
+</tbody></table></div>
+<p>The clerk can now answer Maya’s original question after the withdrawal. Her remaining registration leads to section 01 of <em>Introduction to Databases</em>.</p>
+<h2 class="guided-demo-heading"><span class="guided-demo-icon" aria-hidden="true">▶</span><span><span class="guided-demo-kicker">Follow along</span>Hands-On Practice</span></h2>
+<p>Use the displayed records and worksheets. Do not create tables or reload data.</p>
+<h3>Explain why the model needs two additional tables</h3>
+<p>Maya tells the clerk she registered for C10 in Fall 2026. What information is still missing? Once the clerk has it, where should the registration be recorded?</p>
+<details><summary>Worked answer</summary><p>C10 has two offerings in the same term. Section identifies the particular class by CRN. If Maya chose 10501, Enrollment records the pair (101, 10501). Other students can join the same section, and Maya can register for another section in a separate row.</p></details>
+
+<h3>Identify a row and its key</h3>
+<p>What does (101, 10503, B) record? Which fields identify it, and why is grade not part of the key?</p>
+<details><summary>Worked answer</summary><p>It records Maya's registration in section 10503 with grade B. The pair student_id and crn identifies it. A grade change updates that registration without changing its identity.</p></details>
+
+<h3>Explain a partial dependency</h3>
+<p>In the wide 1NF draft, does <code>student_name</code> need the whole registration key? Where should it go?</p>
+<details><summary>Worked answer</summary><p>No. Student ID alone determines the current student name. Store it in students, with student_id as PK, and keep the student reference in enrollments.</p></details>
+
+<h3>Check the other candidate key</h3>
+<p>Why must course title leave the section draft even though CRN is a one-field PK?</p>
+<details><summary>Worked answer</summary><p>The draft also has the composite candidate key (course_id, term, section_number). Course title depends on course_id alone, a proper part of that candidate key. All candidate keys must be checked.</p></details>
+
+<h3>Explain a transitive dependency</h3>
+<p>Why does department name belong with department ID rather than in every course?</p>
+<details><summary>Worked answer</summary><p>A course identifies its department, and that department's ID determines its name. Store the name in departments and retain department_id as the course's reference.</p></details>
+
+<h3>Verify the outcome</h3>
+<p>Recover Leo&#39;s registration and explain what must happen to Nora during the redesign.</p>
+<details><summary>Worked answer</summary><p>Leo remains student 102, registered in 10501 with a NULL grade. Nora remains student 103 without an enrollment. Neither a pending grade nor absent participation is a reason to discard the corresponding valid record.</p></details>
+
+<h2>Chapter Summary</h2>
+<p>Maya’s question led to two design decisions. A catalog course can run more than once, so each scheduled offering needs its own Section record. Students can join several sections, and a section can have several students, so each registration needs its own Enrollment row. Keys keep those rows identifiable and connected. Normalization helps explain why a course title, a student email, and a grade each belong in a different table.</p>
+<p>Chapter 4 explores the complete Lakeview database and shows how to read its tables, field definitions, references, and ERD.</p>
+<p>Watt and Eng (2014) discuss how to <a href="https://opentextbc.ca/dbdesign01/chapter/chapter-8-entity-relationship-model/">model relationships</a> and how to <a href="https://opentextbc.ca/dbdesign01/chapter/chapter-12-normalization/">check a design through normalization</a>.</p>
+<h2 id="additional-resources"><span id="additional-reading">Additional Resources</span></h2>
+
+<ul>
+<li><a href="https://www.open.edu/openlearn/science-maths-technology/the-database-development-life-cycle">The database development life cycle</a>. Read sections 1.3–1.5 on requirements, analysis, and design. Follow one requirement, “a student can enroll in several sections,” from the registrar’s wording to the tables it calls for.</li>
+</ul>
+<!-- bibliography
+Elmasri, R., & Navathe, S. B. (2016). *Fundamentals of database systems* (7th ed.). Pearson.
+
+Watt, A., & Eng, N. (2014). *Database design* (2nd ed.). BCcampus. <https://opentextbc.ca/dbdesign01/>
+
+The Open University. (2016). *The database development life cycle*. OpenLearn. <https://www.open.edu/openlearn/science-maths-technology/the-database-development-life-cycle>
+--></main><footer class="course-footer"><nav class="book-navigation" aria-label="Chapter navigation"><a rel="prev" href="chapter-02.html">Previous: Chapter 2</a><a href="index.html">Table of Contents</a><a rel="next" href="chapter-04.html">Next: Chapter 4</a></nav></footer></div></div><dialog id="image-viewer" aria-label="Enlarged illustration"><div class="image-toolbar"><a class="open-original" target="_blank" rel="noopener">Open original image</a><button type="button" class="zoom-image">Actual size</button><button type="button" class="close-image">Close image</button></div><p class="image-status" role="status" hidden></p><img alt="" hidden></dialog><div class="sr-only" id="copy-status" role="status"></div></body></html>

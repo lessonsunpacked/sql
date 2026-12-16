@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Introduction to SQL with MySQL textbook by Ethan Akarapunchai."><meta name="author" content="Ethan Akarapunchai"><title>Appendix A — Sakila Streaming Startup Project</title><link rel="stylesheet" href="assets/css/chapter.css?v=f559cbf7959e"><script src="assets/js/chapter.js?v=5c327e3b4a3c" defer></script></head>
+<body><a class="skip-link" href="#lesson">Skip to content</a><header class="course-header"><div><span class="course-title">Introduction to SQL with MySQL</span></div></header><div class="book-layout"><aside class="book-sidebar"><details class="contents-panel" open><summary>Contents</summary><nav aria-label="Textbook contents"><a class="contents-link" href="index.html">Table of Contents</a><section class="sidebar-unit"><h2>Before You Begin</h2><ul><li><a class="front-matter-link" href="cover.html">Cover</a></li><li><a class="front-matter-link" href="copyright-and-licensing.html">Copyright and Licensing</a></li><li><a class="front-matter-link" href="dedication.html">Dedication</a></li><li><a class="front-matter-link" href="preface.html">Preface</a></li><li><a class="front-matter-link" href="how-to-use.html">How to Use This Book</a></li></ul></section><section class="sidebar-unit"><h2>Chapters</h2><ul><li><a href="chapter-01.html"><span class="sidebar-number">1</span><span>Getting Started with VS Code and MySQL</span></a></li><li><a href="chapter-02.html"><span class="sidebar-number">2</span><span>Introduction to Relational Databases</span></a></li><li><a href="chapter-03.html"><span class="sidebar-number">3</span><span>Database Design</span></a></li><li><a href="chapter-04.html"><span class="sidebar-number">4</span><span>Exploring the Lakeview Database</span></a></li><li><a href="chapter-05.html"><span class="sidebar-number">5</span><span>Creating and Managing Tables</span></a></li><li><a href="chapter-06.html"><span class="sidebar-number">6</span><span>Retrieving, Filtering, and Sorting Data</span></a></li><li><a href="chapter-07.html"><span class="sidebar-number">7</span><span>Aggregate Functions and Grouping</span></a></li><li><a href="chapter-08.html"><span class="sidebar-number">8</span><span>Joining Related Tables</span></a></li><li><a href="chapter-09.html"><span class="sidebar-number">9</span><span>Subqueries and Set Operations</span></a></li><li><a href="chapter-10.html"><span class="sidebar-number">10</span><span>Transactions and Data Integrity</span></a></li><li><a href="chapter-11.html"><span class="sidebar-number">11</span><span>Views, Indexes, and Database Objects</span></a></li><li><a href="chapter-12.html"><span class="sidebar-number">12</span><span>Database Security and User Permissions</span></a></li><li><a href="chapter-13.html"><span class="sidebar-number">13</span><span>SQL Functions, Stored Procedures, and Triggers</span></a></li></ul></section><section class="sidebar-unit"><h2>Appendices</h2><ul><li><a href="appendix-a.html" aria-current="page">Appendix A — Sakila Streaming Startup Project</a></li></ul></section><p><a class="contents-link" href="references.html">References</a></p><p><a class="contents-link" href="about-the-author.html">About the Author</a></p></nav></details></aside><div class="reading-pane"><main id="lesson" class="lesson-content"><h1>Appendix A — Sakila Streaming Startup Project</h1>
+<p>A streaming startup has the budget to test one film collection in one market. Its founders have acquired historical DVD rental records from Sakila. At the launch meeting, they ask your consulting team: <strong>Which collection should we test, where should we test it, and what should we measure before expanding?</strong></p>
+<p>The founders have different ideas about success. The content buyer wants titles people rent repeatedly. The marketing lead wants a collection that reaches many different customers. The finance lead asks what customers actually paid. Decide how to measure each claim, run the analysis, and give the founders a recommendation they can trace back to the records.</p>
+<p><strong><a href="assets/data/Sakila_Database.zip">Download the Sakila database (ZIP)</a></strong> · <strong><a href="assets/data/Sakila_Project_Working_Files.zip">Download the project working files (ZIP)</a></strong></p>
+<p><strong>Dataset credit.</strong> The supplied Sakila schema and data scripts are distributed by Oracle under the New BSD license. Both scripts retain their original notices. <a href="https://dev.mysql.com/doc/sakila/en/sakila-license.html">Sakila dataset license</a></p>
+<p>The database ZIP contains the original MySQL schema and data scripts. Oracle (2026) documents the <a href="https://dev.mysql.com/doc/sakila/en/sakila-installation.html">installation sequence</a> and the <a href="https://dev.mysql.com/doc/sakila/en/sakila-structure-tables.html">purpose of each Sakila table</a>. The working files include a read-only setup check, an eight-row metric plan, and a SQL starter for the prototype and final handoff. Use the same Sakila database across all three phases.</p>
+<table>
+<thead>
+<tr>
+<th>Milestone</th>
+<th>When to start</th>
+<th>Team handoff</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="#discovery">Phase 1 — Discovery</a></td>
+<td>After Chapter 4. Use records, keys, and relationships from Chapters 2–4.</td>
+<td>A one-page rental trace and diagram (45 points, 15%).</td>
+</tr>
+<tr>
+<td><a href="#design">Phase 2 — Query Design</a></td>
+<td>After Chapter 8. Use filtering and sorting from Chapter 6, grouping from Chapter 7, and joins from Chapter 8.</td>
+<td>Eight metric plans and one tested SQL query with actual output (75 points, 25%).</td>
+</tr>
+<tr>
+<td><a href="#recommendations">Phase 3 — Recommendations</a></td>
+<td>After the query plan is reviewed. Chapter 9 offers another way to check membership or missing matches.</td>
+<td>A client report and a reproducible SQL file (180 points, 60%).</td>
+</tr>
+</tbody></table>
+<p>The three phases total 300 project points. Form a team in the course site, choose a coordinator, and agree on a communication channel. The coordinator sends the instructor the team roster and communication plan and submits each phase by its posted date. List each person&#39;s contribution in each handoff. Rotate who writes and who reviews the analysis so every member works with the data.</p>
+<h2 id="discovery">Phase 1 — Discovery</h2>
+
+<p><strong>Client request.</strong> “Pick one checkout and show us who rented which film. How can we trace that title back to the original record?”</p>
+<h3>Open and verify the source</h3>
+<p>In your existing MySQL connection, run <code>SHOW DATABASES;</code>. If <code>sakila</code> is listed, run the supplied <code>sakila-check.sql</code> in VS Code. If its checks match the figures below, continue with that copy. The original schema script replaces an existing database named <code>sakila</code>. If your existing counts differ, keep your work and review the difference with your instructor.</p>
+<p><strong>First installation.</strong> Extract the database ZIP. Open a terminal in the extracted folder containing both SQL files. Start the MySQL command-line client with <code>mysql -u root -p</code> and enter your local MySQL password. If your course installation uses the full executable path, use the same path as in Chapter 1. Run the following lines individually at the <code>mysql&gt;</code> prompt. Wait for the schema to finish before loading the data. If either command reports an error, resolve it before continuing.</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-text">SOURCE sakila-schema.sql
+SOURCE sakila-data.sql</code></pre></div><p>Return to VS Code and run the check file against that same server. The database name should be <code>sakila</code>. The list contains <strong>16 base tables</strong>. A base table stores the records. Sakila also supplies views, which appear in an unfiltered table listing. Check these totals from the course copy:</p>
+<table>
+<thead>
+<tr>
+<th align="right">Films</th>
+<th align="right">Physical copies in inventory</th>
+<th align="right">Customers</th>
+<th align="right">Rentals</th>
+<th align="right">Payments</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">1,000</td>
+<td align="right">4,581</td>
+<td align="right">599</td>
+<td align="right">16,044</td>
+<td align="right">16,044</td>
+</tr>
+</tbody></table>
+<h3>Trace one transaction</h3>
+<p>Start with an actual rental. Use the copy ID it returns to find the corresponding inventory record.</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT rental_id, inventory_id, customer_id
+FROM rental
+WHERE rental_id = 1;</code></pre></div><table>
+<thead>
+<tr>
+<th align="right">rental_id</th>
+<th align="right">inventory_id</th>
+<th align="right">customer_id</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">1</td>
+<td align="right">367</td>
+<td align="right">130</td>
+</tr>
+</tbody></table>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT inventory_id, film_id, store_id
+FROM inventory
+WHERE inventory_id = 367;</code></pre></div><table>
+<thead>
+<tr>
+<th align="right">inventory_id</th>
+<th align="right">film_id</th>
+<th align="right">store_id</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">367</td>
+<td align="right">80</td>
+<td align="right">1</td>
+</tr>
+</tbody></table>
+<p>Customer 130 rented copy 367 of film 80. Renting the same copy tomorrow would create another rental row. Beaulieu (2020, Chapter 10) uses Sakila to show how a film can appear in the catalog even when the store has no copy.</p>
+<h3>Prepare a one-page discovery checkpoint</h3>
+<ol>
+<li><strong>Verify access.</strong> Record the database name and the rental count returned by the setup check.</li>
+<li><strong>Trace one rental of your choice.</strong> Pick a rental other than 1. Look up the customer in <code>customer</code> using the rental’s customer ID. Follow the rental’s inventory ID to the copy, then its film ID to the title in <code>film</code>. Report the rental ID, customer ID and name, inventory ID, film ID, and title. Separate lookups with <code>WHERE</code> are enough at this stage.</li>
+<li><strong>Sketch the four tables you used.</strong> On the same page, connect <code>customer</code>, <code>rental</code>, <code>inventory</code>, and <code>film</code>. Label the matching columns on each of the three links. In one sentence, explain how a second checkout of the same copy would appear in these records.</li>
+</ol>
+<p><strong>Submit</strong> <code>Phase1_TeamName.pdf</code>. Include your team&#39;s identification and contributions on the page. A teammate should be able to start with your rental ID and recover the same title.</p>
+<h2 id="design">Phase 2 — Query Design</h2>
+
+<p><strong>Client request.</strong> “Before you send us rankings, tell us what each number means. When you say a market is strong, are you counting people, transactions, or money?”</p>
+<p>Define <strong>eight metrics, two per focus area</strong>. A metric is a number with an agreed definition. The team chooses the measures. Use the eight-row planning file to record each decision before writing the final queries.</p>
+<table>
+<thead>
+<tr>
+<th>Focus area</th>
+<th>Decision the metric should inform</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Content demand</td>
+<td>Which titles or categories deserve a place in the pilot collection?</td>
+</tr>
+<tr>
+<td>Customer engagement</td>
+<td>What observed rental behavior could help identify a pilot audience?</td>
+</tr>
+<tr>
+<td>Revenue patterns</td>
+<td>Which groups account for recorded payments, or differ in typical payment size?</td>
+</tr>
+<tr>
+<td>Regional demand</td>
+<td>Which locations are promising enough to investigate for the pilot?</td>
+</tr>
+</tbody></table>
+<p>For each metric M1–M8, record the client question and decision, the metric definition and unit, the population and period, and what one output row represents. Then list the tables and matching column pairs, expected output columns, filters, grouping, calculation, and sort order. Write one specific independent check and what result would count as a match. Use a join in at least two distinct metric queries and summarize rows in at least two metric queries. A query can satisfy both requirements. Use a subquery from Chapter 9 if it simplifies a check.</p>
+<p><strong>Worked example.</strong> The store manager asks how often one physical copy was checked out. Define one checkout as one rental row. Check all recorded dates for inventory ID 1. Each detail row below represents one checkout.</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT rental_id, customer_id
+FROM rental
+WHERE inventory_id = 1
+ORDER BY rental_id;</code></pre></div><table>
+<thead>
+<tr>
+<th align="right">rental_id</th>
+<th align="right">customer_id</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">4863</td>
+<td align="right">431</td>
+</tr>
+<tr>
+<td align="right">11433</td>
+<td align="right">518</td>
+</tr>
+<tr>
+<td align="right">14714</td>
+<td align="right">279</td>
+</tr>
+</tbody></table>
+<p>The summary query <code>SELECT COUNT(*) AS checkouts FROM rental WHERE inventory_id = 1;</code> returns <strong>3</strong>. The three detail records give a reviewer a way to verify the summary. A count of copies on the shelf would answer a different question.</p>
+<p><strong>Resolve an ambiguity.</strong> Pick one term such as “popular,” “valuable,” or “region.” Write two plausible definitions and tell the client which decision each supports. Select one for the plan and record the assumption. For a geographic metric, specify whether location means the customer&#39;s home address or the store location. For a payment metric, use the recorded amount and identify the date field if you set a reporting period.</p>
+<p><strong>Run one prototype.</strong> Pick one of M1–M8 and write its query in the matching section of <code>Phase3_TeamName_SQL.sql</code> from the working files ZIP. Run it on Sakila. Include the metric ID, the SQL as text, and a small labeled excerpt of its actual output in the PDF. Explain what one returned row tells the client. Keep this query for Phase 3.</p>
+<p><strong>Peer review.</strong> A teammate independently checks one value from the prototype against the underlying records. Record the reviewer&#39;s initials, the value the query returned, the value the reviewer found, and any correction. For example, if the query reports three rentals for a copy, the reviewer can list that copy&#39;s rental IDs and count them. If the check reveals a mismatch, fix the query or definition and rerun it.</p>
+<p><strong>Submit</strong> <code>Phase2_TeamName.pdf</code> with the eight metric plans, the ambiguity decision, and the tested prototype with its output and review note. Use instructor feedback to revise the prototype before completing the other seven queries.</p>
+<h2 id="recommendations">Phase 3 — Recommendations</h2>
+
+<p><strong>Client request.</strong> “We can fund one pilot. Tell us what to try first, which evidence led you there, and what we should learn before spending more.”</p>
+<ol>
+<li><strong>Run the analysis.</strong> Start the SQL file with <code>USE sakila;</code>. Write one read-only query for each metric, labeled M1–M8. Return the fields the client needs. If you show a ranked selection, give tied rows a predictable order or show all ties and explain your rule. Keep additional checks below the eight queries.</li>
+<li><strong>Check every result.</strong> Record what you compared, expected and observed values, and whether they matched. For example, compare a grouped rental report with a direct count from <code>rental</code> using the same filters. If categories can overlap, explain which totals can be added. Joining payments and rentals only on customer ID can pair every payment with many rentals. Use the relationship appropriate to the measure and check the total before and after the join.</li>
+<li><strong>Respond to a client follow-up.</strong> The founders ask, “Would your choice change if we cared about reaching different customers instead of counting repeat rentals?” Compare transaction count with distinct customer count for the same candidate titles or categories, population, and period. Reuse an existing metric where it fits. Show both values for at least two candidates, name the selected candidate under each definition, and explain any change or tie. Before recommending a collection in a particular market, check its results within that market. A worldwide ranking and a separate country ranking do not establish which collection leads in that country. Keep supporting SQL in the checks section.</li>
+<li><strong>Hand the analysis to a reviewer.</strong> A teammate runs the saved file from top to bottom on the same snapshot. Record who reviewed it, which metric they independently checked, the values compared, and any correction. If a definition changed, identify the affected metric and explain the change in one sentence.</li>
+<li><strong>Write the client report.</strong> Lead with the pilot collection, target market, and first action. Knaflic (2015) recommends identifying the audience and what it needs to do before deciding how to present the evidence. Provide one finding per metric with an actual value and readable result excerpt. Develop <strong>5–8 insights</strong> across the four areas. For each insight, cite the metric IDs and explain why the evidence matters. Give <strong>at least two actions per focus area</strong>. Identify the first priority and connect supporting actions to it. For each action cite a result, explain the expected benefit, and state how the client could test it. Historical rentals can justify a pilot. Streaming acquisition cost, rights, subscriber conversion, and retention require new evidence.</li>
+</ol>
+<p><strong>Submit</strong> <code>Phase3_TeamName.pdf</code> and <code>Phase3_TeamName_SQL.sql</code>. Put the one-page executive summary first, followed by the eight results and checks, the client follow-up, insights, and recommendations. Include the final metric plan, the four-table sketch from Phase 1, and the peer-review note at the end. The SQL file is the executable handoff. Use metric IDs in the report so the next analyst can find the exact query behind a figure.</p>
+<h2 id="grading">How the project is graded</h2>
+
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Criteria and maximum points</th>
+<th align="right">Project points</th>
+<th align="right">Project weight</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 · Discovery</td>
+<td>Database check 10 · rental trace 20 · four-table sketch and explanation 15</td>
+<td align="right">45</td>
+<td align="right">15%</td>
+</tr>
+<tr>
+<td>2 · Query Design</td>
+<td>Metric definitions 20 · source mapping 15 · output and validation plans 15 · tested prototype and peer check 20 · handoff 5</td>
+<td align="right">75</td>
+<td align="right">25%</td>
+</tr>
+<tr>
+<td>3 · Recommendations</td>
+<td>Executable SQL 45 · results and independent checks 35 · findings, insights, and client follow-up 35 · recommendations 45 · reproducible handoff 20</td>
+<td align="right">180</td>
+<td align="right">60%</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td align="right"><strong>300</strong></td>
+<td align="right"><strong>100%</strong></td>
+</tr>
+</tbody></table>
+<p>Each criterion uses Achieving (100% of its points), Approaching (80%), or Developing (60%). Missing evidence earns 0 for that criterion. Your team earns credit for definitions it can defend, figures another analyst can reproduce, and actions supported by those figures.</p>
+<h2 id="additional-resources"><span id="additional-reading">Additional Resources</span></h2>
+
+<ul>
+<li><a href="https://www.data-to-viz.com/">From data to viz</a>. Take a result from your Sakila report, such as rentals by category. Follow the guide for a category paired with a numeric value and choose a chart that makes the comparison easy for the client to see.</li>
+</ul>
+<!-- bibliography
+Beaulieu, A. (2020). *Learning SQL: Generate, manipulate, and retrieve data* (3rd ed.). O’Reilly Media.
+
+Knaflic, C. N. (2015). *Storytelling with data: A data visualization guide for business professionals*. John Wiley & Sons. <https://doi.org/10.1002/9781119055259>
+
+Oracle. (2026, August 4). *Sakila sample database* (Rev. 84779). <https://dev.mysql.com/doc/sakila/en/>
+
+Holtz, Y., & Healy, C. (n.d.). *From data to viz*. <https://www.data-to-viz.com/>
+--></main><footer class="course-footer"><nav class="book-navigation" aria-label="Chapter navigation"><a rel="prev" href="chapter-13.html">Previous: Chapter 13</a><a href="index.html">Table of Contents</a><a rel="next" href="references.html">Next: References</a></nav></footer></div></div><dialog id="image-viewer" aria-label="Enlarged illustration"><div class="image-toolbar"><a class="open-original" target="_blank" rel="noopener">Open original image</a><button type="button" class="zoom-image">Actual size</button><button type="button" class="close-image">Close image</button></div><p class="image-status" role="status" hidden></p><img alt="" hidden></dialog><div class="sr-only" id="copy-status" role="status"></div></body></html>

@@ -1,0 +1,9 @@
+Copyright © 2026 Ethan Akarapunchai. All rights reserved.
+
+Original resources in the current edition are reserved to the author, subject to the limited authorized-coursework permission and earlier valid license grants described in textbook/copyright-and-licensing.md. Authorized students and other recipients designated by the author may use and modify supplied SQL learning files and original Lakeview setup files to complete assigned coursework and submit it to their instructor. Retain the copyright and applicable notices with copies.
+
+Other teaching, copying, redistribution, adaptation and commercial use require written permission. Repository access and public online reading do not themselves grant those permissions. Instructor answers, quiz keys and grader reference submissions remain private.
+
+Earlier copies validly supplied under CC BY-NC-ND 4.0 retain their applicable rights. The saved notice in licensing/future-options/ is a historical record and possible future option, not a new CC grant for the current edition.
+
+Third-party datasets, OER excerpts, screenshots and other separately licensed material retain their own copyright, permissions and source notices. This notice does not replace their terms or restrict rights provided by applicable law. See textbook/copyright-and-licensing.md for the current explanation.

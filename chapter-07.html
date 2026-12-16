@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Introduction to SQL with MySQL textbook by Ethan Akarapunchai."><meta name="author" content="Ethan Akarapunchai"><title>Chapter 7 — Aggregate Functions and Grouping</title><link rel="stylesheet" href="assets/css/chapter.css?v=f559cbf7959e"><script src="assets/js/chapter.js?v=5c327e3b4a3c" defer></script></head>
+<body><a class="skip-link" href="#lesson">Skip to content</a><header class="course-header"><div><span class="course-title">Introduction to SQL with MySQL</span></div></header><div class="book-layout"><aside class="book-sidebar"><details class="contents-panel" open><summary>Contents</summary><nav aria-label="Textbook contents"><a class="contents-link" href="index.html">Table of Contents</a><section class="sidebar-unit"><h2>Before You Begin</h2><ul><li><a class="front-matter-link" href="cover.html">Cover</a></li><li><a class="front-matter-link" href="copyright-and-licensing.html">Copyright and Licensing</a></li><li><a class="front-matter-link" href="dedication.html">Dedication</a></li><li><a class="front-matter-link" href="preface.html">Preface</a></li><li><a class="front-matter-link" href="how-to-use.html">How to Use This Book</a></li></ul></section><section class="sidebar-unit"><h2>Chapters</h2><ul><li><a href="chapter-01.html"><span class="sidebar-number">1</span><span>Getting Started with VS Code and MySQL</span></a></li><li><a href="chapter-02.html"><span class="sidebar-number">2</span><span>Introduction to Relational Databases</span></a></li><li><a href="chapter-03.html"><span class="sidebar-number">3</span><span>Database Design</span></a></li><li><a href="chapter-04.html"><span class="sidebar-number">4</span><span>Exploring the Lakeview Database</span></a></li><li><a href="chapter-05.html"><span class="sidebar-number">5</span><span>Creating and Managing Tables</span></a></li><li><a href="chapter-06.html"><span class="sidebar-number">6</span><span>Retrieving, Filtering, and Sorting Data</span></a></li><li><a href="chapter-07.html" aria-current="page"><span class="sidebar-number">7</span><span>Aggregate Functions and Grouping</span></a></li><li><a href="chapter-08.html"><span class="sidebar-number">8</span><span>Joining Related Tables</span></a></li><li><a href="chapter-09.html"><span class="sidebar-number">9</span><span>Subqueries and Set Operations</span></a></li><li><a href="chapter-10.html"><span class="sidebar-number">10</span><span>Transactions and Data Integrity</span></a></li><li><a href="chapter-11.html"><span class="sidebar-number">11</span><span>Views, Indexes, and Database Objects</span></a></li><li><a href="chapter-12.html"><span class="sidebar-number">12</span><span>Database Security and User Permissions</span></a></li><li><a href="chapter-13.html"><span class="sidebar-number">13</span><span>SQL Functions, Stored Procedures, and Triggers</span></a></li></ul></section><section class="sidebar-unit"><h2>Appendices</h2><ul><li><a href="appendix-a.html">Appendix A — Sakila Streaming Startup Project</a></li></ul></section><p><a class="contents-link" href="references.html">References</a></p><p><a class="contents-link" href="about-the-author.html">About the Author</a></p></nav></details></aside><div class="reading-pane"><main id="lesson" class="lesson-content"><p class="lesson-number">CHAPTER 7</p><h1>Aggregate Functions and Grouping</h1>
+<p>A list of registrations answers “Who is registered?” A summary answers a different question: “How many registrations are there?” This chapter begins with totals for a whole table, then calculates a separate summary for each section. You will use <strong>aggregate functions</strong>, which calculate one summary value from several rows, and <code>GROUP BY</code>, which decides which rows belong in each summary.</p>
+<aside class="callout chapter-resources" aria-labelledby="chapter-resources-title">
+<h2 id="chapter-resources-title">Chapter resources</h2>
+<div class="resource-groups">
+<div><h3>Files</h3><ul><li><a href="assets/data/chapter-07-student-files.zip">Lesson and lab files</a></li></ul></div>
+<div><h3>Video</h3><ul><li><a href="https://www.youtube.com/watch?v=YCp3SpbEe3I">Aggregate Functions and Grouping</a></li><li><a href="assets/data/chapter-07.srt">English captions</a></li></ul></div>
+</div>
+</aside>
+
+<p>The reading and video walk through the same Lakeview example. Use the <strong>Video-walkthrough</strong> folder when following the recording. Then open <strong>Lesson</strong> to try the skill in Chinook and <strong>Lab</strong> for the assessed Lakeview task. Department chairs need credit summaries and counts of recorded grades.</p>
+<h2>What you will learn</h2>
+<ul>
+<li>Use <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, and <code>MAX</code>.</li>
+<li>Explain the difference between counting rows and counting known values.</li>
+<li>Explain what one row of a grouped result represents.</li>
+<li>Use <code>WHERE</code> before grouping and <code>HAVING</code> to filter groups.</li>
+<li>Avoid selecting an unrelated detail alongside an aggregate.</li>
+</ul>
+<h2>Before you begin</h2>
+<p>The full dataset contains 1,727 enrollments, comprising 1,631 recorded grades and 96 pending grades. Its 12 catalog courses total 36 credits. The initial queries summarize these full tables; a later selection of four students makes the smaller groups traceable by hand.</p>
+<h3>Selected starting data: enrollments</h3>
+<!-- source-table: enrollments:student_id,crn,grade -->
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th><code>student_id</code></th>
+<th><code>crn</code></th>
+<th><code>grade</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>101</td>
+<td>10501</td>
+<td>A</td>
+</tr>
+<tr>
+<td>101</td>
+<td>10503</td>
+<td>B</td>
+</tr>
+<tr>
+<td>102</td>
+<td>10501</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>104</td>
+<td>10502</td>
+<td>C</td>
+</tr>
+</tbody></table></div>
+<p>The selection contains four registrations involving three students, with grades recorded for three registrations. Counting the rows gives four; counting the different student IDs gives three; counting the recorded grades also gives three. These counts answer different questions about the same input.</p>
+<h2>7.1 Summarize several rows</h2>
+<p>An <strong>aggregate function</strong> combines input values from several rows into one result per group. Without an explicit <code>GROUP BY</code>, an aggregate query summarizes its input as one group.</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Question it answers</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>COUNT(*)</code></td>
+<td>How many rows are in this input?</td>
+</tr>
+<tr>
+<td><code>COUNT(column)</code></td>
+<td>How many rows have a known, non-null value in this column?</td>
+</tr>
+<tr>
+<td><code>SUM(column)</code></td>
+<td>What is the sum of the known numeric values?</td>
+</tr>
+<tr>
+<td><code>AVG(column)</code></td>
+<td>What is the average of the known numeric values?</td>
+</tr>
+<tr>
+<td><code>MIN(column)</code> / <code>MAX(column)</code></td>
+<td>What is the smallest/largest known value?</td>
+</tr>
+</tbody></table></div>
+<p>Read the five functions before running the example. Each uses the course rows as input. The query returns one row containing five summary values.</p>
+<p class="task-action">Run the catalog summary.</p>
+<div class="code-block" data-query-key="b0ca52507398cc7d4654ed1e9d7a0600c6386e6f9b750ccbcb7725c8da6f45a2" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT COUNT(*) AS total_courses,
+       SUM(credits) AS total_catalog_credits,
+       AVG(credits) AS average_credits,
+       MIN(credits) AS smallest_credit_value,
+       MAX(credits) AS largest_credit_value
+FROM courses;</code></pre></div><div class="query-result" data-query-result="b0ca52507398cc7d4654ed1e9d7a0600c6386e6f9b750ccbcb7725c8da6f45a2-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:860px"><colgroup><col style="width:15.348837%"><col style="width:22.790698%"><col style="width:17.209302%"><col style="width:22.790698%"><col style="width:21.860465%"></colgroup><thead><tr><th scope="col"><code>total_courses</code></th><th scope="col"><code>total_catalog_credits</code></th><th scope="col"><code>average_credits</code></th><th scope="col"><code>smallest_credit_value</code></th><th scope="col"><code>largest_credit_value</code></th></tr></thead><tbody><tr><td>12</td><td>36</td><td>3.0000</td><td>2</td><td>4</td></tr></tbody></table></div></div><p>The single result row contains <em>12</em>, <em>36</em>, <em>3.00</em>, <em>2</em>, and <em>4</em>. These values summarize course records, so the total measures catalog credits rather than credits taken by students. An aggregate&#39;s interpretation depends on what one input row represents.</p>
+<p>Letter grades such as <em>A</em>, <em>B</em>, and <em>C</em> do not provide a numeric measure to average. A numeric grade calculation requires an explicit measure or grading policy. Course credits provide the numeric input for these examples.</p>
+<h2>7.2 Count missing and distinct values correctly</h2>
+<p>A count depends on what you count. <code>COUNT(*)</code> includes every registration row. <code>COUNT(grade)</code> includes only rows with a recorded grade. Subtracting those counts gives pending grades. <code>COUNT(DISTINCT student_id)</code> counts each registered student ID once, even when it occurs in several registrations.</p>
+<p class="task-action">Compare the row count with the recorded-grade count.</p>
+<div class="code-block" data-query-key="0208246a2d638eeea2e722b8b645002ab842b56b1c2137bff4cfdd4c955bd88a" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT COUNT(*) AS enrollment_rows,
+       COUNT(grade) AS recorded_grades,
+       COUNT(*) - COUNT(grade) AS pending_grades,
+       COUNT(DISTINCT student_id) AS registered_students
+FROM enrollments;</code></pre></div><div class="query-result" data-query-result="0208246a2d638eeea2e722b8b645002ab842b56b1c2137bff4cfdd4c955bd88a-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:616px"><colgroup><col style="width:24.025974%"><col style="width:24.025974%"><col style="width:22.727273%"><col style="width:29.220779%"></colgroup><thead><tr><th scope="col"><code>enrollment_rows</code></th><th scope="col"><code>recorded_grades</code></th><th scope="col"><code>pending_grades</code></th><th scope="col"><code>registered_students</code></th></tr></thead><tbody><tr><td>1727</td><td>1631</td><td>96</td><td>95</td></tr></tbody></table></div></div><p>The subtraction expression <code>COUNT(*) - COUNT(grade)</code> takes the recorded-grade count away from the row count, leaving the pending-grade count. It calculates a result value; it does not change any grade. The result is <em>1727</em>, <em>1631</em>, <em>96</em>, and <em>95</em>. These enrollment rows represent 95 registered students, not 1,727 different people. For a smaller comparison, the four selected rows above represent only three students because <em>Maya</em> appears twice. <code>COUNT(DISTINCT student_id)</code> counts unique known student identifiers rather than registrations.</p>
+<p>Most aggregates ignore <code>NULL</code> input values. <code>COUNT(*)</code> still counts a row whose grade is missing. For an empty input, <code>COUNT(*)</code> returns zero; <code>SUM</code> and <code>AVG</code> return <code>NULL</code> rather than a total or average. Consider this difference when deciding what a report should display.</p>
+<p>A missing value and a recorded zero contribute differently to a calculation. Replacing pending marks with zero changes an average of recorded marks into a different measure that includes those assumed zeros.</p>
+<h2>7.3 Understand one row of a grouped result</h2>
+<p>You have calculated totals for a whole input table. Next, calculate totals separately for each section. <code>GROUP BY crn</code> gathers registrations with the same CRN; <code>COUNT</code> then summarizes each group.</p>
+<p>The remaining examples focus on students <em>101</em> through <em>104</em>. The condition <code>WHERE student_id BETWEEN 101 AND 104</code> selects their four registrations while leaving the full set of students and enrollments stored in the database.</p>
+<p class="task-action">Run the summary for each section.</p>
+<div class="code-block" data-query-key="66f8e9495c7599d4f509f5c1f37f48012a3a28508558670bc86e31aa92adbfe6" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT crn,
+       COUNT(*) AS enrollment_count,
+       COUNT(grade) AS recorded_grades
+FROM enrollments
+WHERE student_id BETWEEN 101 AND 104
+GROUP BY crn
+ORDER BY crn;</code></pre></div><div class="query-result" data-query-result="66f8e9495c7599d4f509f5c1f37f48012a3a28508558670bc86e31aa92adbfe6-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:414px"><colgroup><col style="width:26.570048%"><col style="width:37.681159%"><col style="width:35.748792%"></colgroup><thead><tr><th scope="col"><code>crn</code></th><th scope="col"><code>enrollment_count</code></th><th scope="col"><code>recorded_grades</code></th></tr></thead><tbody><tr><td>10501</td><td>2</td><td>1</td></tr><tr><td>10502</td><td>1</td><td>1</td></tr><tr><td>10503</td><td>1</td><td>1</td></tr></tbody></table></div></div><p>One output row now represents one section <strong>that appears in <code>enrollments</code></strong>. <em>10504</em> is absent because none of these four students is enrolled in it. Other students are enrolled there in the full dataset. A grouping query cannot produce a group for a section when no selected registration row refers to it. Chapter 8 introduces an outer join to include it.</p>
+<p>The source still contains individual enrollments; the query does not replace them with summary records.</p>
+<!-- concept-figure:textbook/figures/018.svg -->
+
+<figure class="book-figure" id="figure-7-1" aria-labelledby="figure-7-1-caption"><p><a href="figures/018.svg"><img src="figures/018.svg" alt="Four selected enrollments are 101 10501 A, 101 10503 B, 102 10501 NULL, and 104 10502 C. Grouping by section produces 10501 with two rows and one known grade, 10502 with one and one, and 10503 with one and one." width="1200" title="Open full-size illustration"></a></p>
+<figcaption id="figure-7-1-caption"><span class="figure-label">Figure 7-1.</span> Grouping registrations and counting recorded grades.</figcaption></figure>
+
+
+<p><em>In <a class="figure-reference" href="chapter-07.html#figure-7-1">Figure 7-1</a>, COUNT(</em>) includes Leo’s registration. COUNT(grade) excludes his missing grade; both counts describe the same 10501 group.*</p>
+<p>Each displayed value needs a meaning for the whole group. A value outside a summary function, such as a plain column reference, is a <strong>non-aggregate</strong> value. A section may contain several student IDs, so a plain <code>student_id</code> does not identify a single value to display for that section. The required detail must either define a group or be summarized appropriately.</p>
+<h2>7.4 Filter rows before summarizing</h2>
+<p>Suppose the report should count only registrations with recorded grades. Use the familiar <code>WHERE</code> test to remove pending-grade rows from the query’s input before <code>GROUP BY</code> forms the section groups.</p>
+<p class="task-action">Filter the input before grouping.</p>
+<div class="code-block" data-query-key="ae87138227edc905adb48c4f5c8af72f9d4e65548828cc5da4106da669c35aff" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT crn,
+       COUNT(*) AS recorded_grade_count
+FROM enrollments
+WHERE student_id BETWEEN 101 AND 104
+  AND grade IS NOT NULL
+GROUP BY crn
+ORDER BY crn;</code></pre></div><div class="query-result" data-query-result="ae87138227edc905adb48c4f5c8af72f9d4e65548828cc5da4106da669c35aff-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:298px"><colgroup><col style="width:36.912752%"><col style="width:63.087248%"></colgroup><thead><tr><th scope="col"><code>crn</code></th><th scope="col"><code>recorded_grade_count</code></th></tr></thead><tbody><tr><td>10501</td><td>1</td></tr><tr><td>10502</td><td>1</td></tr><tr><td>10503</td><td>1</td></tr></tbody></table></div></div><p>The <code>WHERE</code> condition removes <em>Leo</em>&#39;s pending-grade row before groups are formed. Each remaining section group contains one recorded grade among the selected students. The preceding query instead retained every enrollment and calculated separate counts for registrations and recorded grades.</p>
+<p>The distinction applies to other reports as well. Removing small purchases before calculating customer totals produces a different measure from totaling all purchases and then selecting customers whose totals exceed a threshold.</p>
+<h2>7.5 Filter groups with HAVING</h2>
+<p>Now ask which section groups have more than one registration. The group’s count must be calculated before that test can be made. <code>HAVING COUNT(*) &gt; 1</code> keeps groups whose completed count is greater than one.</p>
+<p class="task-action">Filter the completed groups with HAVING.</p>
+<div class="code-block" data-query-key="0b6f98158e68fb3dce486caab02be36130b123573eb2567fec4be038992d1ecf" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT crn,
+       COUNT(*) AS enrollment_count
+FROM enrollments
+WHERE student_id BETWEEN 101 AND 104
+GROUP BY crn
+HAVING COUNT(*) &gt; 1
+ORDER BY crn;</code></pre></div><div class="query-result" data-query-result="0b6f98158e68fb3dce486caab02be36130b123573eb2567fec4be038992d1ecf-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:266px"><colgroup><col style="width:41.353383%"><col style="width:58.646617%"></colgroup><thead><tr><th scope="col"><code>crn</code></th><th scope="col"><code>enrollment_count</code></th></tr></thead><tbody><tr><td>10501</td><td>2</td></tr></tbody></table></div></div><p>Only <em>10501</em>, with two registrations, remains. <code>WHERE COUNT(*) &gt; 1</code> is not the equivalent row filter: an individual source row does not yet have its group&#39;s final count.</p>
+<p>Write a grouped query in this clause order:</p>
+<ol>
+<li><code>SELECT</code>: name the group identifiers and summary values to display.</li>
+<li><code>FROM</code>: name the source table.</li>
+<li><code>WHERE</code>: choose input rows.</li>
+<li><code>GROUP BY</code>: identify which rows belong together.</li>
+<li><code>HAVING</code>: keep groups that meet the summary condition.</li>
+<li><code>ORDER BY</code>: arrange the result.</li>
+</ol>
+<p><code>WHERE</code> determines which source rows contribute to a count. <code>HAVING</code> evaluates the resulting group counts.</p>
+<h2>7.6 Summarize a different table using the same pattern</h2>
+<p>Grouping can also summarize the course catalog. Each course row contains a department ID and a credit value; grouping by department therefore produces course counts and catalog-credit totals for each department. These measures describe the catalog rather than student credit loads.</p>
+<p class="task-action">Run the department course summary.</p>
+<div class="code-block" data-query-key="3b8d529c470154c4dcf723f7bdddd368ef4f4406606905fede440a2745c7f01d" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT department_id,
+       COUNT(*) AS course_count,
+       SUM(credits) AS catalog_credits
+FROM courses
+GROUP BY department_id
+ORDER BY department_id;</code></pre></div><div class="query-result" data-query-result="3b8d529c470154c4dcf723f7bdddd368ef4f4406606905fede440a2745c7f01d-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:404px"><colgroup><col style="width:32.673267%"><col style="width:30.693069%"><col style="width:36.633663%"></colgroup><thead><tr><th scope="col"><code>department_id</code></th><th scope="col"><code>course_count</code></th><th scope="col"><code>catalog_credits</code></th></tr></thead><tbody><tr><td>D1</td><td>5</td><td>15</td></tr><tr><td>D2</td><td>4</td><td>11</td></tr><tr><td>D3</td><td>3</td><td>10</td></tr></tbody></table></div></div><p>Each result row represents one department ID found in <code>courses</code>. There are three department groups, 12 courses in total, and 36 catalog credits.</p>
+<p><strong>Your turn:</strong> retain only departments with at least four courses. Use a group condition, not a row condition.</p>
+<details><summary>Code answer and expected result</summary>
+
+<div class="code-block" data-query-key="ff77a74dad973e6d8dc7a1e722b779469600a1026d09b6d7ee439dd41d11fa4d" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT department_id,
+       COUNT(*) AS course_count,
+       SUM(credits) AS catalog_credits
+FROM courses
+GROUP BY department_id
+HAVING COUNT(*) &gt;= 4
+ORDER BY department_id;</code></pre></div><div class="query-result" data-query-result="ff77a74dad973e6d8dc7a1e722b779469600a1026d09b6d7ee439dd41d11fa4d-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:404px"><colgroup><col style="width:32.673267%"><col style="width:30.693069%"><col style="width:36.633663%"></colgroup><thead><tr><th scope="col"><code>department_id</code></th><th scope="col"><code>course_count</code></th><th scope="col"><code>catalog_credits</code></th></tr></thead><tbody><tr><td>D1</td><td>5</td><td>15</td></tr><tr><td>D2</td><td>4</td><td>11</td></tr></tbody></table></div></div><p>The result retains D1 and D2, each with at least four courses. Chapter 8 adds department names by following the related table; the course counts and catalog-credit totals stay the same.</p>
+</details>
+
+<h2 class="guided-demo-heading"><span class="guided-demo-icon" aria-hidden="true">▶</span><span><span class="guided-demo-kicker">Follow along</span>Hands-On Practice</span></h2>
+<h3>Find students with more than one registration</h3>
+<p>The request is: Which student identifiers have more than one enrollment, and how many do they have? Each output row should represent one student.</p>
+<p class="task-action"><span class="step-number">1.</span> Run the student enrollment summary.</p>
+<div class="code-block" data-query-key="e68ae68923c964193f7cfa28bdb5d16f307308282664be1af94c776adbfddebe" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT student_id,
+       COUNT(*) AS enrollment_count
+FROM enrollments
+WHERE student_id BETWEEN 101 AND 104
+GROUP BY student_id
+HAVING COUNT(*) &gt; 1
+ORDER BY student_id;</code></pre></div><div class="query-result" data-query-result="e68ae68923c964193f7cfa28bdb5d16f307308282664be1af94c776adbfddebe-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:266px"><colgroup><col style="width:41.353383%"><col style="width:58.646617%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>enrollment_count</code></th></tr></thead><tbody><tr><td>101</td><td>2</td></tr></tbody></table></div></div><p class="task-action"><span class="step-number">2.</span> Trace the two rows for student <em>101</em> in the source.</p>
+<p>The two rows for student <em>101</em> refer to different sections. <em>Leo</em> and <em>Owen</em> each have one registration, while <em>Nora</em> has no row in <code>enrollments</code>. The query therefore counts registrations by student identifier. Chapter 8 adds student names through a join.</p>
+<h3>Check a summary against the source</h3>
+<p class="task-action"><span class="step-number">3.</span> Add the grouped counts and compare them with the source totals.</p>
+<p>Add the per-section enrollment counts from Section 7.3: <code>2 + 1 + 1 = 4</code>. This agrees with the four-row selection, not the full-table count of 1,727. Add the recorded-grade counts: <code>1 + 1 + 1 = 3</code>. Comparing a grouped total with a simple source total is a useful way to catch an incorrect filter or an unexpected join later.</p>
+<h2>Common mistakes</h2>
+<p>The counted expression and grouping key determine a summary&#39;s meaning. Counting <code>grade</code> excludes pending grades; grouping by section does not identify one student name to display. Similarly, a section absent from the selected <code>enrollments</code> rows has no group to summarize. Establishing the input and the meaning of one output row prevents these interpretation errors.</p>
+<h2>Check your understanding</h2>
+<details><summary>1. Why do COUNT(*) and COUNT(grade) differ here?</summary><p>For the full table, COUNT(*) returns 1727 and COUNT(grade) returns 1631. In the four-row selection, the corresponding counts are four and three; <em>Leo</em>'s grade is pending.</p></details>
+
+<details><summary>2. Why is <em>10504</em> absent from the selected-student GROUP BY <code>crn</code> over <code>enrollments</code>?</summary><p>No row in the selected student range refers to <em>10504</em>, so there is no source group for it. The full table has other students in that section.</p></details>
+
+<details><summary>3. Which clause selects groups with at least two rows?</summary><p>HAVING COUNT(*) >= 2. WHERE filters individual input rows before grouping.</p></details>
+
+<details><summary>4. Are four enrollments necessarily four different students?</summary><p>No. The same student may have multiple registrations. COUNT(DISTINCT <code>student_id</code>) counts the registered students in this dataset.</p></details>
+
+<h2>Chapter Summary</h2>
+<p>Aggregate functions summarize an input, and grouping defines the records included in each summary row (Beaulieu, 2020, Chapter 8). Row counts, known-value counts, and distinct-value counts answer different questions. <code>WHERE</code> filters source rows, while <code>HAVING</code> filters completed groups. Small examples and reconciled totals provide checks on those interpretations. Chapter 8 uses joins to add related names and retain records without matches.</p>
+<p>Oracle (2026) documents <a href="https://dev.mysql.com/doc/refman/8.4/en/aggregate-functions.html">Aggregate Function Descriptions</a> and <a href="https://dev.mysql.com/doc/refman/8.4/en/group-by-handling.html">MySQL Handling of GROUP BY</a>.</p>
+<h2 id="additional-resources"><span id="additional-reading">Additional Resources</span></h2>
+
+<ul>
+<li><p><a href="https://swcarpentry.github.io/sql-novice-survey/06-agg.html">Aggregation</a>. Read the Software Carpentry survey examples. Compare counting all observations with counting values in a column that has a missing measurement.</p>
+</li>
+<li><p><a href="https://www.w3schools.com/sql/trysql.asp?filename=trysql_select_groupby">Try GROUP BY in the W3Schools SQL editor</a>. Count customers by country. Then replace <code>Country</code> with <code>City</code> in both the select list and the grouping clause. What does one result row represent now?</p>
+</li>
+</ul>
+<!-- bibliography
+W3Schools. (n.d.). *SQL tutorial* [Interactive tutorial]. <https://www.w3schools.com/sql/>
+
+Beaulieu, A. (2020). *Learning SQL: Generate, manipulate, and retrieve data* (3rd ed.). O’Reilly Media.
+
+Oracle. (2026, December 1). *MySQL 8.4 reference manual* (Rev. 85063). <https://dev.mysql.com/doc/refman/8.4/en/>
+
+Software Carpentry. (n.d.). *Databases and SQL: Aggregation*. <https://swcarpentry.github.io/sql-novice-survey/06-agg.html>
+--></main><footer class="course-footer"><nav class="book-navigation" aria-label="Chapter navigation"><a rel="prev" href="chapter-06.html">Previous: Chapter 6</a><a href="index.html">Table of Contents</a><a rel="next" href="chapter-08.html">Next: Chapter 8</a></nav></footer></div></div><dialog id="image-viewer" aria-label="Enlarged illustration"><div class="image-toolbar"><a class="open-original" target="_blank" rel="noopener">Open original image</a><button type="button" class="zoom-image">Actual size</button><button type="button" class="close-image">Close image</button></div><p class="image-status" role="status" hidden></p><img alt="" hidden></dialog><div class="sr-only" id="copy-status" role="status"></div></body></html>

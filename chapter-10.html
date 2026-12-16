@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Introduction to SQL with MySQL textbook by Ethan Akarapunchai."><meta name="author" content="Ethan Akarapunchai"><title>Chapter 10 — Transactions and Data Integrity</title><link rel="stylesheet" href="assets/css/chapter.css?v=f559cbf7959e"><script src="assets/js/chapter.js?v=5c327e3b4a3c" defer></script></head>
+<body><a class="skip-link" href="#lesson">Skip to content</a><header class="course-header"><div><span class="course-title">Introduction to SQL with MySQL</span></div></header><div class="book-layout"><aside class="book-sidebar"><details class="contents-panel" open><summary>Contents</summary><nav aria-label="Textbook contents"><a class="contents-link" href="index.html">Table of Contents</a><section class="sidebar-unit"><h2>Before You Begin</h2><ul><li><a class="front-matter-link" href="cover.html">Cover</a></li><li><a class="front-matter-link" href="copyright-and-licensing.html">Copyright and Licensing</a></li><li><a class="front-matter-link" href="dedication.html">Dedication</a></li><li><a class="front-matter-link" href="preface.html">Preface</a></li><li><a class="front-matter-link" href="how-to-use.html">How to Use This Book</a></li></ul></section><section class="sidebar-unit"><h2>Chapters</h2><ul><li><a href="chapter-01.html"><span class="sidebar-number">1</span><span>Getting Started with VS Code and MySQL</span></a></li><li><a href="chapter-02.html"><span class="sidebar-number">2</span><span>Introduction to Relational Databases</span></a></li><li><a href="chapter-03.html"><span class="sidebar-number">3</span><span>Database Design</span></a></li><li><a href="chapter-04.html"><span class="sidebar-number">4</span><span>Exploring the Lakeview Database</span></a></li><li><a href="chapter-05.html"><span class="sidebar-number">5</span><span>Creating and Managing Tables</span></a></li><li><a href="chapter-06.html"><span class="sidebar-number">6</span><span>Retrieving, Filtering, and Sorting Data</span></a></li><li><a href="chapter-07.html"><span class="sidebar-number">7</span><span>Aggregate Functions and Grouping</span></a></li><li><a href="chapter-08.html"><span class="sidebar-number">8</span><span>Joining Related Tables</span></a></li><li><a href="chapter-09.html"><span class="sidebar-number">9</span><span>Subqueries and Set Operations</span></a></li><li><a href="chapter-10.html" aria-current="page"><span class="sidebar-number">10</span><span>Transactions and Data Integrity</span></a></li><li><a href="chapter-11.html"><span class="sidebar-number">11</span><span>Views, Indexes, and Database Objects</span></a></li><li><a href="chapter-12.html"><span class="sidebar-number">12</span><span>Database Security and User Permissions</span></a></li><li><a href="chapter-13.html"><span class="sidebar-number">13</span><span>SQL Functions, Stored Procedures, and Triggers</span></a></li></ul></section><section class="sidebar-unit"><h2>Appendices</h2><ul><li><a href="appendix-a.html">Appendix A — Sakila Streaming Startup Project</a></li></ul></section><p><a class="contents-link" href="references.html">References</a></p><p><a class="contents-link" href="about-the-author.html">About the Author</a></p></nav></details></aside><div class="reading-pane"><main id="lesson" class="lesson-content"><p class="lesson-number">CHAPTER 10</p><h1>Transactions and Data Integrity</h1>
+<p>Moving a student to another section requires removing the old registration and adding the new one. The move is incomplete if only one step succeeds. A <strong>transaction</strong> lets you treat the related changes as one unit: inspect the proposed result, then accept the changes together or cancel them.</p>
+<p>First, you will change a grade and cancel the change. Then you will complete and accept Owen’s move to another section. Within an open transaction, the proposed changes are <strong>uncommitted</strong>: you have not yet accepted them with <code>COMMIT</code>. Use the same SQLTools connection for every step of each transaction.</p>
+<aside class="callout chapter-resources" aria-labelledby="chapter-resources-title">
+<h2 id="chapter-resources-title">Chapter resources</h2>
+<div class="resource-groups">
+<div><h3>Files</h3><ul><li><a href="assets/data/chapter-10-student-files.zip">Lesson and lab files</a></li></ul></div>
+<div><h3>Video</h3><ul><li><a href="https://www.youtube.com/watch?v=G6YwxlnKQBw">Transactions and Data Integrity</a></li><li><a href="assets/data/chapter-10.srt">English captions</a></li></ul></div>
+</div>
+</aside>
+
+<p>The reading and video walk through the same Lakeview example. Use the <strong>Video-walkthrough</strong> folder when following the recording. Then open <strong>Lesson</strong> to try the skill in Chinook and <strong>Lab</strong> for the assessed Lakeview task. The advising office wants to move a practice booking from room A12 to B14.</p>
+<p>The recording moves Owen’s registration. Complete that move once if you are following the Lakeview walkthroughs. The independent lab uses its own booking table.</p>
+<h2>What you will learn</h2>
+<ul>
+<li>Begin a transaction with <code>START TRANSACTION</code>.</li>
+<li>Inspect a proposed change before accepting it.</li>
+<li>Cancel uncommitted changes with <code>ROLLBACK</code>.</li>
+<li>Accept a complete change with <code>COMMIT</code>.</li>
+<li>Verify the committed registration.</li>
+</ul>
+<h2>Before you begin</h2>
+<p>Run the transaction blocks in order in one SQLTools connection.</p>
+<p class="task-action">Check Owen’s starting registration before making changes.</p>
+<div class="code-block" data-query-key="675efa446b6104dec7a7a8c0ef095a1c791b784ba44e17eab23dcacf52a1006b" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">USE lakeview;
+
+SELECT student_id, crn, grade
+FROM enrollments
+WHERE student_id = 104
+ORDER BY crn;</code></pre></div><div class="query-result" data-query-result="675efa446b6104dec7a7a8c0ef095a1c791b784ba44e17eab23dcacf52a1006b-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:330px"><colgroup><col style="width:33.333333%"><col style="width:33.333333%"><col style="width:33.333333%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>crn</code></th><th scope="col"><code>grade</code></th></tr></thead><tbody><tr><td>104</td><td>10502</td><td>C</td></tr></tbody></table></div></div><p>Owen&#39;s required starting registration is <strong>104 / 10502 / C</strong>. A different result indicates that the starting state needs investigation before any change is made. The final committed move changes this state, so the complete exercise file should not be rerun after completion.</p>
+<h2>10.1 Begin, inspect, then decide</h2>
+<p><code>START TRANSACTION</code> begins the group of changes in the current connection. <code>ROLLBACK</code> cancels its uncommitted row changes. <code>COMMIT</code> accepts them.</p>
+<p>This exercise places only the demonstrated row changes between transaction boundaries. Structure changes (<code>CREATE</code>, <code>ALTER</code>, and <code>DROP</code>), setup imports, and account commands remain outside it. If a step fails or the proposed result differs from the requirement, use <code>ROLLBACK</code> in the same connection and investigate before proceeding.</p>
+<p><code>COMMIT</code> ends the opportunity to cancel these changes with an ordinary <code>ROLLBACK</code>. Correcting committed work requires a further deliberate change. Backups address a separate need to preserve and recover data.</p>
+<h2>10.2 Propose a change and cancel it</h2>
+<p>Practice canceling one change before attempting the two-step move. Owen starts with C in section 10502. The next block begins a transaction, proposes A for that registration, and reads the proposed value. Leave the transaction open until the rollback step.</p>
+<p class="task-action"><span class="step-number">1.</span> Begin a transaction, propose A, and inspect it.</p>
+<div class="code-block" data-query-key="ea61be41701a6548cb16864866f089a3ca35e8253d316966a07a3eebbbe68ebf" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">START TRANSACTION;
+
+UPDATE enrollments SET grade = 'A'
+WHERE student_id = 104 AND crn = '10502';
+
+SELECT student_id, crn, grade
+FROM enrollments
+WHERE student_id = 104
+ORDER BY crn;</code></pre></div><div class="query-result" data-query-result="ea61be41701a6548cb16864866f089a3ca35e8253d316966a07a3eebbbe68ebf-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:330px"><colgroup><col style="width:33.333333%"><col style="width:33.333333%"><col style="width:33.333333%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>crn</code></th><th scope="col"><code>grade</code></th></tr></thead><tbody><tr><td>104</td><td>10502</td><td>A</td></tr></tbody></table></div></div><p>The current connection shows the proposed A, and the transaction remains open. Both identifiers are needed to target Owen&#39;s particular registration.</p>
+<p class="task-action"><span class="step-number">2.</span> Roll back and check that C is restored.</p>
+<div class="code-block" data-query-key="268cf6e0d51d0a1ce93bea49ec7ffcce2746b7565431e40ee1a25e711d9c7c3b" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">ROLLBACK;
+
+SELECT student_id, crn, grade
+FROM enrollments
+WHERE student_id = 104
+ORDER BY crn;</code></pre></div><div class="query-result" data-query-result="268cf6e0d51d0a1ce93bea49ec7ffcce2746b7565431e40ee1a25e711d9c7c3b-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:330px"><colgroup><col style="width:33.333333%"><col style="width:33.333333%"><col style="width:33.333333%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>crn</code></th><th scope="col"><code>grade</code></th></tr></thead><tbody><tr><td>104</td><td>10502</td><td>C</td></tr></tbody></table></div></div><p>The grade is C again. The proposed A was canceled.</p>
+<p class="task-action"><strong>Your turn:</strong> repeat this exercise with B as the proposed grade. Inspect B, then cancel it. Try before reading the answer.</p>
+<details><summary>Code answer</summary>
+
+<div class="code-block" data-query-key="8b92b972e17c4a4e5e12236dbc7271a9b35bc7c380c5d9b06bd442aed613e4b5" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">START TRANSACTION;
+
+UPDATE enrollments SET grade = 'B'
+WHERE student_id = 104 AND crn = '10502';
+
+SELECT student_id, crn, grade
+FROM enrollments WHERE student_id = 104;</code></pre></div><div class="query-result" data-query-result="8b92b972e17c4a4e5e12236dbc7271a9b35bc7c380c5d9b06bd442aed613e4b5-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:330px"><colgroup><col style="width:33.333333%"><col style="width:33.333333%"><col style="width:33.333333%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>crn</code></th><th scope="col"><code>grade</code></th></tr></thead><tbody><tr><td>104</td><td>10502</td><td>B</td></tr></tbody></table></div></div><div class="code-block" data-query-key="8b92b972e17c4a4e5e12236dbc7271a9b35bc7c380c5d9b06bd442aed613e4b5" data-query-segment="1" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">ROLLBACK;
+
+SELECT student_id, crn, grade
+FROM enrollments WHERE student_id = 104;</code></pre></div><div class="query-result" data-query-result="8b92b972e17c4a4e5e12236dbc7271a9b35bc7c380c5d9b06bd442aed613e4b5-1-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:330px"><colgroup><col style="width:33.333333%"><col style="width:33.333333%"><col style="width:33.333333%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>crn</code></th><th scope="col"><code>grade</code></th></tr></thead><tbody><tr><td>104</td><td>10502</td><td>C</td></tr></tbody></table></div></div><p>The first result shows B; the second shows the original C.</p>
+</details>
+
+<h2>10.3 Treat the complete move as one change</h2>
+<p>The requested move replaces Owen&#39;s registration in 10502, <em>Database Foundations</em>, with a registration in 10504, <em>Data Ethics</em>, whose grade is pending. These fictional course sections provide a case in which two statements implement one change.</p>
+<p>Begin the transaction and remove the old registration:</p>
+<p class="task-action"><span class="step-number">1.</span> Begin the move and remove the old registration.</p>
+<div class="code-block" data-query-key="13e9040babef506eabd8322f251c201e4c574689ed9d560c5d8efc7faf1c7f23" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">START TRANSACTION;
+
+DELETE FROM enrollments
+WHERE student_id = 104 AND crn = '10502';
+
+SELECT student_id, crn, grade
+FROM enrollments WHERE student_id = 104;</code></pre></div><div class="query-result" data-query-result="13e9040babef506eabd8322f251c201e4c574689ed9d560c5d8efc7faf1c7f23-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:330px"><colgroup><col style="width:33.333333%"><col style="width:33.333333%"><col style="width:33.333333%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>crn</code></th><th scope="col"><code>grade</code></th></tr></thead><tbody></tbody></table></div><p class="empty-query-result">No rows returned.</p></div><p>The deletion temporarily leaves Owen with zero enrollment rows in this connection. <strong>The transaction must remain open</strong> because the new registration has not yet been inserted.</p>
+<p>Add the new registration:</p>
+<p class="task-action"><span class="step-number">2.</span> Add the new registration and inspect the complete move.</p>
+<div class="code-block" data-query-key="a53d145c610d75b76603bbe2f934a51d8cc2b57b2ea0833c629729fb91538ac2" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">INSERT INTO enrollments (student_id, crn, grade)
+VALUES (104, '10504', NULL);
+
+SELECT student_id, crn, grade
+FROM enrollments WHERE student_id = 104;</code></pre></div><div class="query-result" data-query-result="a53d145c610d75b76603bbe2f934a51d8cc2b57b2ea0833c629729fb91538ac2-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:330px"><colgroup><col style="width:33.333333%"><col style="width:33.333333%"><col style="width:33.333333%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>crn</code></th><th scope="col"><code>grade</code></th></tr></thead><tbody><tr><td>104</td><td>10504</td><td>NULL</td></tr></tbody></table></div></div><p>Inspect exactly <strong>104 / 10504 / NULL</strong> before proceeding. Compare a successful insert with the answer; do not insert the same registration twice. If a step fails or the result differs, use <code>ROLLBACK</code> and stop.</p>
+<h2>10.4 Accept the verified move</h2>
+<p>The proposed move now contains the replacement registration. Check for exactly <code>104 / 10504 / NULL</code>. Only after that check should you use <code>COMMIT</code> to accept it:</p>
+<p class="task-action"><span class="step-number">3.</span> Commit only the verified complete move.</p>
+<div class="code-block" data-query-key="9398a55ae305a257243ee1fc9289020b4bd36864644164d7d12892ed195f1656" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">COMMIT;
+
+SELECT student_id, crn, grade
+FROM enrollments WHERE student_id = 104;</code></pre></div><div class="query-result" data-query-result="9398a55ae305a257243ee1fc9289020b4bd36864644164d7d12892ed195f1656-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:330px"><colgroup><col style="width:33.333333%"><col style="width:33.333333%"><col style="width:33.333333%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>crn</code></th><th scope="col"><code>grade</code></th></tr></thead><tbody><tr><td>104</td><td>10504</td><td>NULL</td></tr></tbody></table></div></div><p>After commitment, the result remains 104 / 10504 / NULL. This is the accepted registration state. An ordinary subsequent rollback cannot restore the former 10502 registration.</p>
+<!-- concept-figure:textbook/figures/022.svg -->
+
+<figure class="book-figure" id="figure-10-1" aria-labelledby="figure-10-1-caption"><p><a href="figures/022.svg"><img src="figures/022.svg" alt="First exercise: Owen starts at 104 10502 C, a transaction proposes A, and ROLLBACK restores C. Second exercise: a transaction replaces 10502 with 10504 NULL; COMMIT accepts that complete move for Chapters 11 through 13. Ordinary later rollback does not undo the commit." width="1200" title="Open full-size illustration"></a></p>
+<figcaption id="figure-10-1-caption"><span class="figure-label">Figure 10-1.</span> Canceling a grade proposal and accepting a complete registration move.</figcaption></figure>
+
+
+<p><em><a class="figure-reference" href="chapter-10.html#figure-10-1">Figure 10-1</a> contrasts the two outcomes: ROLLBACK cancels the uncommitted proposal; COMMIT accepts the verified change. A later ordinary rollback cannot undo that committed change.</em></p>
+<h2>10.5 Check the committed result</h2>
+<p class="task-action">Check the final registration and grade totals.</p>
+<div class="code-block" data-query-key="a2d79a3c89864e9a9ef86ae1f5f9cbacf6335f3f38a8562be1ef3a32ac357cac" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT COUNT(*) AS enrollment_rows,
+       COUNT(grade) AS recorded_grades,
+       COUNT(*) - COUNT(grade) AS pending_grades
+FROM enrollments;</code></pre></div><div class="query-result" data-query-result="a2d79a3c89864e9a9ef86ae1f5f9cbacf6335f3f38a8562be1ef3a32ac357cac-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:436px"><colgroup><col style="width:33.944954%"><col style="width:33.944954%"><col style="width:32.110092%"></colgroup><thead><tr><th scope="col"><code>enrollment_rows</code></th><th scope="col"><code>recorded_grades</code></th><th scope="col"><code>pending_grades</code></th></tr></thead><tbody><tr><td>1727</td><td>1630</td><td>97</td></tr></tbody></table></div></div><p>One registration was removed and one added, so the row count stays 1,727. Owen&#39;s old recorded C became a pending grade, so recorded grades decrease by one and pending grades increase by one. All other records and all table definitions remain unchanged.</p>
+<h2>Four ideas behind reliable transactions</h2>
+<p>You have practiced accepting and canceling changes. The term <strong>ACID</strong> names four properties of reliable transactions: Atomicity, Consistency, Isolation, and Durability. Use the registration move to connect each term to a concrete purpose:</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Idea</th>
+<th>Meaning for this lesson</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Atomicity</td>
+<td>Accept or cancel the related changes as one unit</td>
+</tr>
+<tr>
+<td>Consistency</td>
+<td>Keep valid student/section references and the intended complete move</td>
+</tr>
+<tr>
+<td>Isolation</td>
+<td>Separate an open transaction&#39;s intermediate work from other work</td>
+</tr>
+<tr>
+<td>Durability</td>
+<td>Keep accepted changes after the transaction finishes</td>
+</tr>
+</tbody></table></div>
+<p>Transaction control governs acceptance of the requested changes. Their correctness also depends on a valid request and appropriate database rules. This introduction concerns those purposes rather than the detailed mechanisms of concurrency or server configuration.</p>
+<h2>Check your understanding</h2>
+<details><summary>1. What restores C after the proposed A change?</summary><p>ROLLBACK in the same connection cancels the uncommitted update.</p></details>
+
+<details><summary>2. Should you commit immediately after deleting the old registration?</summary><p>No. The requested move is not complete until the new registration has been added and checked.</p></details>
+
+<details><summary>3. Does a later ROLLBACK undo the committed move?</summary><p>No. The accepted result needs a new deliberate change if it must be corrected.</p></details>
+
+<details><summary>4. What should the registration show after the move is committed?</summary><p>Owen 104 in 10504, grade NULL, committed. </p></details>
+
+<h2>Chapter Summary</h2>
+<p>A transaction treats related row changes as a unit (Beaulieu, 2020, Chapter 12). Target conditions identify the affected records, inspection establishes whether the complete proposal is correct, and <code>COMMIT</code> or <code>ROLLBACK</code> determines its outcome. Owen&#39;s accepted move is retained for the view examples in Chapter 11.</p>
+<p>Oracle (2026) documents <a href="https://dev.mysql.com/doc/refman/8.4/en/commit.html">START TRANSACTION, COMMIT, and ROLLBACK Statements</a>.</p>
+<h2 id="additional-resources"><span id="additional-reading">Additional Resources</span></h2>
+
+<ul>
+<li><a href="https://www.postgresql.org/docs/current/tutorial-transactions.html">Transactions</a>. Read the PostgreSQL tutorial’s bank-transfer example. If the debit succeeds and the credit fails, which changes should the database keep? Compare your reasoning with the Lakeview rollback example.</li>
+</ul>
+<!-- bibliography
+Beaulieu, A. (2020). *Learning SQL: Generate, manipulate, and retrieve data* (3rd ed.). O’Reilly Media.
+
+Oracle. (2026, December 1). *MySQL 8.4 reference manual* (Rev. 85063). <https://dev.mysql.com/doc/refman/8.4/en/>
+
+PostgreSQL Global Development Group. (n.d.). *Transactions*. PostgreSQL documentation. <https://www.postgresql.org/docs/current/tutorial-transactions.html>
+--></main><footer class="course-footer"><nav class="book-navigation" aria-label="Chapter navigation"><a rel="prev" href="chapter-09.html">Previous: Chapter 9</a><a href="index.html">Table of Contents</a><a rel="next" href="chapter-11.html">Next: Chapter 11</a></nav></footer></div></div><dialog id="image-viewer" aria-label="Enlarged illustration"><div class="image-toolbar"><a class="open-original" target="_blank" rel="noopener">Open original image</a><button type="button" class="zoom-image">Actual size</button><button type="button" class="close-image">Close image</button></div><p class="image-status" role="status" hidden></p><img alt="" hidden></dialog><div class="sr-only" id="copy-status" role="status"></div></body></html>

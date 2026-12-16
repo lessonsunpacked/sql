@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Introduction to SQL with MySQL textbook by Ethan Akarapunchai."><meta name="author" content="Ethan Akarapunchai"><title>Chapter 13 — SQL Functions, Stored Procedures, and Triggers</title><link rel="stylesheet" href="assets/css/chapter.css?v=f559cbf7959e"><script src="assets/js/chapter.js?v=5c327e3b4a3c" defer></script></head>
+<body><a class="skip-link" href="#lesson">Skip to content</a><header class="course-header"><div><span class="course-title">Introduction to SQL with MySQL</span></div></header><div class="book-layout"><aside class="book-sidebar"><details class="contents-panel" open><summary>Contents</summary><nav aria-label="Textbook contents"><a class="contents-link" href="index.html">Table of Contents</a><section class="sidebar-unit"><h2>Before You Begin</h2><ul><li><a class="front-matter-link" href="cover.html">Cover</a></li><li><a class="front-matter-link" href="copyright-and-licensing.html">Copyright and Licensing</a></li><li><a class="front-matter-link" href="dedication.html">Dedication</a></li><li><a class="front-matter-link" href="preface.html">Preface</a></li><li><a class="front-matter-link" href="how-to-use.html">How to Use This Book</a></li></ul></section><section class="sidebar-unit"><h2>Chapters</h2><ul><li><a href="chapter-01.html"><span class="sidebar-number">1</span><span>Getting Started with VS Code and MySQL</span></a></li><li><a href="chapter-02.html"><span class="sidebar-number">2</span><span>Introduction to Relational Databases</span></a></li><li><a href="chapter-03.html"><span class="sidebar-number">3</span><span>Database Design</span></a></li><li><a href="chapter-04.html"><span class="sidebar-number">4</span><span>Exploring the Lakeview Database</span></a></li><li><a href="chapter-05.html"><span class="sidebar-number">5</span><span>Creating and Managing Tables</span></a></li><li><a href="chapter-06.html"><span class="sidebar-number">6</span><span>Retrieving, Filtering, and Sorting Data</span></a></li><li><a href="chapter-07.html"><span class="sidebar-number">7</span><span>Aggregate Functions and Grouping</span></a></li><li><a href="chapter-08.html"><span class="sidebar-number">8</span><span>Joining Related Tables</span></a></li><li><a href="chapter-09.html"><span class="sidebar-number">9</span><span>Subqueries and Set Operations</span></a></li><li><a href="chapter-10.html"><span class="sidebar-number">10</span><span>Transactions and Data Integrity</span></a></li><li><a href="chapter-11.html"><span class="sidebar-number">11</span><span>Views, Indexes, and Database Objects</span></a></li><li><a href="chapter-12.html"><span class="sidebar-number">12</span><span>Database Security and User Permissions</span></a></li><li><a href="chapter-13.html" aria-current="page"><span class="sidebar-number">13</span><span>SQL Functions, Stored Procedures, and Triggers</span></a></li></ul></section><section class="sidebar-unit"><h2>Appendices</h2><ul><li><a href="appendix-a.html">Appendix A — Sakila Streaming Startup Project</a></li></ul></section><p><a class="contents-link" href="references.html">References</a></p><p><a class="contents-link" href="about-the-author.html">About the Author</a></p></nav></details></aside><div class="reading-pane"><main id="lesson" class="lesson-content"><p class="lesson-number">CHAPTER 13</p><h1>SQL Functions, Stored Procedures, and Triggers</h1>
+<p>A report may need uppercase names or a clear label for a pending grade. Start by calculating those displayed values with functions already provided by MySQL. Then save one grade-label calculation as a function of your own.</p>
+<p>The later examples introduce a <strong>procedure</strong>, which performs a saved operation when requested with <code>CALL</code>, and a <strong>trigger</strong>, which runs automatically for a specified table event. You will develop and test one small example at a time. Each saved definition has a single SQL statement as its body: the instruction it performs.</p>
+<aside class="callout chapter-resources" aria-labelledby="chapter-resources-title">
+<h2 id="chapter-resources-title">Chapter resources</h2>
+<div class="resource-groups">
+<div><h3>Files</h3><ul><li><a href="assets/data/chapter-13-student-files.zip">Lesson and lab files</a></li></ul></div>
+<div><h3>Video</h3><ul><li><a href="https://www.youtube.com/watch?v=6NtAwB5J5rU">SQL Functions, Stored Procedures, and Triggers</a></li><li><a href="assets/data/chapter-13.srt">English captions</a></li></ul></div>
+</div>
+</aside>
+
+<p>The reading and video walk through the same Lakeview example. Use the <strong>Video-walkthrough</strong> folder when following the recording. Then open <strong>Lesson</strong> to try the skill in Chinook and <strong>Lab</strong> for the assessed Lakeview task. Registration staff want readable contact labels, a course lookup and clean text in a practice table.</p>
+<h2>What you will learn</h2>
+<ul>
+<li>Use a few functions to transform displayed values.</li>
+<li>Label missing and recorded grades with <code>CASE</code>.</li>
+<li>Define and use one small stored function.</li>
+<li>Pass a student ID to a saved schedule procedure.</li>
+<li>Observe a narrow insert trigger on the familiar practice table.</li>
+</ul>
+<h2>Before you begin</h2>
+<p>Run each numbered block separately so you can inspect its result.</p>
+<p class="task-action">Check Owen’s committed registration.</p>
+<div class="code-block" data-query-key="717fb342e9f6c56e1cffd01a0214fb8de283d355ab8bc096e0dcfc77dde9e137" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">USE lakeview;
+
+SELECT student_id, crn, grade
+FROM enrollments WHERE student_id = 104;</code></pre></div><div class="query-result" data-query-result="717fb342e9f6c56e1cffd01a0214fb8de283d355ab8bc096e0dcfc77dde9e137-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:330px"><colgroup><col style="width:33.333333%"><col style="width:33.333333%"><col style="width:33.333333%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>crn</code></th><th scope="col"><code>grade</code></th></tr></thead><tbody><tr><td>104</td><td>10504</td><td>NULL</td></tr></tbody></table></div></div><p>Confirm <strong>104 / 10504 / NULL</strong>. Keep all six core tables unchanged. Select the complete stored-object definition when running it, and do not recreate an object you already created successfully.</p>
+<h2>13.1 Produce values for a report</h2>
+<p>Start with the stored names and emails for students 101 and 104. Maya has <code>maya@example.test</code>; Owen’s email is <code>NULL</code>. A <strong>built-in function</strong> is a named calculation supplied by MySQL. In <code>UPPER(student_name)</code>, the value inside parentheses is the input and the result is uppercase text. <code>CHAR_LENGTH(student_name)</code> counts the name’s characters, including spaces. The following query calculates both displayed values without updating either student.</p>
+<p class="task-action">Run the name functions and compare the displayed values.</p>
+<div class="code-block" data-query-key="990fd7ab2cb365c32de87e28950b94e804d1d9dff70157868e6f93aa9fad3aeb" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT student_id, UPPER(student_name) AS uppercase_name,
+       CHAR_LENGTH(student_name) AS name_length
+FROM students
+WHERE student_id IN (101, 104)
+ORDER BY student_id;</code></pre></div><div class="query-result" data-query-result="990fd7ab2cb365c32de87e28950b94e804d1d9dff70157868e6f93aa9fad3aeb-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:366px"><colgroup><col style="width:30.054645%"><col style="width:38.251366%"><col style="width:31.693989%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>uppercase_name</code></th><th scope="col"><code>name_length</code></th></tr></thead><tbody><tr><td>101</td><td>MAYA PATEL</td><td>10</td></tr><tr><td>104</td><td>OWEN BROOKS</td><td>11</td></tr></tbody></table></div></div><p><code>UPPER</code> returns uppercase text. <code>CHAR_LENGTH</code> counts its characters. Maya&#39;s displayed name is MAYA PATEL with length 10; Owen&#39;s is OWEN BROOKS with length 11. The stored names are unchanged.</p>
+<p><code>COALESCE</code> chooses the first non-null input value. Here it gives a missing email a display label:</p>
+<p class="task-action">Run the query that labels a missing email.</p>
+<div class="code-block" data-query-key="550e8c42189bdf631c340a4531b4bab5c208fa6bcd69e24a95291250d6993268" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT student_id, COALESCE(email, 'Not supplied') AS contact_email
+FROM students
+WHERE student_id IN (101, 104)
+ORDER BY student_id;</code></pre></div><div class="query-result" data-query-result="550e8c42189bdf631c340a4531b4bab5c208fa6bcd69e24a95291250d6993268-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:266px"><colgroup><col style="width:41.431262%"><col style="width:58.568738%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>contact_email</code></th></tr></thead><tbody><tr><td>101</td><td>maya@example.test</td></tr><tr><td>104</td><td>Not supplied</td></tr></tbody></table></div></div><p>The result displays Maya&#39;s existing email and the label Not supplied for Owen&#39;s missing email. This fallback describes the missing information in the report without assigning Owen an email address or changing the stored data.</p>
+<h2>13.2 Label a result with CASE</h2>
+<p>The missing-email example chose a fallback value. For grade labels, use <code>CASE</code> to state the test directly. <code>WHEN grade IS NULL</code> asks whether the grade is missing; <code>THEN</code> supplies Pending when it is; <code>ELSE</code> supplies Recorded otherwise; <code>END</code> finishes the expression. Read that choice before running the report:</p>
+<p class="task-action">Run CASE and inspect the four registration labels.</p>
+<div class="code-block" data-query-key="95b6be2bec713e97ad6c6244094ed74283e5b91dbdeb451adbaa37290995c496" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT student_id, crn,
+       CASE WHEN grade IS NULL THEN 'Pending'
+            ELSE 'Recorded' END AS status
+FROM enrollments
+WHERE student_id BETWEEN 101 AND 104
+ORDER BY student_id, crn;</code></pre></div><div class="query-result" data-query-result="95b6be2bec713e97ad6c6244094ed74283e5b91dbdeb451adbaa37290995c496-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:330px"><colgroup><col style="width:33.333333%"><col style="width:33.333333%"><col style="width:33.333333%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>crn</code></th><th scope="col"><code>status</code></th></tr></thead><tbody><tr><td>101</td><td>10501</td><td>Recorded</td></tr><tr><td>101</td><td>10503</td><td>Recorded</td></tr><tr><td>102</td><td>10501</td><td>Pending</td></tr><tr><td>104</td><td>10504</td><td>Pending</td></tr></tbody></table></div></div><p>Maya&#39;s two registrations receive the label Recorded; Leo&#39;s and Owen&#39;s receive Pending. Owen&#39;s registration remains 10504 with NULL, as committed in Chapter 10. The labels describe the presence of a grade in the result while preserving its stored value.</p>
+<h2>13.3 Save the label as a small function</h2>
+<p>A stored function accepts an input and returns a value. Giving the grade-label calculation a name makes the same CASE expression available wherever this returned value is needed:</p>
+<p>A <strong>parameter</strong> is a named place for a supplied input value. Read the parts of the function definition before running it:</p>
+<ul>
+<li><code>p_grade</code> is the input parameter: one grade value.</li>
+<li><code>RETURNS VARCHAR(20)</code> describes the text result.</li>
+<li><code>DETERMINISTIC</code> means the same input always produces the same result for this function.</li>
+<li><code>RETURN</code> supplies the value calculated by the familiar CASE expression.</li>
+</ul>
+<p>Run the complete <code>CREATE FUNCTION</code> definition through its final semicolon. This saves the function; it does not yet calculate a report value. The next <code>SELECT</code> statements test it.</p>
+<p class="task-action">Create the grade_status function.</p>
+<div class="code-block" data-query-key="26c78fd8dc106f360edb2e23040162e9081f89108139eceeec9126bcd6475b0e" data-query-segment="0" data-result-count="0"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">CREATE FUNCTION grade_status(p_grade VARCHAR(1))
+RETURNS VARCHAR(20)
+DETERMINISTIC
+RETURN CASE WHEN p_grade IS NULL THEN 'Pending'
+            ELSE 'Recorded' END;</code></pre></div><p>Test the inputs before using the function in a report:</p>
+<p class="task-action">Test the function with a missing grade and a recorded grade.</p>
+<div class="code-block" data-query-key="7c178705e836efb6836348727255f5c195a6a03907f35314d437dc2f25494ee0" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT grade_status(NULL) AS pending_label,
+       grade_status('A') AS recorded_label;</code></pre></div><div class="query-result" data-query-result="7c178705e836efb6836348727255f5c195a6a03907f35314d437dc2f25494ee0-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:272px"><colgroup><col style="width:48.529412%"><col style="width:51.470588%"></colgroup><thead><tr><th scope="col"><code>pending_label</code></th><th scope="col"><code>recorded_label</code></th></tr></thead><tbody><tr><td>Pending</td><td>Recorded</td></tr></tbody></table></div></div><p>The results are Pending and Recorded.</p>
+<p class="task-action"><strong>Your turn:</strong> replace the CASE expression in the earlier four-registration report with the function call.</p>
+<details><summary>Code answer</summary>
+
+<div class="code-block" data-query-key="80f6157d382ba06450571b31241e3d04090f48835491426176830727f3ed119d" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT student_id, crn, grade_status(grade) AS status
+FROM enrollments
+WHERE student_id BETWEEN 101 AND 104
+ORDER BY student_id, crn;</code></pre></div><div class="query-result" data-query-result="80f6157d382ba06450571b31241e3d04090f48835491426176830727f3ed119d-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:330px"><colgroup><col style="width:33.333333%"><col style="width:33.333333%"><col style="width:33.333333%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>crn</code></th><th scope="col"><code>status</code></th></tr></thead><tbody><tr><td>101</td><td>10501</td><td>Recorded</td></tr><tr><td>101</td><td>10503</td><td>Recorded</td></tr><tr><td>102</td><td>10501</td><td>Pending</td></tr><tr><td>104</td><td>10504</td><td>Pending</td></tr></tbody></table></div></div><p>Calling the function for each row produces the same four labels as the original CASE expression. The reusable definition preserves the calculation&#39;s meaning.</p>
+</details>
+
+<p class="task-action">Count pending grades using the function.</p>
+<div class="code-block" data-query-key="485261e5f9bbcb51a9217c7d0dc5d17fb64123f5dec1597a0ecb473f19fc26ce" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT COUNT(*) AS pending_grades
+FROM enrollments
+WHERE grade_status(grade) = 'Pending';</code></pre></div><div class="query-result" data-query-result="485261e5f9bbcb51a9217c7d0dc5d17fb64123f5dec1597a0ecb473f19fc26ce-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:140px"><colgroup><col style="width:100.000000%"></colgroup><thead><tr><th scope="col"><code>pending_grades</code></th></tr></thead><tbody><tr><td>97</td></tr></tbody></table></div></div><p>Applying the function across the full dataset yields the same <strong>97</strong> pending grades. The calculation classifies existing values without modifying them.</p>
+<h2>13.4 Save a schedule operation as a procedure</h2>
+<p>A stored procedure defines an operation invoked through <code>CALL</code>. The schedule procedure accepts a student identifier and uses the previously developed joins to retrieve that student&#39;s registrations:</p>
+<p>The procedure uses an input parameter, just as the stored function did. The parameter’s <code>IN</code> designation identifies an input. Its name, <code>p_student_id</code>, distinguishes the supplied value from the stored <code>e.student_id</code> column. That input determines whose schedule the procedure retrieves.</p>
+<p class="task-action">Create the schedule procedure.</p>
+<div class="code-block" data-query-key="db345bb8e3ba63fcd0f4682cc28d871eb088f060994bd1c591eb004fa4dd4651" data-query-segment="0" data-result-count="0"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">CREATE PROCEDURE get_student_schedule(IN p_student_id INT)
+SELECT e.crn, c.course_title, e.grade
+FROM enrollments AS e
+INNER JOIN sections AS o ON o.crn = e.crn
+INNER JOIN courses AS c ON c.course_id = o.course_id
+WHERE e.student_id = p_student_id
+ORDER BY e.crn;</code></pre></div><p class="task-action">Call the procedure for Maya.</p>
+<div class="code-block" data-query-key="efccc0fb56fda3eb49894cbccf5668d5838b39ae9dc8b6bac367bb62514f6c4a" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">CALL get_student_schedule(101);</code></pre></div><div class="query-result" data-query-result="efccc0fb56fda3eb49894cbccf5668d5838b39ae9dc8b6bac367bb62514f6c4a-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:398px"><colgroup><col style="width:27.638191%"><col style="width:44.723618%"><col style="width:27.638191%"></colgroup><thead><tr><th scope="col"><code>crn</code></th><th scope="col"><code>course_title</code></th><th scope="col"><code>grade</code></th></tr></thead><tbody><tr><td>10501</td><td>Database Foundations</td><td>A</td></tr><tr><td>10503</td><td>Web Foundations</td><td>B</td></tr></tbody></table></div></div><p>The result contains Maya&#39;s two rows: 10501 / Database Foundations / A and 10503 / Web Foundations / B.</p>
+<p class="task-action"><strong>Your turn:</strong> request Owen&#39;s accepted schedule using the same procedure.</p>
+<details><summary>Code answer</summary>
+
+<div class="code-block" data-query-key="c47ea787ac9e00e4c7aa79ff2ca955f7ad503cbec6d9238fa6a1cb10d4587b8b" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">CALL get_student_schedule(104);</code></pre></div><div class="query-result" data-query-result="c47ea787ac9e00e4c7aa79ff2ca955f7ad503cbec6d9238fa6a1cb10d4587b8b-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:398px"><colgroup><col style="width:27.638191%"><col style="width:44.723618%"><col style="width:27.638191%"></colgroup><thead><tr><th scope="col"><code>crn</code></th><th scope="col"><code>course_title</code></th><th scope="col"><code>grade</code></th></tr></thead><tbody><tr><td>10504</td><td>Data Ethics</td><td>NULL</td></tr></tbody></table></div></div><p>10504 / Data Ethics / NULL. Only the input changed.</p>
+</details>
+
+<p>A function is used where an expression requires a value. This procedure is invoked with CALL and returns the rows of a schedule query. Use the function when you need a calculated value inside a query. Use this procedure when you want to request the saved schedule query with an input.</p>
+<h2>13.5 Prepare a small automatic insert action</h2>
+<p><code>TRIM</code> removes the outer spaces in this name while keeping the inner space:</p>
+<p class="task-action">Run TRIM and compare the input with the cleaned name.</p>
+<div class="code-block" data-query-key="8199b8fbeb8f4d96518c410bad070fbb30d10a8f175a94d8505b1a53c00d1460" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT CHAR_LENGTH('  Rina Shah  ') AS input_length,
+       TRIM('  Rina Shah  ') AS cleaned_name;</code></pre></div><div class="query-result" data-query-result="8199b8fbeb8f4d96518c410bad070fbb30d10a8f175a94d8505b1a53c00d1460-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:248px"><colgroup><col style="width:50.000000%"><col style="width:50.000000%"></colgroup><thead><tr><th scope="col"><code>input_length</code></th><th scope="col"><code>cleaned_name</code></th></tr></thead><tbody><tr><td>13</td><td>Rina Shah</td></tr></tbody></table></div></div><p>The padded input has 13 characters. The cleaned name is Rina Shah.</p>
+<p>Recreate the same initial four-column practice table from Chapter 5:</p>
+<p class="task-action">Create the disposable advisor table.</p>
+<div class="code-block" data-query-key="7a3e9f4e341d7fe391237cf86308d56eb2735319fa663f0d37a11a1fcb8d3027" data-query-segment="0" data-result-count="0"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">CREATE TABLE academic_advisors (
+    advisor_id INT PRIMARY KEY,
+    advisor_name VARCHAR(80) NOT NULL,
+    email VARCHAR(100),
+    appointment_date DATE
+);</code></pre></div><p>The separate practice table is initially empty. Its creation leaves the six core tables intact.</p>
+<p>The <code>TRIM</code> calculation is ready to reuse. A <strong>trigger</strong> is an action MySQL runs automatically when a specified table event occurs. This one acts before an advisor is inserted. <code>NEW.advisor_name</code> means the name in the incoming row; assigning <code>TRIM(NEW.advisor_name)</code> removes its outer spaces before storage. Define that automatic action below:</p>
+<p class="task-action">Create the insert trigger.</p>
+<div class="code-block" data-query-key="f0a958a8c71506e700587ff10af50c648cc8a29f34daf03424f3b6581823198b" data-query-segment="0" data-result-count="0"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">CREATE TRIGGER trim_advisor_name
+BEFORE INSERT ON academic_advisors
+FOR EACH ROW
+SET NEW.advisor_name = TRIM(NEW.advisor_name);</code></pre></div><p>The definition has four parts: <code>CREATE TRIGGER</code> gives the action a name; <code>BEFORE INSERT</code> states when it runs and on which table; <code>FOR EACH ROW</code> applies it to every incoming row; and <code>SET NEW.advisor_name</code> assigns that row’s cleaned name. <code>NEW</code> refers to the row being inserted, so the input and stored result can differ.</p>
+<p class="task-action">Insert Rina and inspect the stored name.</p>
+<div class="code-block" data-query-key="59e722d81f523eb8dbc1932c45494a85ae51f5fe4e7e84804bd1aa99d8355960" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">INSERT INTO academic_advisors
+    (advisor_id, advisor_name, email, appointment_date)
+VALUES (1, '  Rina Shah  ', 'rina@example.test', '2027-01-15');
+
+SELECT advisor_id, advisor_name,
+       CHAR_LENGTH(advisor_name) AS name_length
+FROM academic_advisors
+ORDER BY advisor_id;</code></pre></div><div class="query-result" data-query-result="59e722d81f523eb8dbc1932c45494a85ae51f5fe4e7e84804bd1aa99d8355960-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:350px"><colgroup><col style="width:31.428571%"><col style="width:35.428571%"><col style="width:33.142857%"></colgroup><thead><tr><th scope="col"><code>advisor_id</code></th><th scope="col"><code>advisor_name</code></th><th scope="col"><code>name_length</code></th></tr></thead><tbody><tr><td>1</td><td>Rina Shah</td><td>9</td></tr></tbody></table></div></div><p>The stored result is ID 1, Rina Shah, with a name length of 9. The automatic action removed the outer spaces before storing the name.</p>
+<p class="task-action"><strong>Your turn:</strong> insert Ben using the same missing email/date values from Chapter 5 and outer spaces around his name.</p>
+<details><summary>Code answer</summary>
+
+<div class="code-block" data-query-key="ec5d22f5e9660c893d51cc69bd3f6c593ae7b7e61817fb6778de7fcf770cc1d4" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">INSERT INTO academic_advisors
+    (advisor_id, advisor_name, email, appointment_date)
+VALUES (2, '  Ben Wells  ', NULL, NULL);
+
+SELECT advisor_id, advisor_name,
+       CHAR_LENGTH(advisor_name) AS name_length
+FROM academic_advisors
+ORDER BY advisor_id;</code></pre></div><div class="query-result" data-query-result="ec5d22f5e9660c893d51cc69bd3f6c593ae7b7e61817fb6778de7fcf770cc1d4-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:350px"><colgroup><col style="width:31.428571%"><col style="width:35.428571%"><col style="width:33.142857%"></colgroup><thead><tr><th scope="col"><code>advisor_id</code></th><th scope="col"><code>advisor_name</code></th><th scope="col"><code>name_length</code></th></tr></thead><tbody><tr><td>1</td><td>Rina Shah</td><td>9</td></tr><tr><td>2</td><td>Ben Wells</td><td>9</td></tr></tbody></table></div></div><p>The stored names Rina Shah and Ben Wells each have length 9, with the internal space preserved. Each INSERT invokes the trigger automatically for its incoming row. The defined event limits this behavior to insertion rather than every subsequent change to the table.</p>
+</details>
+
+<h2 class="guided-demo-heading"><span class="guided-demo-icon" aria-hidden="true">▶</span><span><span class="guided-demo-kicker">Follow along</span>Hands-On Practice: compare and remove the objects</span></h2>
+<p class="task-action"><span class="step-number">1.</span> Compare how the function, procedure, and trigger run.</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Object</th>
+<th>How this example runs</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>grade_status function</td>
+<td>Used in a value expression</td>
+<td>Pending or Recorded</td>
+</tr>
+<tr>
+<td>get_student_schedule procedure</td>
+<td>Requested with CALL</td>
+<td>A selected student&#39;s schedule</td>
+</tr>
+<tr>
+<td>trim_advisor_name trigger</td>
+<td>Automatically before advisor INSERT</td>
+<td>A cleaned incoming name</td>
+</tr>
+</tbody></table></div>
+<!-- concept-figure:textbook/figures/026.svg -->
+
+<figure class="book-figure" id="figure-13-1" aria-labelledby="figure-13-1-caption"><p><a href="figures/026.svg"><img src="figures/026.svg" alt="grade_status takes NULL in an expression and returns Pending. CALL get_student_schedule with student 101 returns Maya registrations 10501 A and 10503 B. An INSERT with outer spaces in Rina Shah name automatically invokes trim_advisor_name before storing the cleaned name, length nine." width="1200" title="Open full-size illustration"></a></p>
+<figcaption id="figure-13-1-caption"><span class="figure-label">Figure 13-1.</span> How a function, procedure, and trigger are started.</figcaption></figure>
+
+
+<p><em><a class="figure-reference" href="chapter-13.html#figure-13-1">Figure 13-1</a> compares how these examples start. The trigger runs for the defined INSERT event; the procedure starts with CALL.</em></p>
+<p>Remove only the objects created in this lesson:</p>
+<p class="task-action"><span class="step-number">2.</span> Remove only the demonstration objects and verify the row count.</p>
+<div class="code-block" data-query-key="8848891e1a5f98f0d51ceb6a3be6855f3786820ea4faa5c62ab751a6ea6ae2fe" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">DROP TRIGGER trim_advisor_name;
+
+DROP TABLE academic_advisors;
+
+DROP PROCEDURE get_student_schedule;
+
+DROP FUNCTION grade_status;
+
+SELECT COUNT(*) AS enrollment_rows FROM enrollments;</code></pre></div><div class="query-result" data-query-result="8848891e1a5f98f0d51ceb6a3be6855f3786820ea4faa5c62ab751a6ea6ae2fe-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:148px"><colgroup><col style="width:100.000000%"></colgroup><thead><tr><th scope="col"><code>enrollment_rows</code></th></tr></thead><tbody><tr><td>1727</td></tr></tbody></table></div></div><p>Cleanup preserves the six core tables and their 1,727 registrations. Owen remains 104 / 10504 / NULL, with full totals of 1,630 recorded grades and 97 pending grades. Removing a demonstration function or procedure removes its definition rather than the records its queries read.</p>
+<h2>Check your understanding</h2>
+<details><summary>1. Does UPPER in the demonstrated SELECT update the stored name?</summary><p>No. It produces a value for the query result.</p></details>
+
+<details><summary>2. Which object is requested with CALL?</summary><p>The stored procedure. The stored function supplies a value in an expression.</p></details>
+
+<details><summary>3. What starts the advisor trigger?</summary><p>An INSERT into academic_advisors. It runs automatically before the new row is stored.</p></details>
+
+<details><summary>4. Which data remains after cleanup?</summary><p>All six core tables and their full records, including Owen's committed 10504 registration.</p></details>
+
+<h2>Chapter Summary</h2>
+<p>Built-in functions and CASE expressions calculate values in a result. A stored function reuses a calculation, a procedure defines an explicitly invoked operation, and a trigger performs an action for its specified event (Murach, 2023, Chapters 15–16). Check how each object starts, what input it needs, what it returns, and whether it changes stored data before choosing it for a task.</p>
+<p>These topics complete the foundation course&#39;s progression from relational structure and design to practical SQL: table and row management, retrieval, filtering, grouping, joins, subqueries, transactions, database objects, permissions, and stored operations.</p>
+<p>Oracle (2026) documents <a href="https://dev.mysql.com/doc/refman/8.4/en/functions.html">Functions and Operators</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/create-procedure.html">CREATE PROCEDURE and CREATE FUNCTION Statements</a>, and <a href="https://dev.mysql.com/doc/refman/8.4/en/trigger-syntax.html">Trigger Syntax and Examples</a>.</p>
+<h2 id="additional-resources"><span id="additional-reading">Additional Resources</span></h2>
+
+<ul>
+<li><a href="https://www.digitalocean.com/community/tutorials/how-to-use-triggers-in-mysql">How to use triggers in MySQL</a>. Read the example that copies a row to an archive before deletion. Identify the statement the user runs and the separate action MySQL performs automatically.</li>
+</ul>
+<!-- bibliography
+Murach, J. (2023). *Murach’s MySQL* (4th ed.). Mike Murach & Associates.
+
+Oracle. (2026, December 1). *MySQL 8.4 reference manual* (Rev. 85063). <https://dev.mysql.com/doc/refman/8.4/en/>
+
+Papiernik, M. (2023, January 6). *How to use triggers in MySQL*. DigitalOcean. <https://www.digitalocean.com/community/tutorials/how-to-use-triggers-in-mysql>
+--></main><footer class="course-footer"><nav class="book-navigation" aria-label="Chapter navigation"><a rel="prev" href="chapter-12.html">Previous: Chapter 12</a><a href="index.html">Table of Contents</a><a rel="next" href="appendix-a.html">Next: Appendix A — Sakila Streaming Startup Project</a></nav></footer></div></div><dialog id="image-viewer" aria-label="Enlarged illustration"><div class="image-toolbar"><a class="open-original" target="_blank" rel="noopener">Open original image</a><button type="button" class="zoom-image">Actual size</button><button type="button" class="close-image">Close image</button></div><p class="image-status" role="status" hidden></p><img alt="" hidden></dialog><div class="sr-only" id="copy-status" role="status"></div></body></html>

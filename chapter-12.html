@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Introduction to SQL with MySQL textbook by Ethan Akarapunchai."><meta name="author" content="Ethan Akarapunchai"><title>Chapter 12 — Database Security and User Permissions</title><link rel="stylesheet" href="assets/css/chapter.css?v=f559cbf7959e"><script src="assets/js/chapter.js?v=5c327e3b4a3c" defer></script></head>
+<body><a class="skip-link" href="#lesson">Skip to content</a><header class="course-header"><div><span class="course-title">Introduction to SQL with MySQL</span></div></header><div class="book-layout"><aside class="book-sidebar"><details class="contents-panel" open><summary>Contents</summary><nav aria-label="Textbook contents"><a class="contents-link" href="index.html">Table of Contents</a><section class="sidebar-unit"><h2>Before You Begin</h2><ul><li><a class="front-matter-link" href="cover.html">Cover</a></li><li><a class="front-matter-link" href="copyright-and-licensing.html">Copyright and Licensing</a></li><li><a class="front-matter-link" href="dedication.html">Dedication</a></li><li><a class="front-matter-link" href="preface.html">Preface</a></li><li><a class="front-matter-link" href="how-to-use.html">How to Use This Book</a></li></ul></section><section class="sidebar-unit"><h2>Chapters</h2><ul><li><a href="chapter-01.html"><span class="sidebar-number">1</span><span>Getting Started with VS Code and MySQL</span></a></li><li><a href="chapter-02.html"><span class="sidebar-number">2</span><span>Introduction to Relational Databases</span></a></li><li><a href="chapter-03.html"><span class="sidebar-number">3</span><span>Database Design</span></a></li><li><a href="chapter-04.html"><span class="sidebar-number">4</span><span>Exploring the Lakeview Database</span></a></li><li><a href="chapter-05.html"><span class="sidebar-number">5</span><span>Creating and Managing Tables</span></a></li><li><a href="chapter-06.html"><span class="sidebar-number">6</span><span>Retrieving, Filtering, and Sorting Data</span></a></li><li><a href="chapter-07.html"><span class="sidebar-number">7</span><span>Aggregate Functions and Grouping</span></a></li><li><a href="chapter-08.html"><span class="sidebar-number">8</span><span>Joining Related Tables</span></a></li><li><a href="chapter-09.html"><span class="sidebar-number">9</span><span>Subqueries and Set Operations</span></a></li><li><a href="chapter-10.html"><span class="sidebar-number">10</span><span>Transactions and Data Integrity</span></a></li><li><a href="chapter-11.html"><span class="sidebar-number">11</span><span>Views, Indexes, and Database Objects</span></a></li><li><a href="chapter-12.html" aria-current="page"><span class="sidebar-number">12</span><span>Database Security and User Permissions</span></a></li><li><a href="chapter-13.html"><span class="sidebar-number">13</span><span>SQL Functions, Stored Procedures, and Triggers</span></a></li></ul></section><section class="sidebar-unit"><h2>Appendices</h2><ul><li><a href="appendix-a.html">Appendix A — Sakila Streaming Startup Project</a></li></ul></section><p><a class="contents-link" href="references.html">References</a></p><p><a class="contents-link" href="about-the-author.html">About the Author</a></p></nav></details></aside><div class="reading-pane"><main id="lesson" class="lesson-content"><p class="lesson-number">CHAPTER 12</p><h1>Database Security and User Permissions</h1>
+<p>A person who reads a course report does not necessarily need permission to change the courses. This chapter shows how MySQL separates those actions. You will create a temporary reader account, allow it to read one table, and test that it cannot update courses or read students.</p>
+<p>The exercise alternates between an administrator connection and a reader connection. After testing the allowed and denied actions, you will remove the permission and the temporary account.</p>
+<aside class="callout chapter-resources" aria-labelledby="chapter-resources-title">
+<h2 id="chapter-resources-title">Chapter resources</h2>
+<div class="resource-groups">
+<div><h3>Files</h3><ul><li><a href="assets/data/chapter-12-student-files.zip">Lesson and lab files</a></li></ul></div>
+<div><h3>Video</h3><ul><li><a href="https://www.youtube.com/watch?v=8l-5CIH_nu0">Database Security and User Permissions</a></li><li><a href="assets/data/chapter-12.srt">English captions</a></li></ul></div>
+</div>
+</aside>
+
+<p>The reading and video walk through the same Lakeview example. Use the <strong>Video-walkthrough</strong> folder when following the recording. Then open <strong>Lesson</strong> to try the skill in Chinook and <strong>Lab</strong> for the assessed Lakeview task. Give a local schedule reader permission to read departments.</p>
+<h2>What you will learn</h2>
+<ul>
+<li>Distinguish account identity from permitted actions.</li>
+<li>Create a disposable localhost reader.</li>
+<li>Grant <code>SELECT</code> on one table.</li>
+<li>Test allowed reads and denied actions as the actual reader.</li>
+<li>Revoke access, test the expected connection denial, and clean up.</li>
+</ul>
+<h2>Before you begin</h2>
+<p>Use two connections and two working files:</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Connection</th>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Administrator</strong></td>
+<td><code>chapter-12.sql</code></td>
+<td>Account creation, grants, revocation, checks, cleanup</td>
+</tr>
+<tr>
+<td><strong>Practice Reader</strong></td>
+<td><code>chapter-12-reader.sql</code></td>
+<td>Reader identity and access tests</td>
+</tr>
+</tbody></table></div>
+<p><strong>Administrator</strong> means your existing local setup connection using the MySQL account that can create other accounts, normally root in this walkthrough. You can keep its current saved connection name. <strong>Practice Reader</strong> is the separate connection you will add in Section 12.3. A label above each task tells you which to use.</p>
+<p>The numbered phases alternate between the administrator and reader files. Their order is essential: running all administrator commands first would revoke access and remove the account before the reader tests could establish its permissions.</p>
+<h2>12.1 Identity and permitted actions</h2>
+<p>First ask “Which account is connected?” Checking its identity is <strong>authentication</strong>. Then ask “What may that account do?” Its permissions define <strong>authorization</strong>. A successful login does not by itself permit reading every table or changing records.</p>
+<p><strong>Least privilege</strong> limits access to the actions and objects needed for a task. An account used to report course titles needs <code>SELECT</code> on <code>courses</code>; updating courses and reading student records require separate permissions.</p>
+<p>MySQL identifies this local learning account as <code>&#39;lakeview_reader_demo&#39;@&#39;localhost&#39;</code>: a user name and allowed local client location. Use the disposable account rather than changing an existing account.</p>
+<p><a class="figure-reference" href="chapter-12.html#figure-12-1">Figure 12-1</a> separates account identity from permission to perform an action. It shows the intended reader access after the grant in Section 12.3: reading <code>courses</code> is allowed, while updating it and reading <code>students</code> are not granted.</p>
+<figure class="book-figure" id="figure-12-1" aria-labelledby="figure-12-1-caption"><p><img src="figures/024.png" alt="Authentication identifies the connected practice reader. After the SELECT grant, authorization permits reading courses, while updating courses and reading students remain ungranted."></p>
+<figcaption id="figure-12-1-caption"><span class="figure-label">Figure 12-1.</span> Account identity and the scope of the intended reader permissions.</figcaption></figure>
+
+
+<h2>12.2 Create the reader as Administrator</h2>
+<p><code>CREATE USER</code> creates a MySQL account. <code>IDENTIFIED BY</code> sets its password. <code>SHOW GRANTS FOR</code> lists the permissions assigned to the named account. Create the account first; the next section gives it permission to read courses.</p>
+<p>The password shown is a <strong>public disposable learning example</strong>. Replace it with a local practice password and use the same value in the reader connection. Never put your real administrator password in the SQL file. If the named account already exists, stop and inspect it first.</p>
+<p class="task-action">As Administrator, create the disposable reader and inspect its grants.</p>
+<div class="code-block" data-query-key="afc8a61706a82aff5d860023d9f46f9fc905f8d8f08c2d57c5d48bce0473508d" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">CREATE USER 'lakeview_reader_demo'@'localhost'
+IDENTIFIED BY 'LakeviewPractice-Only!26';
+
+SHOW GRANTS FOR 'lakeview_reader_demo'@'localhost';</code></pre></div><div class="query-result" data-query-result="afc8a61706a82aff5d860023d9f46f9fc905f8d8f08c2d57c5d48bce0473508d-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:520px"><colgroup><col style="width:100.000000%"></colgroup><thead><tr><th scope="col"><code>Grants for lakeview_reader_demo@localhost</code></th></tr></thead><tbody><tr><td>GRANT USAGE ON *.* TO `lakeview_reader_demo`@`localhost`</td></tr></tbody></table></div></div><p>The account now exists, but it has not received permission to read courses. In <code>SHOW GRANTS</code>, a line containing <code>USAGE</code> means no table privilege has been granted by that line. Next, add the one permission needed for the report.</p>
+<h2>12.3 Grant the needed access before adding the reader connection</h2>
+<p><code>GRANT SELECT ON lakeview.courses</code> permits reading the courses table. <code>TO</code> identifies the account receiving that permission. The permission applies to that table, rather than every table in Lakeview.</p>
+<p>As <strong>Administrator</strong>:</p>
+<p class="task-action">As Administrator, grant course-read access and check it.</p>
+<div class="code-block" data-query-key="f681f6ff7590a474c6d9b55ff8c3b87157bf973ac2fcb92539734601a2dbacea" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">GRANT SELECT ON lakeview.courses
+TO 'lakeview_reader_demo'@'localhost';
+
+SHOW GRANTS FOR 'lakeview_reader_demo'@'localhost';</code></pre></div><div class="query-result" data-query-result="f681f6ff7590a474c6d9b55ff8c3b87157bf973ac2fcb92539734601a2dbacea-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:520px"><colgroup><col style="width:100.000000%"></colgroup><thead><tr><th scope="col"><code>Grants for lakeview_reader_demo@localhost</code></th></tr></thead><tbody><tr><td>GRANT USAGE ON *.* TO `lakeview_reader_demo`@`localhost`</td></tr><tr><td>GRANT SELECT ON `lakeview`.`courses` TO `lakeview_reader_demo`@`localhost`</td></tr></tbody></table></div></div><p>Find <code>SELECT</code> on <code>lakeview.courses</code>. The scope is one database table. No update or student-table permission has been added.</p>
+<p class="task-action">Now create the second SQLTools connection using the workflow from Chapter 1:</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Connection name</strong></td>
+<td><strong>Practice Reader</strong></td>
+</tr>
+<tr>
+<td><strong>Driver</strong></td>
+<td><strong>MySQL</strong></td>
+</tr>
+<tr>
+<td><strong>Server and port</strong></td>
+<td>Same local server and port as Administrator</td>
+</tr>
+<tr>
+<td><strong>User</strong></td>
+<td><code>lakeview_reader_demo</code></td>
+</tr>
+<tr>
+<td><strong>Password</strong></td>
+<td>The local practice password chosen above</td>
+</tr>
+<tr>
+<td><strong>Database</strong></td>
+<td><code>lakeview</code></td>
+</tr>
+</tbody></table></div>
+<p>The SQLTools MySQL driver requires a <strong>Database</strong> value for the connection. Granting the reader access to courses before adding this connection allows it to open the existing Lakeview database.</p>
+<h2>12.4 Confirm the actual reader and read courses</h2>
+<p>Before testing access, confirm the connection’s identity. <code>CURRENT_USER()</code> reports the MySQL account whose permissions apply to this connection. The expected name is the reader you just created.</p>
+<p>In <strong>Practice Reader</strong>:</p>
+<p class="task-action">As Practice Reader, confirm the connected account.</p>
+<div class="code-block" data-query-key="d40133092803cc9ad5ced8e4b844f5b0b4c3f6e59d6b30d95734fa4c5a6ee260" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT CURRENT_USER() AS connected_account;</code></pre></div><div class="query-result" data-query-result="d40133092803cc9ad5ced8e4b844f5b0b4c3f6e59d6b30d95734fa4c5a6ee260-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:253px"><colgroup><col style="width:100.000000%"></colgroup><thead><tr><th scope="col"><code>connected_account</code></th></tr></thead><tbody><tr><td>lakeview_reader_demo@localhost</td></tr></tbody></table></div></div><p>Expect <code>lakeview_reader_demo@localhost</code>. If it shows your administrator, stop and select the correct reader connection before testing permissions.</p>
+<p class="task-action">As Practice Reader, read the course titles.</p>
+<div class="code-block" data-query-key="55e197eb6a671087bda91753738419ed7c3c4ebff698100c139b7014162f57e0" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT course_id, course_title
+FROM lakeview.courses
+ORDER BY course_id;</code></pre></div><div class="query-result" data-query-result="55e197eb6a671087bda91753738419ed7c3c4ebff698100c139b7014162f57e0-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result, first 5 of 12 rows" tabindex="0"><table class="query-result-table" style="min-width:386px"><colgroup><col style="width:28.534371%"><col style="width:71.465629%"></colgroup><thead><tr><th scope="col"><code>course_id</code></th><th scope="col"><code>course_title</code></th></tr></thead><tbody><tr><td>C10</td><td>Database Foundations</td></tr><tr><td>C11</td><td>Programming Fundamentals</td></tr><tr><td>C12</td><td>Digital Literacy</td></tr><tr><td>C20</td><td>Web Foundations</td></tr><tr><td>C21</td><td>Computer Networks</td></tr></tbody></table></div><details class="query-continuation"><summary><span class="when-folded">Showing 5 of 12 rows · Show remaining rows</span><span class="when-unfolded">Showing all 12 rows · Hide remaining rows</span></summary><div class="query-result-scroll table-scroll" role="region" aria-label="Remaining query result, rows 6 through 12" tabindex="0"><table class="query-result-table" style="min-width:386px"><colgroup><col style="width:28.534371%"><col style="width:71.465629%"></colgroup><thead><tr><th scope="col"><code>course_id</code></th><th scope="col"><code>course_title</code></th></tr></thead><tbody><tr><td>C30</td><td>Data Ethics</td></tr><tr><td>C31</td><td>Introduction to Political Science</td></tr><tr><td>C32</td><td>Political Research Methods</td></tr><tr><td>C33</td><td>Public Policy</td></tr><tr><td>C40</td><td>Business Foundations</td></tr><tr><td>C41</td><td>Financial Accounting</td></tr><tr><td>C42</td><td>Marketing Principles</td></tr></tbody></table></div></details></div><p>The reader can retrieve the 12 existing courses. The grant changes the account&#39;s authorization; the course records remain unchanged.</p>
+<h2>12.5 Test the limits as Practice Reader</h2>
+<p>A useful permission check tests both what is allowed and what is denied. The next two denied commands are deliberate tests. First confirm <strong>Practice Reader</strong> is selected; running the update as Administrator could change C10’s credits.</p>
+<p>Only as the confirmed <strong>Practice Reader</strong>:</p>
+<p class="task-action">As Practice Reader, attempt the update and expect a denial.</p>
+<div class="code-block" data-query-key="0a93da8390324fde513160fe2b4f623e72c52637446aa051952a1f8bfd5f3306" data-query-segment="0" data-result-count="0" data-expected-error="true"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">UPDATE lakeview.courses
+SET credits = 4
+WHERE course_id = 'C10';</code></pre></div><div class="query-error" data-query-error="0a93da8390324fde513160fe2b4f623e72c52637446aa051952a1f8bfd5f3306-0"><strong>Expected permission error (1142):</strong> UPDATE command denied to user 'lakeview_reader_demo'@'localhost' for table 'courses'</div><p>Expect an <code>UPDATE</code> permission denial. Do not grant extra access to make this expected test succeed.</p>
+<p>As <strong>Administrator</strong>, check the stored value:</p>
+<p class="task-action">As Administrator, verify that C10 still has three credits.</p>
+<div class="code-block" data-query-key="6c9c97f877a94ff779dab963a1224378f3e14289d73ed462108f6f048f217c56" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT course_id, credits
+FROM courses WHERE course_id = 'C10';</code></pre></div><div class="query-result" data-query-result="6c9c97f877a94ff779dab963a1224378f3e14289d73ed462108f6f048f217c56-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:220px"><colgroup><col style="width:50.000000%"><col style="width:50.000000%"></colgroup><thead><tr><th scope="col"><code>course_id</code></th><th scope="col"><code>credits</code></th></tr></thead><tbody><tr><td>C10</td><td>3</td></tr></tbody></table></div></div><p>C10 still has three credits.</p>
+<p>Back in <strong>Practice Reader</strong>:</p>
+<p class="task-action">As Practice Reader, attempt to read students and expect a denial.</p>
+<div class="code-block" data-query-key="018d237b8d9360ac3bf2ba096ed22eb010b160310a2b5924aa45913c2eaa7dc9" data-query-segment="0" data-result-count="0" data-expected-error="true"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT student_id, student_name
+FROM lakeview.students
+ORDER BY student_id
+LIMIT 4;</code></pre></div><div class="query-error" data-query-error="018d237b8d9360ac3bf2ba096ed22eb010b160310a2b5924aa45913c2eaa7dc9-0"><strong>Expected permission error (1142):</strong> SELECT command denied to user 'lakeview_reader_demo'@'localhost' for table 'students'</div><p>Expect a <code>SELECT</code> denial on students. The grant covered only courses.</p>
+<h2>12.6 Revoke access and test a fresh connection</h2>
+<p>The allowed read and denied changes have been checked. Now remove the permission with <code>REVOKE SELECT ON lakeview.courses</code>. <code>FROM</code> names the account losing that permission. This removes access, not the account or the courses.</p>
+<p>As <strong>Administrator</strong>:</p>
+<p class="task-action">As Administrator, revoke course-read access and inspect the grants.</p>
+<div class="code-block" data-query-key="3c5c902a98ca022c3971b51485b4d37e2a4fd8f263c957f57688a77a19430871" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">REVOKE SELECT ON lakeview.courses
+FROM 'lakeview_reader_demo'@'localhost';
+
+SHOW GRANTS FOR 'lakeview_reader_demo'@'localhost';</code></pre></div><div class="query-result" data-query-result="3c5c902a98ca022c3971b51485b4d37e2a4fd8f263c957f57688a77a19430871-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:520px"><colgroup><col style="width:100.000000%"></colgroup><thead><tr><th scope="col"><code>Grants for lakeview_reader_demo@localhost</code></th></tr></thead><tbody><tr><td>GRANT USAGE ON *.* TO `lakeview_reader_demo`@`localhost`</td></tr></tbody></table></div></div><p class="task-action">Disconnect and reconnect <strong>Practice Reader</strong> with <strong>Database</strong> still set to <code>lakeview</code>.</p>
+<p>A new connection specifying Lakeview is denied before it can run the course query. The reader account still exists, but the course-read grant that allowed access to this database has been removed.</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Observed outcome</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>After the course SELECT grant</td>
+<td>Reader connects to Lakeview and reads 12 courses</td>
+</tr>
+<tr>
+<td>Reader attempts UPDATE</td>
+<td>Denied</td>
+</tr>
+<tr>
+<td>Reader attempts to read students</td>
+<td>Denied</td>
+</tr>
+<tr>
+<td>Fresh connection after REVOKE</td>
+<td>Lakeview access denied</td>
+</tr>
+</tbody></table></div>
+<p>The test reflects the SQLTools connection requirement: revocation prevents this connection from opening its specified database. Completing the exercise requires observing that expected denial, rather than adding permissions or changing the database setting.</p>
+<!-- concept-figure:textbook/figures/025.svg -->
+
+<figure class="book-figure" id="figure-12-2" aria-labelledby="figure-12-2-caption"><p><a href="figures/025.svg"><img src="figures/025.svg" alt="The lakeview_reader_demo at localhost reader has SELECT on courses only. Reading courses is allowed. Updating courses and reading students are denied. After revoking that grant, the account still exists but a fresh SQLTools connection to Lakeview is denied." width="1200" title="Open full-size illustration"></a></p>
+<figcaption id="figure-12-2-caption"><span class="figure-label">Figure 12-2.</span> The scope of the practice reader’s permissions.</figcaption></figure>
+
+
+<p><em><a class="figure-reference" href="chapter-12.html#figure-12-2">Figure 12-2</a> shows permission for an action on one table. Removing the grant does not delete the account or the course records.</em></p>
+<h2 class="guided-demo-heading"><span class="guided-demo-icon" aria-hidden="true">▶</span><span><span class="guided-demo-kicker">Follow along</span>Hands-On Practice: remove only the reader account</span></h2>
+<p>Keep <strong>Practice Reader</strong> disconnected. As <strong>Administrator</strong>:</p>
+<p class="task-action"><span class="step-number">1.</span> Keep the reader disconnected and remove it as Administrator.</p>
+<div class="code-block" data-query-key="f657cf41c493c2a529b117cbfa3b00e1fe572146a80495362541865ce938a517" data-query-segment="0" data-result-count="0"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">DROP USER 'lakeview_reader_demo'@'localhost';</code></pre></div><p>Cleanup removes the temporary account while preserving the data tables and the preexisting accounts.</p>
+<p class="task-action"><span class="step-number">2.</span> Verify the unchanged registration and grade totals.</p>
+<div class="code-block" data-query-key="c64ff658d092df1e582bbad49ada6635ad4db42a071242cfe0a203959ddc2655" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT student_id, crn, grade
+FROM enrollments WHERE student_id = 104;</code></pre></div><div class="query-result" data-query-result="c64ff658d092df1e582bbad49ada6635ad4db42a071242cfe0a203959ddc2655-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:330px"><colgroup><col style="width:33.333333%"><col style="width:33.333333%"><col style="width:33.333333%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>crn</code></th><th scope="col"><code>grade</code></th></tr></thead><tbody><tr><td>104</td><td>10504</td><td>NULL</td></tr></tbody></table></div></div><div class="code-block" data-query-key="c64ff658d092df1e582bbad49ada6635ad4db42a071242cfe0a203959ddc2655" data-query-segment="1" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT COUNT(*) AS enrollment_rows,
+       COUNT(grade) AS recorded_grades,
+       COUNT(*) - COUNT(grade) AS pending_grades
+FROM enrollments;</code></pre></div><div class="query-result" data-query-result="c64ff658d092df1e582bbad49ada6635ad4db42a071242cfe0a203959ddc2655-1-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:436px"><colgroup><col style="width:33.944954%"><col style="width:33.944954%"><col style="width:32.110092%"></colgroup><thead><tr><th scope="col"><code>enrollment_rows</code></th><th scope="col"><code>recorded_grades</code></th><th scope="col"><code>pending_grades</code></th></tr></thead><tbody><tr><td>1727</td><td>1630</td><td>97</td></tr></tbody></table></div></div><p>Owen remains 104 / 10504 / NULL. The totals remain 1,727 / 1,630 / 97.</p>
+<h2>Check your understanding</h2>
+<details><summary>1. Does successful login imply permission to update credits?</summary><p>No. Authorization must permit the action on that table.</p></details>
+
+<details><summary>2. What proves the reader lacks UPDATE access?</summary><p>The update is denied as the confirmed reader, and Administrator verifies that C10 still has three credits.</p></details>
+
+<details><summary>3. Does REVOKE delete the account?</summary><p>No. It removes the specified permission. Afterward this reader cannot open Lakeview in a fresh connection.</p></details>
+
+<details><summary>4. Does DROP USER delete the courses table?</summary><p>No. It removes only that account.</p></details>
+
+<h2>Chapter Summary</h2>
+<p>An account identifies the user, and privileges determine which actions that user may perform (Murach, 2023, Chapter 18). A narrowly scoped grant permits the required action on the required table; testing as the reader establishes both successful access and the intended denials. Revocation and account removal then withdraw that access without changing Lakeview&#39;s records.</p>
+<p>Oracle (2026) documents <a href="https://dev.mysql.com/doc/refman/8.4/en/account-names.html">Specifying Account Names</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/grant.html">GRANT Statement</a>, and <a href="https://dev.mysql.com/doc/refman/8.4/en/revoke.html">REVOKE Statement</a>.</p>
+<h2 id="additional-resources"><span id="additional-reading">Additional Resources</span></h2>
+
+<ul>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html#creating-secure-permissions">Creating secure permissions</a>. Use OWASP’s least-privilege guidance to decide what a department schedule reader should be able to see and which changes that account should be unable to make.</li>
+</ul>
+<!-- bibliography
+Murach, J. (2023). *Murach’s MySQL* (4th ed.). Mike Murach & Associates.
+
+Oracle. (2026, December 1). *MySQL 8.4 reference manual* (Rev. 85063). <https://dev.mysql.com/doc/refman/8.4/en/>
+
+OWASP Cheat Sheet Series Team. (n.d.). *Database security cheat sheet*. <https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html>
+--></main><footer class="course-footer"><nav class="book-navigation" aria-label="Chapter navigation"><a rel="prev" href="chapter-11.html">Previous: Chapter 11</a><a href="index.html">Table of Contents</a><a rel="next" href="chapter-13.html">Next: Chapter 13</a></nav></footer></div></div><dialog id="image-viewer" aria-label="Enlarged illustration"><div class="image-toolbar"><a class="open-original" target="_blank" rel="noopener">Open original image</a><button type="button" class="zoom-image">Actual size</button><button type="button" class="close-image">Close image</button></div><p class="image-status" role="status" hidden></p><img alt="" hidden></dialog><div class="sr-only" id="copy-status" role="status"></div></body></html>

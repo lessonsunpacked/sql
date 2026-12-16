@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Introduction to SQL with MySQL textbook by Ethan Akarapunchai."><meta name="author" content="Ethan Akarapunchai"><title>Chapter 4 — Exploring the Lakeview Database</title><link rel="stylesheet" href="assets/css/chapter.css?v=f559cbf7959e"><script src="assets/js/chapter.js?v=5c327e3b4a3c" defer></script></head>
+<body><a class="skip-link" href="#lesson">Skip to content</a><header class="course-header"><div><span class="course-title">Introduction to SQL with MySQL</span></div></header><div class="book-layout"><aside class="book-sidebar"><details class="contents-panel" open><summary>Contents</summary><nav aria-label="Textbook contents"><a class="contents-link" href="index.html">Table of Contents</a><section class="sidebar-unit"><h2>Before You Begin</h2><ul><li><a class="front-matter-link" href="cover.html">Cover</a></li><li><a class="front-matter-link" href="copyright-and-licensing.html">Copyright and Licensing</a></li><li><a class="front-matter-link" href="dedication.html">Dedication</a></li><li><a class="front-matter-link" href="preface.html">Preface</a></li><li><a class="front-matter-link" href="how-to-use.html">How to Use This Book</a></li></ul></section><section class="sidebar-unit"><h2>Chapters</h2><ul><li><a href="chapter-01.html"><span class="sidebar-number">1</span><span>Getting Started with VS Code and MySQL</span></a></li><li><a href="chapter-02.html"><span class="sidebar-number">2</span><span>Introduction to Relational Databases</span></a></li><li><a href="chapter-03.html"><span class="sidebar-number">3</span><span>Database Design</span></a></li><li><a href="chapter-04.html" aria-current="page"><span class="sidebar-number">4</span><span>Exploring the Lakeview Database</span></a></li><li><a href="chapter-05.html"><span class="sidebar-number">5</span><span>Creating and Managing Tables</span></a></li><li><a href="chapter-06.html"><span class="sidebar-number">6</span><span>Retrieving, Filtering, and Sorting Data</span></a></li><li><a href="chapter-07.html"><span class="sidebar-number">7</span><span>Aggregate Functions and Grouping</span></a></li><li><a href="chapter-08.html"><span class="sidebar-number">8</span><span>Joining Related Tables</span></a></li><li><a href="chapter-09.html"><span class="sidebar-number">9</span><span>Subqueries and Set Operations</span></a></li><li><a href="chapter-10.html"><span class="sidebar-number">10</span><span>Transactions and Data Integrity</span></a></li><li><a href="chapter-11.html"><span class="sidebar-number">11</span><span>Views, Indexes, and Database Objects</span></a></li><li><a href="chapter-12.html"><span class="sidebar-number">12</span><span>Database Security and User Permissions</span></a></li><li><a href="chapter-13.html"><span class="sidebar-number">13</span><span>SQL Functions, Stored Procedures, and Triggers</span></a></li></ul></section><section class="sidebar-unit"><h2>Appendices</h2><ul><li><a href="appendix-a.html">Appendix A — Sakila Streaming Startup Project</a></li></ul></section><p><a class="contents-link" href="references.html">References</a></p><p><a class="contents-link" href="about-the-author.html">About the Author</a></p></nav></details></aside><div class="reading-pane"><main id="lesson" class="lesson-content"><p class="lesson-number">CHAPTER 4</p><h1>Exploring the Lakeview Database</h1>
+<p>Chapter 3 developed a design from a registration problem. In this chapter, you will use the completed Lakeview College database as a map: locate a table, read its fields, and follow a registration to the related student, course, and instructor. This is the same database installed during setup and retained for the SQL lessons.</p>
+<p>Use the model to answer four questions. What does each table contain? Which identifier connects two records? Which values may be missing? Where should a query look for the facts it needs?</p>
+<p>The <strong>complete database</strong> includes all supplied tables and records. A <strong>data model</strong> describes their structure and rules; it does not list every stored row. You will see every table and field in the model. The record examples show smaller selections so that you can follow each connection. Do not import another dataset or reset a correct database.</p>
+<aside class="callout chapter-resources" aria-labelledby="chapter-resources-title">
+<h2 id="chapter-resources-title">Chapter resources</h2>
+<div class="resource-groups">
+<div>
+<h3>Files</h3>
+<ul>
+<li><a href="assets/data/chapter-04-student-files.zip">Lesson and lab files (ZIP)</a></li>
+<li><a href="assets/data/chapter-04-quiz-check.sql">Lakeview quiz checks (SQL)</a></li>
+</ul>
+</div>
+<div>
+<h3>Videos</h3>
+<ul>
+<li><a href="https://nakarapunchai.github.io/sql-instructor/assets/data/chapter-04.mp4">Exploring the Lakeview Database</a></li>
+</ul>
+</div>
+</div>
+</aside>
+
+<h2>Check your Lakeview installation</h2>
+<p>Open the <a href="assets/data/chapter-04-quiz-check.sql">Chapter 4 quiz SQL file</a> in VS Code. Connect to your existing Lakeview database in SQLTools. Highlight one complete statement, including its semicolon, and choose <strong>SQLTools: Run Selected Query</strong>. Keep the same connection open as you work through the file.</p>
+<p>First, <code>USE lakeview</code> selects the database and <code>SELECT DATABASE()</code> displays its name. Next, <code>SHOW TABLES</code> lists its tables. Each <code>COUNT(*)</code> returns a single number, the number of rows in the named table. The last query uses <code>WHERE</code> to select Maya’s registrations and <code>ORDER BY crn</code> to display them in class-number order. Use the results on your own screen to answer the five chapter quiz questions. If a result looks unexpected, check which connection and database you selected before changing any data.</p>
+<h2>What you will learn</h2>
+<ul>
+<li>Locate all six tables and explain what one row in each represents.</li>
+<li>Read every field&#39;s type, required-value rule, and key role.</li>
+<li>Read a complete entity-relationship diagram in both directions.</li>
+<li>Distinguish the full dataset from the records selected for an example.</li>
+<li>Trace registrations through their student, section, course, instructor, and department references.</li>
+<li>Use the model and its exact names to prepare for SQL work.</li>
+</ul>
+<h2>4.1 See the complete model first</h2>
+<p>An <strong>entity-relationship diagram (ERD)</strong> represents the entities, attributes, and relationships in a data model (Elmasri &amp; Navathe, 2016, Chapter 3). <a class="figure-reference" href="chapter-04.html#figure-4-1">Figure 4-1</a> gives a map of the complete Lakeview database. Each box names a table and lists all its fields. PK labels mark primary keys, and FK labels mark foreign keys. Start with the table names and these key labels. Section 4.4 explains the small symbols at the ends of the lines; you do not need to interpret them all on this first look.</p>
+<figure class="book-figure" id="figure-4-1" aria-labelledby="figure-4-1-caption"><p><a href="figures/009.svg"><img src="figures/009.svg" alt="Complete Lakeview College model: students, enrollments, sections, courses, instructors, and departments, with all nineteen field occurrences and their primary and foreign keys. Relationship endpoints show one required parent and zero or many children." width="1200" title="Open the complete Lakeview model"></a></p>
+<figcaption id="figure-4-1-caption"><span class="figure-label">Figure 4-1.</span> The complete Lakeview College data model.</figcaption></figure>
+
+
+<p>In <a class="figure-reference" href="chapter-04.html#figure-4-1">Figure 4-1</a>, start by locating <code>students</code>, <code>enrollments</code>, and <code>sections</code>. A student record identifies a person. An enrollment records that person&#39;s registration in a section. A section identifies its catalog course and assigned instructor. The course identifies its department.</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th><span style="display:inline-block; min-width:9rem">Table</span></th>
+<th>One row represents</th>
+<th>Complete fields</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>students</code></td>
+<td>One student</td>
+<td><code>student_id</code>, <code>student_name</code>, <code>email</code></td>
+</tr>
+<tr>
+<td><code>departments</code></td>
+<td>One academic department</td>
+<td><code>department_id</code>, <code>department_name</code></td>
+</tr>
+<tr>
+<td><code>instructors</code></td>
+<td>One instructor</td>
+<td><code>instructor_id</code>, <code>instructor_name</code></td>
+</tr>
+<tr>
+<td><code>courses</code></td>
+<td>One catalog course</td>
+<td><code>course_id</code>, <code>course_title</code>, <code>credits</code>, <code>department_id</code></td>
+</tr>
+<tr>
+<td><code>sections</code></td>
+<td>One scheduled section of a course in a term</td>
+<td><code>crn</code>, <code>course_id</code>, <code>term</code>, <code>section_number</code>, <code>instructor_id</code></td>
+</tr>
+<tr>
+<td><code>enrollments</code></td>
+<td>One student&#39;s registration in one section</td>
+<td><code>student_id</code>, <code>crn</code>, <code>grade</code></td>
+</tr>
+</tbody></table></div>
+<p>The model includes registration and its supporting catalog and staffing records. It does not include billing, classroom allocation, prerequisites, or co-teaching. Those absences describe this model&#39;s scope, not every possible college database.</p>
+<p>You have located the six tables. Next, read their field definitions one table at a time.</p>
+<p><a id="field-catalog" style="display:block; scroll-margin-top:5rem"></a></p>
+<h2>4.2 Read the field catalog</h2>
+<p>A <strong>field catalog</strong>, also called a data dictionary, records what each field means and how it is defined. The following catalog matches the installed Lakeview schema. “Required” means that <code>NULL</code> is not permitted. A PK is always required. An FK has the parent reference shown in the final column.</p>
+<p>Read one definition across before moving on. For <code>student_name</code>, <code>VARCHAR(80)</code> means text up to eighty characters, and “Yes” means a name must be supplied. For <code>email</code>, “No” means the value may be <code>NULL</code>. The remaining rows follow the same pattern.</p>
+<h3>Students</h3>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required?</th>
+<th>Meaning and key role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>student_id</code></td>
+<td><code>INT</code></td>
+<td>Yes</td>
+<td>PK identifying one student</td>
+</tr>
+<tr>
+<td><code>student_name</code></td>
+<td><code>VARCHAR(80)</code></td>
+<td>Yes</td>
+<td>Student&#39;s name, up to eighty characters</td>
+</tr>
+<tr>
+<td><code>email</code></td>
+<td><code>VARCHAR(100)</code></td>
+<td>No</td>
+<td>Contact email; not guaranteed unique</td>
+</tr>
+</tbody></table></div>
+<p>A name describes a student but is not the identifier. Two people may have the same name. A missing email does not remove the student record.</p>
+<h3>Departments and instructors</h3>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Table and field</th>
+<th>Type</th>
+<th>Required?</th>
+<th>Meaning and key role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>departments.department_id</code></td>
+<td><code>CHAR(2)</code></td>
+<td>Yes</td>
+<td>Department PK, such as D1</td>
+</tr>
+<tr>
+<td><code>departments.department_name</code></td>
+<td><code>VARCHAR(60)</code></td>
+<td>Yes</td>
+<td>Department name</td>
+</tr>
+<tr>
+<td><code>instructors.instructor_id</code></td>
+<td><code>CHAR(2)</code></td>
+<td>Yes</td>
+<td>Instructor PK, such as I7</td>
+</tr>
+<tr>
+<td><code>instructors.instructor_name</code></td>
+<td><code>VARCHAR(80)</code></td>
+<td>Yes</td>
+<td>Instructor name</td>
+</tr>
+</tbody></table></div>
+<p>The dot in <code>departments.department_id</code> separates the table name from the column name. This <strong>qualified column name</strong> identifies a column unambiguously. It does not add a new field.</p>
+<h3>Courses</h3>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required?</th>
+<th>Meaning and key role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>course_id</code></td>
+<td><code>CHAR(3)</code></td>
+<td>Yes</td>
+<td>Course PK, such as C10</td>
+</tr>
+<tr>
+<td><code>course_title</code></td>
+<td><code>VARCHAR(80)</code></td>
+<td>Yes</td>
+<td>Catalog title</td>
+</tr>
+<tr>
+<td><code>credits</code></td>
+<td><code>INT</code></td>
+<td>Yes</td>
+<td>Whole-number credit value, from 1 through 6</td>
+</tr>
+<tr>
+<td><code>department_id</code></td>
+<td><code>CHAR(2)</code></td>
+<td>Yes</td>
+<td>FK to <code>departments.department_id</code></td>
+</tr>
+</tbody></table></div>
+<p>A course title and its credits belong to the catalog course. They do not change simply because the college schedules another section.</p>
+<h3>Sections</h3>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required?</th>
+<th>Meaning and key role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>crn</code></td>
+<td><code>CHAR(5)</code></td>
+<td>Yes</td>
+<td>Section PK; a five-character CRN</td>
+</tr>
+<tr>
+<td><code>course_id</code></td>
+<td><code>CHAR(3)</code></td>
+<td>Yes</td>
+<td>FK to <code>courses.course_id</code></td>
+</tr>
+<tr>
+<td><code>term</code></td>
+<td><code>VARCHAR(20)</code></td>
+<td>Yes</td>
+<td>Scheduling term, such as Fall 2026</td>
+</tr>
+<tr>
+<td><code>section_number</code></td>
+<td><code>CHAR(2)</code></td>
+<td>Yes</td>
+<td>Section label, such as 01</td>
+</tr>
+<tr>
+<td><code>instructor_id</code></td>
+<td><code>CHAR(2)</code></td>
+<td>Yes</td>
+<td>FK to <code>instructors.instructor_id</code></td>
+</tr>
+</tbody></table></div>
+<p>The combination (<code>course_id</code>, <code>term</code>, <code>section_number</code>) must also be unique. This alternate-key rule remains even though CRN is the selected PK. Another course or term may reuse section label <code>01</code>.</p>
+<h3>Enrollments</h3>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required?</th>
+<th>Meaning and key role</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>student_id</code></td>
+<td><code>INT</code></td>
+<td>Yes</td>
+<td>Part of the enrollment PK; FK to <code>students.student_id</code></td>
+</tr>
+<tr>
+<td><code>crn</code></td>
+<td><code>CHAR(5)</code></td>
+<td>Yes</td>
+<td>Part of the enrollment PK; FK to <code>sections.crn</code></td>
+</tr>
+<tr>
+<td><code>grade</code></td>
+<td><code>CHAR(1)</code></td>
+<td>No</td>
+<td>A, B, C, D, or F; <code>NULL</code> while pending</td>
+</tr>
+</tbody></table></div>
+<p>The PK is one pair, <strong>(<code>student_id</code>, <code>crn</code>)</strong>, not two separate primary keys. Each component also acts as its own FK to a different parent. The grade is not part of the identifier.</p>
+<p>The catalog explains the meaning and limits of stored values. A valid value can still refer to the wrong real-world person or class if someone enters the wrong existing identifier, so data entry also needs careful review.</p>
+<p><a id="references" style="display:block; scroll-margin-top:5rem"></a></p>
+<h2>4.3 Follow keys and references</h2>
+<p>A PK identifies a table&#39;s rows uniquely and cannot contain <code>NULL</code>. An FK refers to an identified record in another table. In this model, each FK refers to a PK:</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>FK in the child</th>
+<th>PK in the parent</th>
+<th>Read the connection</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>courses.department_id</code></td>
+<td><code>departments.department_id</code></td>
+<td>A course belongs to a department</td>
+</tr>
+<tr>
+<td><code>sections.course_id</code></td>
+<td><code>courses.course_id</code></td>
+<td>A section schedules a catalog course</td>
+</tr>
+<tr>
+<td><code>sections.instructor_id</code></td>
+<td><code>instructors.instructor_id</code></td>
+<td>A section has an assigned instructor</td>
+</tr>
+<tr>
+<td><code>enrollments.student_id</code></td>
+<td><code>students.student_id</code></td>
+<td>An enrollment belongs to a student</td>
+</tr>
+<tr>
+<td><code>enrollments.crn</code></td>
+<td><code>sections.crn</code></td>
+<td>An enrollment records a section choice</td>
+</tr>
+</tbody></table></div>
+<p>Read a reference from the child FK to the matching parent key. Repeated child values are expected: several enrollment rows can refer to student 101 while <code>students</code> has only one row identifying Maya.</p>
+<p><strong>Parent</strong> and <strong>child</strong> are roles within a relationship. <code>courses</code> is a child of <code>departments</code> and a parent of <code>sections</code>. Position on the page does not establish either role.</p>
+<p>Compare <code>courses.course_id</code> and <code>sections.course_id</code>. They have the same column name, but the first identifies a course and the second stores that course&#39;s reference in a section. Use the exact plural table names. <code>course.id</code> is not a column reference in this schema.</p>
+<p>The references show which records connect. The next step is to read how many connections the model permits.</p>
+<p><a id="relationship-rules" style="display:block; scroll-margin-top:5rem"></a></p>
+<h2>4.4 Read the relationship limits in both directions</h2>
+<p>Ask two questions about one student: Can that student have no registrations? Can that student have several? The answer gives the minimum and maximum number of related records. <strong>Cardinality</strong> describes the permitted number; <strong>optionality</strong> identifies whether zero is allowed. These are model rules, not counts of the rows currently displayed.</p>
+<figure class="book-figure" id="figure-4-2" aria-labelledby="figure-4-2-caption"><p><a href="figures/006.svg"><img src="figures/006.svg" alt="Crow's Foot endpoint symbols: a circle means zero, a bar means one, and a three-pronged foot means many. Their combinations express zero or one, exactly one, zero or many, and one or many." width="1000" title="Open the endpoint symbol guide"></a></p>
+<figcaption id="figure-4-2-caption"><span class="figure-label">Figure 4-2.</span> Reading Crow’s Foot relationship endpoints.</figcaption></figure>
+
+
+<p>Use the endpoint guide in <a class="figure-reference" href="chapter-04.html#figure-4-2">Figure 4-2</a> to read the connections in <a class="figure-reference" href="chapter-04.html#figure-4-1">Figure 4-1</a>. To count enrollments for <strong>one student</strong>, look at the <code>enrollments</code> end of the line: the circle and foot mean zero or many. To count students required by <strong>one enrollment</strong>, look at the <code>students</code> end: the bars mean exactly one. Read the symbols nearest the table you are counting.</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Parent → child</th>
+<th>Children permitted for one parent</th>
+<th>Parents required for one child</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Department → Course</td>
+<td>zero or many courses</td>
+<td>exactly one department</td>
+</tr>
+<tr>
+<td>Course → Section</td>
+<td>zero or many sections</td>
+<td>exactly one course</td>
+</tr>
+<tr>
+<td>Instructor → Section</td>
+<td>zero or many sections</td>
+<td>exactly one instructor</td>
+</tr>
+<tr>
+<td>Student → Enrollment</td>
+<td>zero or many enrollments</td>
+<td>exactly one student</td>
+</tr>
+<tr>
+<td>Section → Enrollment</td>
+<td>zero or many enrollments</td>
+<td>exactly one section</td>
+</tr>
+</tbody></table></div>
+<p>These rules allow keeping an independent student or scheduling a section before any registrations exist. They do not allow an enrollment with no student or section reference. A department that happens to have one course today can still permit many courses.</p>
+<p>A <strong>one-to-one</strong> relationship permits at most one match in either direction. The Lakeview model does not contain a 1:1 relationship, but <a class="figure-reference" href="chapter-04.html#figure-4-2">Figure 4-2</a> includes it so that you can recognize it. A maximum of one does not by itself state whether participation is required.</p>
+<p>Students and sections have many-to-many participation through <code>enrollments</code>. Read the implemented connections as Student → Enrollment and Section → Enrollment, each one-to-many. Adding a registration adds a row; it does not add another section field to the student table.</p>
+<p>You can now read a key label and a relationship line. Next, distinguish the structure shown in <a class="figure-reference" href="chapter-04.html#figure-4-1">Figure 4-1</a> from the number of records stored under that structure.</p>
+<h2>4.5 Understand what the full dataset adds</h2>
+<p>The starting database contains these row counts:</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Table</th>
+<th align="right">Starting rows</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>departments</code></td>
+<td align="right">3</td>
+</tr>
+<tr>
+<td><code>students</code></td>
+<td align="right">100</td>
+</tr>
+<tr>
+<td><code>instructors</code></td>
+<td align="right">9</td>
+</tr>
+<tr>
+<td><code>courses</code></td>
+<td align="right">12</td>
+</tr>
+<tr>
+<td><code>sections</code></td>
+<td align="right">111</td>
+</tr>
+<tr>
+<td><code>enrollments</code></td>
+<td align="right">1,727</td>
+</tr>
+</tbody></table></div>
+<p>These are counts of stored records, not counts of fields or ERD boxes. They describe the supplied starting data; later authorized changes may alter them. They are not relationship limits. Do not reload data merely because a later count differs after work you have deliberately saved.</p>
+<p>The full dataset uses the same structure as the small selections. It adds more students, courses, terms, scheduled sections, and registrations. It does not add address, phone, or GPA fields to <code>students</code>. Its three fields remain <code>student_id</code>, <code>student_name</code>, and <code>email</code>.</p>
+<h3>The complete department and course catalog</h3>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th><code>department_id</code></th>
+<th><code>department_name</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>D1</td>
+<td>IT</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>Political Science</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>Business</td>
+</tr>
+</tbody></table></div>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th><code>course_id</code></th>
+<th><code>course_title</code></th>
+<th><code>credits</code></th>
+<th><code>department_id</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>C10</td>
+<td>Database Foundations</td>
+<td>3</td>
+<td>D1</td>
+</tr>
+<tr>
+<td>C11</td>
+<td>Programming Fundamentals</td>
+<td>4</td>
+<td>D1</td>
+</tr>
+<tr>
+<td>C12</td>
+<td>Digital Literacy</td>
+<td>2</td>
+<td>D1</td>
+</tr>
+<tr>
+<td>C20</td>
+<td>Web Foundations</td>
+<td>3</td>
+<td>D1</td>
+</tr>
+<tr>
+<td>C21</td>
+<td>Computer Networks</td>
+<td>3</td>
+<td>D1</td>
+</tr>
+<tr>
+<td>C30</td>
+<td>Data Ethics</td>
+<td>2</td>
+<td>D2</td>
+</tr>
+<tr>
+<td>C31</td>
+<td>Introduction to Political Science</td>
+<td>3</td>
+<td>D2</td>
+</tr>
+<tr>
+<td>C32</td>
+<td>Political Research Methods</td>
+<td>4</td>
+<td>D2</td>
+</tr>
+<tr>
+<td>C33</td>
+<td>Public Policy</td>
+<td>2</td>
+<td>D2</td>
+</tr>
+<tr>
+<td>C40</td>
+<td>Business Foundations</td>
+<td>3</td>
+<td>D3</td>
+</tr>
+<tr>
+<td>C41</td>
+<td>Financial Accounting</td>
+<td>4</td>
+<td>D3</td>
+</tr>
+<tr>
+<td>C42</td>
+<td>Marketing Principles</td>
+<td>3</td>
+<td>D3</td>
+</tr>
+</tbody></table></div>
+<p>C10 and C20 were useful for following Maya. They were never the entire course catalog. The larger collection supports later questions about filtering, grouping, and related records without requiring a different database.</p>
+<h3>Selected sections from the full schedule</h3>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th><code>crn</code></th>
+<th><code>course_id</code></th>
+<th><code>term</code></th>
+<th><code>section_number</code></th>
+<th><code>instructor_id</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>10501</td>
+<td>C10</td>
+<td>Fall 2026</td>
+<td>01</td>
+<td>I7</td>
+</tr>
+<tr>
+<td>10502</td>
+<td>C10</td>
+<td>Fall 2026</td>
+<td>02</td>
+<td>I8</td>
+</tr>
+<tr>
+<td>10503</td>
+<td>C20</td>
+<td>Fall 2026</td>
+<td>01</td>
+<td>I8</td>
+</tr>
+<tr>
+<td>10504</td>
+<td>C30</td>
+<td>Fall 2026</td>
+<td>01</td>
+<td>I7</td>
+</tr>
+</tbody></table></div>
+<p><a class="figure-reference" href="chapter-04.html#figure-4-3">Figure 4-3</a> shows the two C10 sections from the selected rows above. All five fields are shown in the table, but these four rows are only a selection from 111 sections. CRNs 10501 and 10502 schedule the same course with different section labels and instructors. CRNs 10501 and 10503 both use label <code>01</code>, but belong to different courses and are different sections.</p>
+<figure class="book-figure" id="figure-4-3" aria-labelledby="figure-4-3-caption"><img src="figures/005.svg" alt="One catalog course C10 has sections 10501 and 10502 with different instructor assignments." width="1200"><figcaption id="figure-4-3-caption"><span class="figure-label">Figure 4-3.</span> Course C10 and its two scheduled sections.</figcaption></figure>
+
+
+<p>A section count is not a count of distinct catalog courses. An enrollment count is also not a count of distinct students: one student may have several registrations. What a row represents determines what its count means.</p>
+<h2>4.6 Trace records without changing the database</h2>
+<p>Use Maya&#39;s registration to follow the complete reference path. The records below are selected from the full dataset.</p>
+<ol>
+<li><strong>Find student 101.</strong> <code>students</code> supplies Maya Patel and <a href="mailto:maya@example.test">maya@example.test</a>.</li>
+<li><strong>Find that student&#39;s enrollments.</strong> The familiar pairs (101, 10501) and (101, 10503) have grades A and B.</li>
+<li><strong>Follow each CRN to a section.</strong> 10501 refers to C10 and instructor I7; 10503 refers to C20 and instructor I8.</li>
+<li><strong>Read the catalog and instructor records.</strong> C10 is Database Foundations, taught in this section by Alex Chen. C20 is Web Foundations, taught in this section by Sam Rivera.</li>
+<li><strong>Follow each course&#39;s department reference.</strong> Both C10 and C20 refer to department D1, IT.</li>
+</ol>
+<p><a class="figure-reference" href="chapter-04.html#figure-4-4">Figure 4-4</a> traces Maya’s registration in section 10501 through all six tables, with every field of each selected record shown. The enrollment supplies grade A; the other records supply the student, class, instructor, and department details.</p>
+<figure class="book-figure" id="figure-4-4" aria-labelledby="figure-4-4-caption"><p><img src="figures/015.png" alt="Selected complete records connect student 101, enrollment in CRN 10501 with grade A, course C10, instructor I7, and department D1."></p>
+<figcaption id="figure-4-4-caption"><span class="figure-label">Figure 4-4.</span> Following Maya’s registration through all six Lakeview tables.</figcaption></figure>
+
+
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Student</th>
+<th>CRN</th>
+<th>Course title</th>
+<th>Instructor</th>
+<th>Department</th>
+<th>Grade</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Maya Patel</td>
+<td>10501</td>
+<td>Database Foundations</td>
+<td>Alex Chen</td>
+<td>IT</td>
+<td>A</td>
+</tr>
+<tr>
+<td>Maya Patel</td>
+<td>10503</td>
+<td>Web Foundations</td>
+<td>Sam Rivera</td>
+<td>IT</td>
+<td>B</td>
+</tr>
+</tbody></table></div>
+<p>This combined display is a view of related facts, not another stored table. <strong>One displayed row represents one of Maya&#39;s registrations.</strong> Later joins retrieve related facts using the same keys; this chapter requires no join syntax.</p>
+<h3>Distinguish missing information from absent participation</h3>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Existing fact</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Leo (102) has enrollment (102, 10501, NULL)</td>
+<td>The registration exists; the grade is pending</td>
+</tr>
+<tr>
+<td>Nora (103) has a student record and no enrollment</td>
+<td>The student exists without participating yet</td>
+</tr>
+<tr>
+<td>Owen (104) has a NULL email</td>
+<td>A student contact value is missing; the student and registrations still exist</td>
+</tr>
+</tbody></table></div>
+<p>The full starting dataset retains these cases. An absent enrollment and a missing grade answer different questions. Do not replace <code>NULL</code> with zero or the text <code>&#39;NULL&#39;</code>, and do not infer that an independent record is missing simply because it has no related row.</p>
+<p>You can now distinguish a missing value from a missing related record. Use that distinction when predicting the result of later queries.</p>
+<h2>4.7 Use the model as a reference for SQL</h2>
+<p>A compact <strong>schema shorthand</strong> writes a table name followed by its fields. The following is documentation, not runnable SQL:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-text">students(student_id [PK], student_name, email)
+departments(department_id [PK], department_name)
+instructors(instructor_id [PK], instructor_name)
+courses(course_id [PK], course_title, credits, department_id [FK])
+sections(crn [PK], course_id [FK], term, section_number, instructor_id [FK])
+enrollments(student_id [PK, FK], crn [PK, FK], grade)
+
+Enrollment PK = (student_id, crn) together
+Section alternate key = (course_id, term, section_number)</code></pre></div><p>Bracket labels identify key roles; other documentation may use different conventions. Use the legend rather than assuming a key from color or field order.</p>
+<p>Before working with a table, establish four things:</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Its exact name</td>
+<td><code>sections</code>, not <code>section</code></td>
+</tr>
+<tr>
+<td>What one row represents</td>
+<td>One scheduled section, not one catalog course</td>
+</tr>
+<tr>
+<td>The fields needed for the task</td>
+<td><code>crn</code>, <code>course_id</code>, <code>term</code>, <code>section_number</code>, <code>instructor_id</code></td>
+</tr>
+<tr>
+<td>The identifiers and allowed changes</td>
+<td>A unique CRN; required course and instructor references</td>
+</tr>
+</tbody></table></div>
+<p>The reference guides expectations. Changing an email updates a value in a student row. Adding an enrollment creates another registration. Adding a field changes table structure. Those are different operations even when an application presents them on similar screens.</p>
+<p>Chapter 5 introduces the SQL syntax for structure and data changes using a separate, disposable <code>academic_advisors</code> practice table inside the existing <code>lakeview</code> database. It does not ask you to rebuild the six registration tables. Keep their records intact while learning how to define and manage a table.</p>
+<h2 class="guided-demo-heading"><span class="guided-demo-icon" aria-hidden="true">▶</span><span><span class="guided-demo-kicker">Follow along</span>Hands-On Practice</span></h2>
+<p>Use the complete ERD and field catalog. If you inspect your installed database in SQLTools, use the existing connection and explorer. No new SQL, import, or table creation is required for these questions.</p>
+<h3>Locate a fact and its reference</h3>
+<p>Which table stores a course&#39;s title? Which field connects a scheduled section to that title?</p>
+<details><summary>Worked answer</summary><p>The title is courses.course_title. The section's sections.course_id refers to courses.course_id, the course PK.</p></details>
+
+<h3>Read the endpoint symbols</h3>
+<p>Can a section exist before anyone registers? Can an enrollment exist without a section?</p>
+<details><summary>Worked answer</summary><p>A section may have zero enrollments. Every enrollment requires exactly one existing section through enrollments.crn. The two ends have different participation requirements.</p></details>
+
+<h3>Identify a registration</h3>
+<p>For Maya in 10503, identify the PK, the two FK references, and the grade&#39;s meaning.</p>
+<details><summary>Worked answer</summary><p>The enrollment PK is (101, 10503). Student 101 refers to students; CRN 10503 refers to sections. Grade B describes Maya's registration in that section, not Maya independently of a section.</p></details>
+
+<h3>Read a full-dataset count</h3>
+<p>Does 1,727 enrollments mean Lakeview has 1,727 students?</p>
+<details><summary>Worked answer</summary><p>No. Each enrollment is a registration, and a student can have several. The starting student table has 100 records; the enrollment table has 1,727.</p></details>
+
+<h3>Prepare for table definitions</h3>
+<p>Does email permit NULL in <code>students</code>? Does student name? Where would you check the rule before writing SQL?</p>
+<details><summary>Worked answer</summary><p>Email permits NULL; student name is required. The field catalog documents these rules, and the installed schema defines them. Missing email does not remove the student record.</p></details>
+
+<h2>Chapter Summary</h2>
+<p>The <a href="assets/data/lakeview-schema.sql">Lakeview schema</a> defines six related tables, and the <a href="assets/data/lakeview-data.sql">sample records</a> populate them (Akarapunchai, 2026). Their field definitions, primary and foreign keys, and relationship limits explain what can be stored and how records connect. The full dataset has more rows than the small examples, while the table structure remains the same. Use the ERD, field catalog, and exact qualified names to locate facts and interpret results. Chapter 5 applies this understanding to SQL statements that define tables and change data.</p>
+<p>Oracle (2026) documents <a href="https://dev.mysql.com/doc/refman/8.4/en/getting-information.html">Getting Information About Databases and Tables</a>.</p>
+<h2 id="additional-resources"><span id="additional-reading">Additional Resources</span></h2>
+
+<ul>
+<li><a href="https://github.com/lerocha/chinook-database#data-model">Chinook data model</a>. Follow one invoice line to its track in the diagram. Compare that path with the one from a Lakeview enrollment to its section. What identifies one record at each stop?</li>
+</ul>
+<!-- bibliography
+Akarapunchai, E. (2026). *Lakeview College teaching database* [Data set]. <https://lessonsunpacked.github.io/sql/chapter-01.html>
+
+Elmasri, R., & Navathe, S. B. (2016). *Fundamentals of database systems* (7th ed.). Pearson.
+
+Oracle. (2026, December 1). *MySQL 8.4 reference manual* (Rev. 85063). <https://dev.mysql.com/doc/refman/8.4/en/>
+
+Rocha, L. (n.d.). *Chinook database* [Data set]. GitHub. <https://github.com/lerocha/chinook-database>
+--></main><footer class="course-footer"><nav class="book-navigation" aria-label="Chapter navigation"><a rel="prev" href="chapter-03.html">Previous: Chapter 3</a><a href="index.html">Table of Contents</a><a rel="next" href="chapter-05.html">Next: Chapter 5</a></nav></footer></div></div><dialog id="image-viewer" aria-label="Enlarged illustration"><div class="image-toolbar"><a class="open-original" target="_blank" rel="noopener">Open original image</a><button type="button" class="zoom-image">Actual size</button><button type="button" class="close-image">Close image</button></div><p class="image-status" role="status" hidden></p><img alt="" hidden></dialog><div class="sr-only" id="copy-status" role="status"></div></body></html>

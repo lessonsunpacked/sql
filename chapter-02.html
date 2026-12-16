@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Introduction to SQL with MySQL textbook by Ethan Akarapunchai."><meta name="author" content="Ethan Akarapunchai"><title>Chapter 2 — Introduction to Relational Databases</title><link rel="stylesheet" href="assets/css/chapter.css?v=f559cbf7959e"><script src="assets/js/chapter.js?v=5c327e3b4a3c" defer></script></head>
+<body><a class="skip-link" href="#lesson">Skip to content</a><header class="course-header"><div><span class="course-title">Introduction to SQL with MySQL</span></div></header><div class="book-layout"><aside class="book-sidebar"><details class="contents-panel" open><summary>Contents</summary><nav aria-label="Textbook contents"><a class="contents-link" href="index.html">Table of Contents</a><section class="sidebar-unit"><h2>Before You Begin</h2><ul><li><a class="front-matter-link" href="cover.html">Cover</a></li><li><a class="front-matter-link" href="copyright-and-licensing.html">Copyright and Licensing</a></li><li><a class="front-matter-link" href="dedication.html">Dedication</a></li><li><a class="front-matter-link" href="preface.html">Preface</a></li><li><a class="front-matter-link" href="how-to-use.html">How to Use This Book</a></li></ul></section><section class="sidebar-unit"><h2>Chapters</h2><ul><li><a href="chapter-01.html"><span class="sidebar-number">1</span><span>Getting Started with VS Code and MySQL</span></a></li><li><a href="chapter-02.html" aria-current="page"><span class="sidebar-number">2</span><span>Introduction to Relational Databases</span></a></li><li><a href="chapter-03.html"><span class="sidebar-number">3</span><span>Database Design</span></a></li><li><a href="chapter-04.html"><span class="sidebar-number">4</span><span>Exploring the Lakeview Database</span></a></li><li><a href="chapter-05.html"><span class="sidebar-number">5</span><span>Creating and Managing Tables</span></a></li><li><a href="chapter-06.html"><span class="sidebar-number">6</span><span>Retrieving, Filtering, and Sorting Data</span></a></li><li><a href="chapter-07.html"><span class="sidebar-number">7</span><span>Aggregate Functions and Grouping</span></a></li><li><a href="chapter-08.html"><span class="sidebar-number">8</span><span>Joining Related Tables</span></a></li><li><a href="chapter-09.html"><span class="sidebar-number">9</span><span>Subqueries and Set Operations</span></a></li><li><a href="chapter-10.html"><span class="sidebar-number">10</span><span>Transactions and Data Integrity</span></a></li><li><a href="chapter-11.html"><span class="sidebar-number">11</span><span>Views, Indexes, and Database Objects</span></a></li><li><a href="chapter-12.html"><span class="sidebar-number">12</span><span>Database Security and User Permissions</span></a></li><li><a href="chapter-13.html"><span class="sidebar-number">13</span><span>SQL Functions, Stored Procedures, and Triggers</span></a></li></ul></section><section class="sidebar-unit"><h2>Appendices</h2><ul><li><a href="appendix-a.html">Appendix A — Sakila Streaming Startup Project</a></li></ul></section><p><a class="contents-link" href="references.html">References</a></p><p><a class="contents-link" href="about-the-author.html">About the Author</a></p></nav></details></aside><div class="reading-pane"><main id="lesson" class="lesson-content"><p class="lesson-number">CHAPTER 2</p><h1>Introduction to Relational Databases</h1>
+<p>Which classes is Maya taking, and has she received a grade? Answering these questions requires student records and class-registration records. This chapter uses a few Lakeview College records to explain how a relational database organizes that information. A <strong>relational database</strong> stores related information in tables and connects records through identifying values (Elmasri &amp; Navathe, 2016).</p>
+<p>This chapter interprets the database loaded in Chapter 1 through selected tables and records. It requires no new SQL. Chapter 3 develops a design from the registration office&#39;s requirements and refines it through normalization. Chapter 4 examines the complete Lakeview database and model.</p>
+<aside class="callout chapter-resources" aria-labelledby="chapter-resources-title">
+<h2 id="chapter-resources-title">Chapter resources</h2>
+<div class="resource-groups">
+<div>
+<h3>Files</h3>
+<ul>
+<li><a href="assets/data/chapter-02-student-files.zip">Lesson and lab files (ZIP)</a></li>
+</ul>
+</div>
+<div>
+<h3>Videos</h3>
+<ul>
+<li><a href="https://nakarapunchai.github.io/sql-instructor/assets/data/chapter-02.mp4">Introduction to Relational Databases</a></li>
+</ul>
+</div>
+</div>
+</aside>
+
+<h2>The setting: Lakeview College</h2>
+<p>Lakeview College is a fictional college used throughout this book. Its registration office keeps student contact details, a catalog of courses, and records of the classes students take. Staff need these records to answer everyday questions: Which classes is <em>Maya</em> taking? Who teaches them? Has a grade been recorded? Can a new student be recorded before choosing a class?</p>
+<p><a class="figure-reference" href="chapter-02.html#figure-2-1">Figure 2-1</a> illustrates the first three questions during Maya’s visit to the registration counter. Her student ID lets the officer find the related class and grade records.</p>
+<figure class="book-figure" id="figure-2-1" aria-labelledby="figure-2-1-caption"><p><img src="figures/003.png" alt="An illustration viewed from behind the registration officer: Maya presents student ID 101, and the monitor shows her courses, instructors, and grades. The officer considers which classes she takes, who teaches them, and whether grades are recorded."></p>
+<figcaption id="figure-2-1-caption"><span class="figure-label">Figure 2-1.</span> Questions at the Lakeview College registration office.</figcaption></figure>
+
+
+<p>The catalog includes <em>Database Foundations</em> and <em>Web Foundations</em>. A catalog course may have several scheduled classes in a semester. Each scheduled class is a <strong>section</strong>. A student’s registration in one section is an <strong>enrollment</strong>. These two terms distinguish the class being offered from the person’s registration in it.</p>
+<p><em>Maya Patel</em> takes <em>Database Foundations</em> with <em>Alex Chen</em> and <em>Web Foundations</em> with <em>Sam Rivera</em>. <em>Leo Ortiz</em> shares <em>Maya</em>&#39;s <em>Database Foundations</em> class. <em>Nora Kim</em> has a student record but has not registered. These recurring examples make it possible to compare concepts against the same records throughout the book.</p>
+<p>The registration office needs current, shared information about students and their classes. Storing <em>Maya</em>&#39;s contact details once allows a correction to apply to every registration that refers to her. The textbook database, <code>lakeview</code>, represents this part of the college&#39;s work; its scope is limited to the information needed for registration.</p>
+<p>Examples in Chapters 2–4 show only the Lakeview rows and columns needed to explain the concepts. These selections help you follow the records, relationships, and design decisions without displaying the entire database.</p>
+<h2>What you will learn</h2>
+<ul>
+<li>Distinguish data, information, a database, and a database management system.</li>
+<li>Connect an entity and its instances to a table, records, and fields.</li>
+<li>Recognize a schema, data types, identifiers, and missing values.</li>
+<li>Distinguish database rules from business rules at an introductory level.</li>
+<li>Follow records across the tables in the textbook database.</li>
+</ul>
+<h2>2.1 From data to information</h2>
+<p><strong>Data</strong> are recorded facts. A student name, a course identifier, and a grade are examples. <strong>Information</strong> is the meaning you obtain by interpreting those facts together.</p>
+<p>The value <em>101</em> needs context. In the <code>student_id</code> column, it identifies a student. Find that ID in the student table to read <em>Maya Patel</em>, then follow her registration to section <em>10501</em>. The connected records identify the class she is taking.</p>
+<p>A <strong>database</strong> is an organized collection of related data. A <strong>database management system (DBMS)</strong> is the software used to manage databases. MySQL is the DBMS used in this book. A MySQL server can manage several databases, so the server and one database are different things.</p>
+<p>An <strong>application</strong> provides a way for people or other software to work with the data. A registration website might collect a student&#39;s choices and send instructions to the DBMS. The website provides the interface; the DBMS manages the stored records and the rules configured for them.</p>
+<p>Together, the database, the DBMS, and the applications and people that use them form a <strong>database system</strong>. <a class="figure-reference" href="chapter-02.html#figure-2-2">Figure 2-2</a> shows people using a registration application and others using a reporting application. Both applications communicate with the same DBMS and work with the shared Lakeview database.</p>
+<figure class="book-figure" id="figure-2-2" aria-labelledby="figure-2-2-caption"><p><img src="figures/004.svg" alt="A database system: two groups of users work through registration and reporting applications connected to one DBMS and the shared Lakeview database."></p>
+<figcaption id="figure-2-2-caption"><span class="figure-label">Figure 2-2.</span> People and applications working with a shared database.</figcaption></figure>
+
+
+<p><a class="figure-reference" href="chapter-02.html#figure-2-2">Figure 2-2</a> includes one database, <code>lakeview</code>, to show the relationships among the system’s components. A DBMS can manage several databases.</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Lakeview example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Data</td>
+<td>Student 101 is registered in section 10501</td>
+</tr>
+<tr>
+<td>Information</td>
+<td>Maya is taking a particular section of Database Foundations</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>The related student, course, section, and enrollment tables</td>
+</tr>
+<tr>
+<td>DBMS</td>
+<td>MySQL</td>
+</tr>
+<tr>
+<td>Application</td>
+<td>A registration website using the database</td>
+</tr>
+</tbody></table></div>
+<details><summary>Check: Is VS Code the DBMS?</summary><p>No. VS Code is the editor used later to write and save SQL. MySQL is the DBMS that manages the databases and executes SQL instructions.</p></details>
+
+<h2>2.2 Managing shared information</h2>
+<p>Separate registration spreadsheets create separate versions of related information. For example, one employee may correct a student&#39;s name while another adds a class to an older copy. A report based on that copy can then disagree with the corrected record.</p>
+<p>A DBMS allows employees to work with the same stored records. It can check declared rules, control who may read or change data, and help manage changes made by several people. Database backups support recovery when needed. These services still require suitable setup and careful use: MySQL cannot decide whether an employee typed the intended student’s name or grade.</p>
+<p>Shared access and sound organization address different causes of inconsistency. A shared database removes the need to maintain separate files, but repeated descriptions within that database can still disagree. If a student takes two classes, copying contact details into both registrations creates two places to correct. A separate student record gives both registrations a common reference. Chapter 3 develops this design principle.</p>
+<p>Spreadsheets remain useful for calculations, small lists, and exploration. A relational database becomes useful when people need to share related records and keep them consistent as information is added and changed.</p>
+<p><a id="from-entities-to-tables" style="display:block; scroll-margin-top:5rem"></a></p>
+<h2>2.3 From Entities to Tables</h2>
+<p>An <strong>entity</strong> is a person, place, object, event, or concept that an organization needs to store information about.</p>
+<p>An <strong>entity instance</strong> is one particular member or occurrence of an entity. <em>Maya Patel</em> is one instance of Student, and <em>Leo Ortiz</em> is another.</p>
+<p>An <strong>attribute</strong> is a detail recorded about an entity instance, such as a student’s ID, name, or email address.</p>
+<p>The purpose of a system determines its entities. Lakeview&#39;s registration system records students, courses, and enrollments; a hospital&#39;s care system may record patients, appointments, and treatments. The same person can therefore be represented as a student in one system and a patient in another. Even within one organization, different information needs can lead to different entity choices.</p>
+<p>Entities, instances, and attributes describe the information being represented. Tables, rows, and columns provide the corresponding relational structures:</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Information being described</th>
+<th>Database structure used</th>
+<th>Lakeview connection</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Entity</td>
+<td><strong>Table</strong></td>
+<td>Student is represented by the <code>students</code> table</td>
+</tr>
+<tr>
+<td>Entity instance</td>
+<td><strong>Row</strong>, also called a <strong>record</strong></td>
+<td>One row represents student Maya Patel</td>
+</tr>
+<tr>
+<td>Attribute</td>
+<td><strong>Column</strong>, also called a <strong>field</strong> in many database tools</td>
+<td>The <code>student_name</code> column stores a name for each student</td>
+</tr>
+</tbody></table></div>
+<p>A <strong>table</strong> is a named database structure organized into rows and columns. A <strong>row</strong> records facts about one instance, while a <strong>column</strong> holds values for an attribute across those rows. The row represents the instance: a student record, for example, stores selected facts about a person.</p>
+<p>Here is a small selection of columns and records from the actual <code>students</code> table used later in the book:</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th><code>student_id</code></th>
+<th><code>student_name</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>101</td>
+<td>Maya Patel</td>
+</tr>
+<tr>
+<td>102</td>
+<td>Leo Ortiz</td>
+</tr>
+<tr>
+<td>103</td>
+<td>Nora Kim</td>
+</tr>
+</tbody></table></div>
+<p>Read across the first row to find the facts about <em>Maya</em>. Read down <code>student_name</code> to find the same attribute for different students. <em>Maya Patel</em> is a <strong>value</strong> stored in that column for student <em>101</em>. The intersection of a row and a column is often called a <strong>cell</strong>.</p>
+<p>A row&#39;s meaning depends on the table. Each row in <code>students</code> represents one student, whereas each row in <code>enrollments</code> represents one student&#39;s registration in one section. Tables can therefore record relationships and events as well as people or objects.</p>
+<p>Before counting rows, ask what one row represents. Counting rows in <code>students</code> counts students. Counting rows in <code>enrollments</code> counts registrations, so one student may contribute several rows.</p>
+<details><summary>Check: Are <em>Maya Patel</em> and the <code>students</code> table the same kind of thing?</summary><p>No. <em>Maya</em> is one entity instance. One row records facts about her. The <code>students</code> table holds rows representing multiple student instances.</p></details>
+
+<h2>2.4 Identifiers, data types, and schema</h2>
+<p>People can share a name, and names can change. Lakeview uses <code>student_id</code> to distinguish student records. An <strong>identifier</strong> is a value used to recognize a particular record.</p>
+<p>A <strong>primary key (PK)</strong> is the column, or combination of columns, selected to identify each row uniquely. Its values must be unique and cannot be missing. In <code>students</code>, the primary key is <code>student_id</code>. Chapter 3 explains how to choose keys, and Chapter 4 reads their roles in the complete model.</p>
+<p>A record&#39;s identity is independent of its screen position. Rows have no guaranteed display order, so “the second row” is not a reliable student identifier. A query may request an order without changing which record an identifier denotes.</p>
+<p>A <strong>data type</strong> describes the kind of value a column can store. For now, recognize broad categories: names are text, credits are whole numbers, and appointment dates are dates. A numeric-looking identifier is not always a quantity to calculate with. Course code <em>C10</em>, for example, is text.</p>
+<p>A <strong>domain</strong> is the set of values allowed or appropriate for an attribute. A grade&#39;s domain in Lakeview includes <em>A</em>, <em>B</em>, <em>C</em>, <em>D</em>, and <em>F</em>, with a missing value permitted while the grade is pending. A type and the applicable rules together help define valid values. Chapter 3 considers type choices, Chapter 4 documents Lakeview&#39;s fields, and Chapter 5 expresses basic definitions in MySQL.</p>
+<p>A <strong>schema</strong> describes the database’s structure: its tables, columns, data types, keys, and rules. A rule declared for the DBMS to check is called a <strong>constraint</strong>; Section 2.6 develops that idea. The <strong>data</strong> are the values currently stored in the rows. Adding a student changes the data. Adding a new column changes the schema.</p>
+<details><summary>Check: If <em>Maya</em> changes her name, does that require changing the schema?</summary><p>No. Updating a name changes a stored value. The table still has the same columns and rules.</p></details>
+
+<h2>2.5 Explore the Lakeview tables</h2>
+<p>Six related tables represent Lakeview&#39;s registration work in <code>lakeview</code>. The schema and data scripts from Chapter 1 implement this model. The selections below include only the fields and records needed for the explanation.</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Table</th>
+<th>What one record represents</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>students</code></td>
+<td>One student</td>
+</tr>
+<tr>
+<td><code>departments</code></td>
+<td>One academic department</td>
+</tr>
+<tr>
+<td><code>courses</code></td>
+<td>One course in the catalog</td>
+</tr>
+<tr>
+<td><code>instructors</code></td>
+<td>One instructor</td>
+</tr>
+<tr>
+<td><code>sections</code></td>
+<td>One scheduled section of a course in a term</td>
+</tr>
+<tr>
+<td><code>enrollments</code></td>
+<td>One student&#39;s registration in one section</td>
+</tr>
+</tbody></table></div>
+<p>A <strong>course</strong> is an item in the catalog, such as <em>Database Foundations</em>. A <strong>term</strong> is a teaching period, such as a semester. A <strong>section</strong> is one scheduled class of a course in a term. One course can have multiple sections, each with a unique CRN.</p>
+<p>A section label alone is not unique. Different courses may both have <strong>Section A</strong>, just as they may both have <strong>Section 01</strong>. A <strong>CRN (Course Reference Number)</strong> identifies the particular section. Students register for the section identified by that CRN.</p>
+<p>In the Lakeview teaching database, each section has a five-digit CRN that does not repeat anywhere in this dataset, including across terms. The <code>sections</code> table uses <code>crn</code> as its primary key. <code>section_number</code> stores the label within a course, such as <code>01</code> or <code>02</code>.</p>
+<h3>Selected course records</h3>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th><code>course_id</code></th>
+<th><code>course_title</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>C10</td>
+<td>Database Foundations</td>
+</tr>
+<tr>
+<td>C20</td>
+<td>Web Foundations</td>
+</tr>
+</tbody></table></div>
+<h3>Selected section records</h3>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th><code>crn</code></th>
+<th><code>course_id</code></th>
+<th><code>term</code></th>
+<th><code>section_number</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>10501</td>
+<td>C10</td>
+<td>Fall 2026</td>
+<td>01</td>
+</tr>
+<tr>
+<td>10502</td>
+<td>C10</td>
+<td>Fall 2026</td>
+<td>02</td>
+</tr>
+<tr>
+<td>10503</td>
+<td>C20</td>
+<td>Fall 2026</td>
+<td>01</td>
+</tr>
+</tbody></table></div>
+<p>C10 and C20 both have a section labeled <code>01</code>. Their distinct CRNs, <code>10501</code> and <code>10503</code>, identify the particular classes. The section label becomes meaningful in the context of its course and term.</p>
+<h3>Selected enrollment records</h3>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th><code>student_id</code></th>
+<th><code>crn</code></th>
+<th><code>grade</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>101</td>
+<td>10501</td>
+<td>A</td>
+</tr>
+<tr>
+<td>101</td>
+<td>10503</td>
+<td>B</td>
+</tr>
+<tr>
+<td>102</td>
+<td>10501</td>
+<td>NULL</td>
+</tr>
+</tbody></table></div>
+<p>The enrollment value <em>101</em> leads back to <em>Maya</em>&#39;s student record. <em>10501</em> leads to a section, and the section&#39;s <em>C10</em> leads to the course title. A <strong>foreign key (FK)</strong> is a column or group of columns used to reference a key in a related table. When a foreign-key constraint is declared and enforced, the DBMS checks that reference.</p>
+<p>Two enrollment records containing <em>Maya</em>&#39;s identifier record two registrations for the same student. Both refer to her student record, where her descriptive information is stored. Chapter 3 examines the keys that maintain these references.</p>
+<h2>2.6 Missing values, rules, and integrity</h2>
+<p><code>NULL</code> is a marker for missing or unknown information. In the selected enrollment records, <em>Leo</em>&#39;s grade has not been recorded. It is not zero, an empty text string, or the text <code>&#39;NULL&#39;</code>. His registration still exists.</p>
+<p>The meaning of a missing value depends on the attribute and the agreed rules. A missing email might mean “not supplied”; a missing grade might mean “not yet assigned.” A <strong>nullable</strong> column permits <code>NULL</code>. Chapter 6 explains how queries test for it.</p>
+<p><strong>Data integrity</strong> means keeping data consistent with its rules. For example, every student ID must identify a student, and a registration must refer to an existing student. The rules come from two sources:</p>
+<ul>
+<li><strong>Database rules</strong> come from the database model or the chosen DBMS. For example, a primary key must be unique and non-null. A declared foreign key must satisfy its reference rules.</li>
+<li><strong>Business rules</strong> come from the organization&#39;s information needs and processes. In Lakeview, one student may register for a particular section only once, and a grade may remain pending.</li>
+</ul>
+<p>A <strong>constraint</strong> is a declared requirement checked by the DBMS. It can implement a business rule, such as the uniqueness of a student–section registration. Other organizational requirements may need application logic or procedures. Chapter 3 uses these rules to guide design decisions, and Chapter 4 relates them to the complete model.</p>
+<p>A valid reference establishes that a student record exists, but confirming that it is the intended student also requires careful data entry and review. Accurate information depends on database structure and rules together with appropriate access control and working procedures.</p>
+<h2 class="guided-demo-heading"><span class="guided-demo-icon" aria-hidden="true">▶</span><span><span class="guided-demo-kicker">Follow along</span>Hands-On Practice</span></h2>
+<h3>Read records using the new vocabulary</h3>
+<p>Use the selected tables to answer: <strong>Which course titles is <em>Maya</em> taking?</strong></p>
+<ol class="task-list">
+<li><strong>Find <em>Maya</em>&#39;s record in <code>students</code>.</strong> It represents one Student instance and has identifier <em>101</em>.</li>
+<li>Find the two enrollment records with <code>student_id</code> equal to <em>101</em>. They refer to <em>10501</em> and <em>10503</em>.</li>
+<li><strong>Find those section records.</strong> They refer to courses <em>C10</em> and <em>C20</em>.</li>
+<li>Read the course titles: <em>Database Foundations</em> and <em>Web Foundations</em>.</li>
+</ol>
+<p>Maya&#39;s two enrollment rows represent two registrations linked to one student record. Similarly, <em>10501</em> and <em>10502</em> identify distinct sections of course <em>C10</em>. Student identity, course identity, and registration identity describe different things.</p>
+<h3>Interpret a missing value</h3>
+<p class="task-action">Compare Leo’s pending grade with Nora’s missing enrollment.</p>
+<p>Section <em>10501</em> has two selected enrollment records, one for <em>Maya</em> and one for <em>Leo</em>. <em>Leo</em>&#39;s <code>NULL</code> grade does not remove him from the class. <em>Nora</em> appears in <code>students</code> but has no enrollment in the selected dataset. The rules allow recording a student before the student registers.</p>
+<p>No SQL is needed for this exercise. Your task is to read the records, name what each row represents, and follow the identifiers.</p>
+<h2>Check your understanding</h2>
+<details><summary>1. What is the difference between a database and a DBMS?</summary><p>A database is an organized collection of related data. A DBMS, such as MySQL, is the software that manages databases.</p></details>
+
+<details><summary>2. What do entity, instance, and record mean for <em>Maya</em>?</summary><p>Student is the entity. <em>Maya</em> is one individual instance. Her row in <code>students</code> is the record storing information about her.</p></details>
+
+<details><summary>3. What is the difference between a course and a section?</summary><p>A course is a catalog item. A section is one scheduled section of that course in a term. Students register for sections.</p></details>
+
+<details><summary>4. Does a shared database automatically make repeated facts well organized?</summary><p>No. Sharing addresses separate versions of information. The database still needs a suitable structure so that facts are stored and maintained appropriately.</p></details>
+
+<details><summary>5. Can a business rule be enforced by the DBMS?</summary><p>Yes. Some business rules can be expressed as database constraints. Others need additional application logic or procedures.</p></details>
+
+<h2>Chapter Summary</h2>
+<p>A database system combines stored data, the DBMS that manages it, and the applications and people that use it. Within a relational database, rows represent instances, columns hold attribute values, and keys identify and connect records. The schema defines this organization, including data types and constraints. These distinctions provide a basis for interpreting both known values and missing information.</p>
+<p>Chapter 3 uses these terms to develop and normalize a design. Chapter 4 then examines the complete Lakeview database as the reference for the SQL lessons.</p>
+<p>Oracle (2026) documents <a href="https://dev.mysql.com/doc/refman/8.4/en/what-is-mysql.html">What Is MySQL?</a> and <a href="https://dev.mysql.com/doc/refman/8.4/en/problems-with-null.html">Problems with NULL Values</a>.</p>
+<h2 id="additional-resources"><span id="additional-reading">Additional Resources</span></h2>
+
+<ul>
+<li><a href="https://research.ibm.com/publications/a-relational-model-of-data-for-large-shared-data-banks">A relational model of data for large shared data banks</a>. Read the abstract of E. F. Codd’s original paper. Why would it help a registrar if a change in how records are stored left the questions they could ask unchanged?</li>
+</ul>
+<!-- bibliography
+Elmasri, R., & Navathe, S. B. (2016). *Fundamentals of database systems* (7th ed.). Pearson.
+
+Oracle. (2026, December 1). *MySQL 8.4 reference manual* (Rev. 85063). <https://dev.mysql.com/doc/refman/8.4/en/>
+
+Codd, E. F. (1970). A relational model of data for large shared data banks. *Communications of the ACM, 13*(6), 377–387. <https://doi.org/10.1145/362384.362685>
+--></main><footer class="course-footer"><nav class="book-navigation" aria-label="Chapter navigation"><a rel="prev" href="chapter-01.html">Previous: Chapter 1</a><a href="index.html">Table of Contents</a><a rel="next" href="chapter-03.html">Next: Chapter 3</a></nav></footer></div></div><dialog id="image-viewer" aria-label="Enlarged illustration"><div class="image-toolbar"><a class="open-original" target="_blank" rel="noopener">Open original image</a><button type="button" class="zoom-image">Actual size</button><button type="button" class="close-image">Close image</button></div><p class="image-status" role="status" hidden></p><img alt="" hidden></dialog><div class="sr-only" id="copy-status" role="status"></div></body></html>

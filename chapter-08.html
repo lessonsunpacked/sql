@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Introduction to SQL with MySQL textbook by Ethan Akarapunchai."><meta name="author" content="Ethan Akarapunchai"><title>Chapter 8 — Joining Related Tables</title><link rel="stylesheet" href="assets/css/chapter.css?v=f559cbf7959e"><script src="assets/js/chapter.js?v=5c327e3b4a3c" defer></script></head>
+<body><a class="skip-link" href="#lesson">Skip to content</a><header class="course-header"><div><span class="course-title">Introduction to SQL with MySQL</span></div></header><div class="book-layout"><aside class="book-sidebar"><details class="contents-panel" open><summary>Contents</summary><nav aria-label="Textbook contents"><a class="contents-link" href="index.html">Table of Contents</a><section class="sidebar-unit"><h2>Before You Begin</h2><ul><li><a class="front-matter-link" href="cover.html">Cover</a></li><li><a class="front-matter-link" href="copyright-and-licensing.html">Copyright and Licensing</a></li><li><a class="front-matter-link" href="dedication.html">Dedication</a></li><li><a class="front-matter-link" href="preface.html">Preface</a></li><li><a class="front-matter-link" href="how-to-use.html">How to Use This Book</a></li></ul></section><section class="sidebar-unit"><h2>Chapters</h2><ul><li><a href="chapter-01.html"><span class="sidebar-number">1</span><span>Getting Started with VS Code and MySQL</span></a></li><li><a href="chapter-02.html"><span class="sidebar-number">2</span><span>Introduction to Relational Databases</span></a></li><li><a href="chapter-03.html"><span class="sidebar-number">3</span><span>Database Design</span></a></li><li><a href="chapter-04.html"><span class="sidebar-number">4</span><span>Exploring the Lakeview Database</span></a></li><li><a href="chapter-05.html"><span class="sidebar-number">5</span><span>Creating and Managing Tables</span></a></li><li><a href="chapter-06.html"><span class="sidebar-number">6</span><span>Retrieving, Filtering, and Sorting Data</span></a></li><li><a href="chapter-07.html"><span class="sidebar-number">7</span><span>Aggregate Functions and Grouping</span></a></li><li><a href="chapter-08.html" aria-current="page"><span class="sidebar-number">8</span><span>Joining Related Tables</span></a></li><li><a href="chapter-09.html"><span class="sidebar-number">9</span><span>Subqueries and Set Operations</span></a></li><li><a href="chapter-10.html"><span class="sidebar-number">10</span><span>Transactions and Data Integrity</span></a></li><li><a href="chapter-11.html"><span class="sidebar-number">11</span><span>Views, Indexes, and Database Objects</span></a></li><li><a href="chapter-12.html"><span class="sidebar-number">12</span><span>Database Security and User Permissions</span></a></li><li><a href="chapter-13.html"><span class="sidebar-number">13</span><span>SQL Functions, Stored Procedures, and Triggers</span></a></li></ul></section><section class="sidebar-unit"><h2>Appendices</h2><ul><li><a href="appendix-a.html">Appendix A — Sakila Streaming Startup Project</a></li></ul></section><p><a class="contents-link" href="references.html">References</a></p><p><a class="contents-link" href="about-the-author.html">About the Author</a></p></nav></details></aside><div class="reading-pane"><main id="lesson" class="lesson-content"><p class="lesson-number">CHAPTER 8</p><h1>Joining Related Tables</h1>
+<p>The <code>students</code> table stores Maya’s name, and <code>enrollments</code> stores her registered CRNs. To display her name beside each registration, a query needs values from both tables. A <strong>join</strong> brings those related values into one result by matching their identifiers.</p>
+<p>Start with these two tables and inspect the matches. Then include students without registrations, add course details, and check the resulting counts. The stored tables keep their existing structure and records.</p>
+<aside class="callout chapter-resources" aria-labelledby="chapter-resources-title">
+<h2 id="chapter-resources-title">Chapter resources</h2>
+<div class="resource-groups">
+<div><h3>Files</h3><ul><li><a href="assets/data/chapter-08-student-files.zip">Lesson and lab files</a></li></ul></div>
+<div><h3>Video</h3><ul><li><a href="https://www.youtube.com/watch?v=n666OhKzLt0">Joining Related Tables</a></li><li><a href="assets/data/chapter-08.srt">English captions</a></li></ul></div>
+</div>
+</aside>
+
+<p>The reading and video walk through the same Lakeview example. Use the <strong>Video-walkthrough</strong> folder when following the recording. Then open <strong>Lesson</strong> to try the skill in Chinook and <strong>Lab</strong> for the assessed Lakeview task. The registrar wants to see instructors even when they have no assigned section.</p>
+<h2>What you will learn</h2>
+<ul>
+<li>Explain why a query joins related tables.</li>
+<li>Choose which table’s rows a join should keep and estimate the result row count.</li>
+<li>Read plain <code>JOIN</code> as the inner-join form.</li>
+<li>Follow primary-key and foreign-key relationships in join conditions.</li>
+<li>Use aliases to distinguish tables and qualify columns.</li>
+<li>Explain which rows an inner join keeps.</li>
+<li>Use a left join to retain unmatched parent rows.</li>
+<li>Count matches correctly after an outer join.</li>
+<li>Add names to the grouped summaries from Chapter 7.</li>
+</ul>
+<h2>Before you begin</h2>
+<p>The examples follow students <em>101</em> through <em>104</em>. <em>Owen</em> is registered in section <em>10502</em>.</p>
+<p>The source tables represent different kinds of records: <code>students</code> contains one row per student, <code>sections</code> one per scheduled section, and <code>enrollments</code> one per student–section registration. These meanings are essential when interpreting the joined result.</p>
+<h3>Starting data: two related tables</h3>
+<p>The worked examples focus on students 101 through 104. These are the selected student records:</p>
+<!-- source-table: students:student_id,student_name -->
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th><code>student_id</code></th>
+<th><code>student_name</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>101</td>
+<td>Maya Patel</td>
+</tr>
+<tr>
+<td>102</td>
+<td>Leo Ortiz</td>
+</tr>
+<tr>
+<td>103</td>
+<td>Nora Kim</td>
+</tr>
+<tr>
+<td>104</td>
+<td>Owen Brooks</td>
+</tr>
+</tbody></table></div>
+<p>Their registration records are:</p>
+<!-- source-table: enrollments:student_id,crn -->
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th><code>student_id</code></th>
+<th><code>crn</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>101</td>
+<td>10501</td>
+</tr>
+<tr>
+<td>101</td>
+<td>10503</td>
+</tr>
+<tr>
+<td>102</td>
+<td>10501</td>
+</tr>
+<tr>
+<td>104</td>
+<td>10502</td>
+</tr>
+</tbody></table></div>
+<p>The shared <code>student_id</code> provides the match between these tables. Maya has two matching enrollment rows, while Nora has none. The join type determines how this difference appears in the result.</p>
+<h2>8.1 Match rows with INNER JOIN</h2>
+<p>A <strong>join</strong> combines values from table rows in one query result. For related-table questions, a <strong>join condition</strong> states which rows belong together. The stored tables stay separate.</p>
+<p>The <code>students</code> table supplies <em>Maya</em>&#39;s name, while <code>enrollments</code> supplies her CRNs. Matching their <code>student_id</code> values produces a result containing both a student&#39;s name and a registered section. The relationship supplies information distributed across the two tables.</p>
+<p>An <strong>inner join</strong> returns pairs of rows satisfying the join condition. For a report of registrations with student names and CRNs, only students with matching enrollments contribute rows. A student without an enrollment contributes no matching pair.</p>
+<p>In MySQL, you can also write <code>JOIN</code> instead of <code>INNER JOIN</code>; the meaning is the same. This book uses <code>INNER JOIN</code> to make the match-only choice explicit.</p>
+<h3>Use AS to give tables short names</h3>
+<p>Chapter 6 used <code>AS</code> to label a result column. Here, <code>AS</code> gives a table a temporary name called a <strong>table alias</strong>. For example, <code>FROM students AS s</code> means “read the <code>students</code> table and call it <code>s</code> within this query.” It does not create a table named <code>s</code> or rename the stored table.</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Table reference</th>
+<th>Alias used in this query</th>
+<th>Example column reference</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>students AS s</code></td>
+<td><code>s</code></td>
+<td><code>s.student_name</code> means <code>students.student_name</code></td>
+</tr>
+<tr>
+<td><code>enrollments AS e</code></td>
+<td><code>e</code></td>
+<td><code>e.crn</code> means <code>enrollments.crn</code></td>
+</tr>
+</tbody></table></div>
+<p>In a qualified reference, the name before the dot identifies the table or its alias, and the name after it identifies the column. Short aliases keep references readable in queries involving several tables.</p>
+<h3>Use ON to state which rows match</h3>
+<p><code>ON</code> introduces the condition that connects the tables. In <code>ON e.student_id = s.student_id</code>, <code>e.student_id</code> comes from <code>enrollments</code> and <code>s.student_id</code> comes from <code>students</code>. An enrollment belongs beside a student only when their student IDs are equal.</p>
+<p>Maya&#39;s enrollment with student ID 101 matches the student record with ID 101, rather than Leo&#39;s record with ID 102. This comparison follows the PK/FK relationship from Chapter 3. Descriptive names do not provide the same reliable identification.</p>
+<p>A foreign key documents and enforces the reference, but the query must still supply its matching condition. Omitting that condition can pair unrelated rows.</p>
+<h3>Run the inner join and inspect its result</h3>
+<p class="task-action">Join students to their enrollment records.</p>
+<div class="code-block" data-query-key="dc2d5844d7fa43df070d0a24b4efc8bb1e2131ca5cefa4fc601ebf624de14f66" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT s.student_id, s.student_name, e.crn
+FROM students AS s
+INNER JOIN enrollments AS e
+    ON e.student_id = s.student_id
+WHERE s.student_id BETWEEN 101 AND 104
+ORDER BY s.student_id, e.crn;</code></pre></div><div class="query-result" data-query-result="dc2d5844d7fa43df070d0a24b4efc8bb1e2131ca5cefa4fc601ebf624de14f66-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:344px"><colgroup><col style="width:31.976744%"><col style="width:36.046512%"><col style="width:31.976744%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>student_name</code></th><th scope="col"><code>crn</code></th></tr></thead><tbody><tr><td>101</td><td>Maya Patel</td><td>10501</td></tr><tr><td>101</td><td>Maya Patel</td><td>10503</td></tr><tr><td>102</td><td>Leo Ortiz</td><td>10501</td></tr><tr><td>104</td><td>Owen Brooks</td><td>10502</td></tr></tbody></table></div></div><p><em>Maya</em> appears twice because she has two enrollments. <em>Leo</em> and <em>Owen</em> each appear once. <em>Nora</em> does not appear: she has no enrollment with a matching student ID. The result shows registered students only, with one row per registration.</p>
+<p>The result&#39;s four rows happen to equal the number of selected students, but the counts describe different things. Maya contributes two registration rows and Nora contributes none. The number of matches for each student, rather than the student count alone, determines the inner-join row count.</p>
+<h2>8.2 Keep unmatched rows with outer joins</h2>
+<p>A report of <strong>every selected student and any registrations they have</strong> must also retain students who have not registered. The inner join in Section 8.1 omits these students because they have no matching enrollment.</p>
+<p>Nora&#39;s <code>students</code> record has <code>student_id</code> 103. No enrollment contains that student ID. Including her in an all-students report therefore requires retaining the student record even when no enrollment can be placed beside it.</p>
+<p>An <strong>outer join</strong> can keep a row when no row in the other table matches it. There are three forms: <code>LEFT OUTER JOIN</code>, <code>RIGHT OUTER JOIN</code>, and <code>FULL OUTER JOIN</code>. They specify which table&#39;s unmatched rows to keep. <code>OUTER</code> is optional in <code>LEFT JOIN</code> and <code>RIGHT JOIN</code>.</p>
+<p>Left and right refer to the order in which the tables are written in the query. In the examples below, <code>students</code> is the left table and <code>enrollments</code> is the right table. Reversing that order reverses which table is left or right.</p>
+<h3>Keep every student with LEFT JOIN</h3>
+<p><code>LEFT JOIN</code> keeps every row from the left table, including rows with no match in the right table. With <code>students</code> on the left, this means every selected student appears, whether registered or not.</p>
+<p class="task-action">Keep all selected students and read their registrations.</p>
+<div class="code-block" data-query-key="37c8ac0e2ed4071b6525f397c746c881e314c0672cb2fb152df9c8000ea1e599" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT s.student_id, s.student_name, e.crn
+FROM students AS s
+LEFT JOIN enrollments AS e
+    ON e.student_id = s.student_id
+WHERE s.student_id BETWEEN 101 AND 104
+ORDER BY s.student_id, e.crn;</code></pre></div><div class="query-result" data-query-result="37c8ac0e2ed4071b6525f397c746c881e314c0672cb2fb152df9c8000ea1e599-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:344px"><colgroup><col style="width:31.976744%"><col style="width:36.046512%"><col style="width:31.976744%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>student_name</code></th><th scope="col"><code>crn</code></th></tr></thead><tbody><tr><td>101</td><td>Maya Patel</td><td>10501</td></tr><tr><td>101</td><td>Maya Patel</td><td>10503</td></tr><tr><td>102</td><td>Leo Ortiz</td><td>10501</td></tr><tr><td>103</td><td>Nora Kim</td><td>NULL</td></tr><tr><td>104</td><td>Owen Brooks</td><td>10502</td></tr></tbody></table></div></div><p>The four matching rows remain, and <em>Nora</em> appears as a fifth row. Her ID and name come from <code>students</code>. No enrollment matched her student ID, so there is no CRN to display; <code>crn</code> is therefore <code>NULL</code>.</p>
+<p>The selected input has four students. Each must appear at least once, and <em>Maya</em> appears twice because she has two matches. The result has five rows: <strong>LEFT JOIN result rows ≥ left-table rows</strong> before additional result filtering or grouping.</p>
+<!-- concept-figure:textbook/figures/019.svg -->
+
+<figure class="book-figure" id="figure-8-1" aria-labelledby="figure-8-1-caption"><p><a href="figures/019.svg"><img src="figures/019.svg" alt="INNER JOIN returns Maya twice, Leo once and Owen once. LEFT JOIN returns those same four matches plus Nora with a NULL right-side section value. Nora has no enrollment; the join does not insert one." width="1200" title="Open full-size illustration"></a></p>
+<figcaption id="figure-8-1-caption"><span class="figure-label">Figure 8-1.</span> Comparing an inner join with a left join.</figcaption></figure>
+
+
+<p><em><a class="figure-reference" href="chapter-08.html#figure-8-1">Figure 8-1</a> shows Maya twice in both results. LEFT JOIN adds the unmatched Nora result without creating a stored enrollment.</em></p>
+<h3>Keep every enrollment with RIGHT JOIN</h3>
+<p><code>RIGHT JOIN</code> keeps every row from the right table, including rows with no match in the left table. With <code>enrollments</code> on the right, ask “Show every selected enrollment and the student it belongs to.” A student without an enrollment, such as <em>Nora</em>, has no row in the right table to include.</p>
+<p>The range condition below uses <code>e.student_id</code> because the selected rows to keep come from <code>enrollments</code>.</p>
+<p class="task-action">Keep all selected enrollments and read their student information.</p>
+<div class="code-block" data-query-key="44888d214868d26b33af944e087285eb93fa94444cd014c06168ba4ee86aef45" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT s.student_id, s.student_name, e.crn
+FROM students AS s
+RIGHT JOIN enrollments AS e
+    ON e.student_id = s.student_id
+WHERE e.student_id BETWEEN 101 AND 104
+ORDER BY e.student_id, e.crn;</code></pre></div><div class="query-result" data-query-result="44888d214868d26b33af944e087285eb93fa94444cd014c06168ba4ee86aef45-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:344px"><colgroup><col style="width:31.976744%"><col style="width:36.046512%"><col style="width:31.976744%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>student_name</code></th><th scope="col"><code>crn</code></th></tr></thead><tbody><tr><td>101</td><td>Maya Patel</td><td>10501</td></tr><tr><td>101</td><td>Maya Patel</td><td>10503</td></tr><tr><td>102</td><td>Leo Ortiz</td><td>10501</td></tr><tr><td>104</td><td>Owen Brooks</td><td>10502</td></tr></tbody></table></div></div><p>Each enrollment in Lakeview refers to exactly one existing student, so each selected enrollment produces one result row. The four selected enrollment rows produce four result rows. <em>Nora</em> does not appear because she has no enrollment.</p>
+<p>In this relationship, the RIGHT JOIN result has one row per right-table row. Every enrollment matches exactly one student, so its result also equals the inner-join result. More generally, a right join retains each right-side row at least once; a condition allowing several left-side matches can produce additional result rows.</p>
+<h3>Keep both tables&#39; rows with FULL OUTER JOIN</h3>
+<p>A <strong>full outer join</strong> keeps matches and unmatched rows from both tables. In this example, it would keep every selected student and every selected enrollment.</p>
+<p>Lakeview requires <code>enrollments.student_id</code> to contain a value that references an existing <code>students.student_id</code>. The database rejects an enrollment whose student ID does not exist. A student can have no enrollment, but an enrollment cannot exist without its student.</p>
+<p>For this <code>student_id</code> match, there are no enrollment-only rows for a full outer join to add. Its result would be the same as LEFT JOIN: the four matching rows plus <em>Nora</em>. This equivalence follows from this relationship and join condition; other pairs of tables can have unmatched rows on both sides.</p>
+<p>MySQL 8.4 has no direct <code>FULL OUTER JOIN</code> syntax. For the all-students question, the <code>LEFT JOIN</code> query above already returns the needed result. The table below illustrates the expected full-join result for these records:</p>
+<div class="query-result" data-query-result="preview-8-2"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:344px"><colgroup><col style="width:31.976744%"><col style="width:36.046512%"><col style="width:31.976744%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>student_name</code></th><th scope="col"><code>crn</code></th></tr></thead><tbody><tr><td>101</td><td>Maya Patel</td><td>10501</td></tr><tr><td>101</td><td>Maya Patel</td><td>10503</td></tr><tr><td>102</td><td>Leo Ortiz</td><td>10501</td></tr><tr><td>104</td><td>Owen Brooks</td><td>10502</td></tr></tbody></table></div></div>
+
+<h3>Predict outer-join row counts</h3>
+<p>Use the table that the join must keep as a starting point:</p>
+<ul>
+<li><strong>LEFT JOIN keeps the left table:</strong> result rows ≥ selected left-table rows. Four selected students give at least four rows; here they give five.</li>
+<li><strong>RIGHT JOIN keeps the right table:</strong> result rows ≥ selected right-table rows. Here each enrollment matches exactly one student, so the result equals the four selected enrollment rows.</li>
+<li><strong>FULL OUTER JOIN keeps both tables:</strong> the result has at least as many rows as either selected input. Here its expected five rows equal the left-join result.</li>
+</ul>
+<p>These expectations describe the join itself, using only the selected input rows. An additional <code>WHERE</code> condition, <code>DISTINCT</code>, <code>GROUP BY</code>, or <code>LIMIT</code> can reduce the displayed row count. Section 8.4 shows why a later filter can remove a student that a left join originally kept.</p>
+<h3>Find students who have no enrollment</h3>
+<p>To keep only students without registrations, start with the left join and test for a missing match. <code>enrollments.student_id</code> is required in every stored enrollment, so <code>e.student_id IS NULL</code> identifies a result row with no matching enrollment.</p>
+<p class="task-action">Find students with no matching enrollment.</p>
+<div class="code-block" data-query-key="d32323fecccf9c0e2797a4c9b4969a206cb1496dc32b7fcdb91e73233a0d5c5e" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT s.student_id, s.student_name
+FROM students AS s
+LEFT JOIN enrollments AS e
+    ON e.student_id = s.student_id
+WHERE s.student_id BETWEEN 101 AND 104
+  AND e.student_id IS NULL
+ORDER BY s.student_id;</code></pre></div><div class="query-result" data-query-result="d32323fecccf9c0e2797a4c9b4969a206cb1496dc32b7fcdb91e73233a0d5c5e-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:243px"><colgroup><col style="width:45.267490%"><col style="width:54.732510%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>student_name</code></th></tr></thead><tbody><tr><td>103</td><td>Nora Kim</td></tr></tbody></table></div></div><p>The result is <em>Nora</em> (<em>103</em>). Her student record exists, but there is no enrollment to match it.</p>
+<h2>8.3 Follow a chain of relationships</h2>
+<p>The first join supplied a name and CRN. To add a course title, follow the CRN into <code>sections</code>, then follow its course ID into <code>courses</code>. The next query adds <code>sections AS o</code> and <code>courses AS c</code>. For example, <code>o.crn</code> comes from <code>sections</code>, and <code>c.course_title</code> comes from <code>courses</code>. Read each <code>ON</code> condition as one link in this path before running the complete query.</p>
+<p class="task-action">Follow the relationship chain to the course title.</p>
+<div class="code-block" data-query-key="3495c4a8338be9c7df74dc6fd51a786f97706fc3d82c91e6aaac13e96b58570d" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT s.student_name,
+       o.crn,
+       c.course_title,
+       e.grade
+FROM students AS s
+INNER JOIN enrollments AS e
+    ON e.student_id = s.student_id
+INNER JOIN sections AS o
+    ON o.crn = e.crn
+INNER JOIN courses AS c
+    ON c.course_id = o.course_id
+WHERE s.student_id BETWEEN 101 AND 104
+ORDER BY s.student_id, o.crn;</code></pre></div><div class="query-result" data-query-result="3495c4a8338be9c7df74dc6fd51a786f97706fc3d82c91e6aaac13e96b58570d-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:522px"><colgroup><col style="width:23.754789%"><col style="width:21.072797%"><col style="width:34.099617%"><col style="width:21.072797%"></colgroup><thead><tr><th scope="col"><code>student_name</code></th><th scope="col"><code>crn</code></th><th scope="col"><code>course_title</code></th><th scope="col"><code>grade</code></th></tr></thead><tbody><tr><td>Maya Patel</td><td>10501</td><td>Database Foundations</td><td>A</td></tr><tr><td>Maya Patel</td><td>10503</td><td>Web Foundations</td><td>B</td></tr><tr><td>Leo Ortiz</td><td>10501</td><td>Database Foundations</td><td>NULL</td></tr><tr><td>Owen Brooks</td><td>10502</td><td>Database Foundations</td><td>C</td></tr></tbody></table></div></div><p>Each condition follows a relationship in the model: <code>enrollments</code> links students to sections, and <code>sections</code> refers to catalog courses. Each result row continues to represent one registration, although its fields now come from several tables. Maya&#39;s two titles are <em>Database Foundations</em> and <em>Web Foundations</em>, and Leo&#39;s registration retains its missing grade.</p>
+<p>Incremental construction makes a multi-table join easier to verify. The student–enrollment join establishes the registration rows; adding <code>sections</code> identifies their courses, and adding <code>courses</code> supplies titles. An unexpected increase or decrease in rows indicates that a condition or the required/optional relationship needs examination before another table is added.</p>
+<p>A join condition connects records; a <code>WHERE</code> condition selects the subset you want after considering the joined rows. For example, an additional condition on <code>s.student_id</code> could select one student&#39;s schedule.</p>
+<h2>8.4 Place conditions deliberately</h2>
+<p>A left join can preserve a student without finding a matching registration. A later <code>WHERE</code> condition can still remove that result row. The next example puts a grade test inside <code>ON</code> so that it limits which registrations can match while retaining every selected student.</p>
+<p>Suppose you want every student in the selected range and any A-grade registrations they have:</p>
+<p class="task-action">Run the join with the grade condition in ON.</p>
+<div class="code-block" data-query-key="3fe24ada5e8ebc3b0240a4cd1626ea4bd7516fec9541815dbee15d954e7f7176" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT s.student_id, s.student_name, e.crn, e.grade
+FROM students AS s
+LEFT JOIN enrollments AS e
+    ON e.student_id = s.student_id
+   AND e.grade = 'A'
+WHERE s.student_id BETWEEN 101 AND 104
+ORDER BY s.student_id;</code></pre></div><div class="query-result" data-query-result="3fe24ada5e8ebc3b0240a4cd1626ea4bd7516fec9541815dbee15d954e7f7176-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:454px"><colgroup><col style="width:24.229075%"><col style="width:27.312775%"><col style="width:24.229075%"><col style="width:24.229075%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>student_name</code></th><th scope="col"><code>crn</code></th><th scope="col"><code>grade</code></th></tr></thead><tbody><tr><td>101</td><td>Maya Patel</td><td>10501</td><td>A</td></tr><tr><td>102</td><td>Leo Ortiz</td><td>NULL</td><td>NULL</td></tr><tr><td>103</td><td>Nora Kim</td><td>NULL</td><td>NULL</td></tr><tr><td>104</td><td>Owen Brooks</td><td>NULL</td><td>NULL</td></tr></tbody></table></div></div><p>The result keeps all four students. <em>Maya</em> has <em>10501</em> and <em>A</em>; the others have null right-side values because none of their registrations matches the A-grade join condition.</p>
+<p>Placing <code>e.grade = &#39;A&#39;</code> in <code>WHERE</code> instead retains only the A-grade match, excluding the null right-side rows. The two placements answer different questions: a condition in <code>ON</code> defines which rows can match, whereas the subsequent <code>WHERE</code> condition determines which result rows remain.</p>
+<h2>8.5 Count actual matches</h2>
+<p>Bring together the earlier counting and join ideas. Count registrations for students 101–104 in sections <em>10501</em> through <em>10504</em>. Put the student-range condition in <code>ON</code> so a section with no match in that range remains visible. This is a report subset: every section has other enrolled students in the full dataset.</p>
+<p class="task-action">Count the actual matches for each section.</p>
+<div class="code-block" data-query-key="4f2fde570c05cf0546873f99a1997cdaa1c17a0dfb2d85bba33daeb5833f350f" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT o.crn,
+       COUNT(e.student_id) AS enrollment_count
+FROM sections AS o
+LEFT JOIN enrollments AS e
+    ON e.crn = o.crn
+   AND e.student_id BETWEEN 101 AND 104
+WHERE o.crn IN ('10501', '10502', '10503', '10504')
+GROUP BY o.crn
+ORDER BY o.crn;</code></pre></div><div class="query-result" data-query-result="4f2fde570c05cf0546873f99a1997cdaa1c17a0dfb2d85bba33daeb5833f350f-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:266px"><colgroup><col style="width:41.353383%"><col style="width:58.646617%"></colgroup><thead><tr><th scope="col"><code>crn</code></th><th scope="col"><code>enrollment_count</code></th></tr></thead><tbody><tr><td>10501</td><td>2</td></tr><tr><td>10502</td><td>1</td></tr><tr><td>10503</td><td>1</td></tr><tr><td>10504</td><td>0</td></tr></tbody></table></div></div><p><code>COUNT(e.student_id)</code> counts real matched registrations and skips the null supplied when a section has no match among the selected students. <code>COUNT(*)</code> would count that outer-join row too and misleadingly report one for <em>10504</em>.</p>
+<p>The four section counts total four, agreeing with the selected <code>enrollments</code> rows. Comparing the result total with the source total can reveal a join that counts registrations more than once. Applying <code>DISTINCT</code> to the output may hide repeated rows without correcting the join or an inflated aggregate.</p>
+<h2>8.6 Add names to the Chapter 7 summary</h2>
+<p>Chapter 7 counted courses and totaled credits by department ID. Add the related department name without changing the counts:</p>
+<p class="task-action">Add department names to the course summary.</p>
+<div class="code-block" data-query-key="c2dcf4bcf4d31a0d03a9bd8f75886065a90d60aff047c7ecb13458d01939eb3d" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT d.department_id, d.department_name,
+       COUNT(*) AS course_count, SUM(c.credits) AS catalog_credits
+FROM departments AS d
+INNER JOIN courses AS c ON c.department_id = d.department_id
+GROUP BY d.department_id, d.department_name
+ORDER BY d.department_id;</code></pre></div><div class="query-result" data-query-result="c2dcf4bcf4d31a0d03a9bd8f75886065a90d60aff047c7ecb13458d01939eb3d-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:560px"><colgroup><col style="width:23.592493%"><col style="width:27.792672%"><col style="width:22.162645%"><col style="width:26.452189%"></colgroup><thead><tr><th scope="col"><code>department_id</code></th><th scope="col"><code>department_name</code></th><th scope="col"><code>course_count</code></th><th scope="col"><code>catalog_credits</code></th></tr></thead><tbody><tr><td>D1</td><td>IT</td><td>5</td><td>15</td></tr><tr><td>D2</td><td>Political Science</td><td>4</td><td>11</td></tr><tr><td>D3</td><td>Business</td><td>3</td><td>10</td></tr></tbody></table></div></div><p>Each result row represents one department. Include the department ID and name in <code>GROUP BY</code> because both describe the group. The course counts are still 5, 4, and 3. Their credit totals are still 15, 11, and 10. The join supplies readable names for the summary you already know.</p>
+<p class="task-action"><strong>Your turn:</strong> keep only departments with at least four courses. Try the query before opening the answer.</p>
+<details><summary>Code answer</summary>
+
+<p class="task-action">Filter the grouped department summary.</p>
+<div class="code-block" data-query-key="375a6f9e772df03502e2aeff257dd0cade57085d5040a5bd8f9aa377d81b2047" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT d.department_id, d.department_name,
+       COUNT(*) AS course_count, SUM(c.credits) AS catalog_credits
+FROM departments AS d
+INNER JOIN courses AS c ON c.department_id = d.department_id
+GROUP BY d.department_id, d.department_name
+HAVING COUNT(*) &gt;= 4
+ORDER BY d.department_id;</code></pre></div><div class="query-result" data-query-result="375a6f9e772df03502e2aeff257dd0cade57085d5040a5bd8f9aa377d81b2047-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:560px"><colgroup><col style="width:23.592493%"><col style="width:27.792672%"><col style="width:22.162645%"><col style="width:26.452189%"></colgroup><thead><tr><th scope="col"><code>department_id</code></th><th scope="col"><code>department_name</code></th><th scope="col"><code>course_count</code></th><th scope="col"><code>catalog_credits</code></th></tr></thead><tbody><tr><td>D1</td><td>IT</td><td>5</td><td>15</td></tr><tr><td>D2</td><td>Political Science</td><td>4</td><td>11</td></tr></tbody></table></div></div><p>D1 and D2 remain. Their counts and credit totals stay 5/15 and 4/11.</p>
+</details>
+
+<h2 class="guided-demo-heading"><span class="guided-demo-icon" aria-hidden="true">▶</span><span><span class="guided-demo-kicker">Follow along</span>Hands-On Practice</span></h2>
+<h3>Produce a named schedule</h3>
+<p class="task-action">Point to each relationship in the complete Chapter 4 model before running.</p>
+<p>Add the instructor to the earlier schedule query. <code>instructors AS i</code> gives that table the temporary name <code>i</code>, so <code>i.instructor_name</code> reads its instructor name. The query still uses the existing Lakeview tables.</p>
+<p class="task-action"><span class="step-number">1.</span> Add the instructor and run the schedule query.</p>
+<div class="code-block" data-query-key="519a111b1c861221c0552977b159c45bba033ddc1635c6d28cc8f5d5c03da03d" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT s.student_name,
+       c.course_title,
+       o.section_number,
+       i.instructor_name
+FROM students AS s
+INNER JOIN enrollments AS e
+    ON e.student_id = s.student_id
+INNER JOIN sections AS o
+    ON o.crn = e.crn
+INNER JOIN courses AS c
+    ON c.course_id = o.course_id
+INNER JOIN instructors AS i
+    ON i.instructor_id = o.instructor_id
+WHERE s.student_id BETWEEN 101 AND 104
+ORDER BY s.student_id, o.crn;</code></pre></div><div class="query-result" data-query-result="519a111b1c861221c0552977b159c45bba033ddc1635c6d28cc8f5d5c03da03d-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:590px"><colgroup><col style="width:21.016949%"><col style="width:30.169492%"><col style="width:23.728814%"><col style="width:25.084746%"></colgroup><thead><tr><th scope="col"><code>student_name</code></th><th scope="col"><code>course_title</code></th><th scope="col"><code>section_number</code></th><th scope="col"><code>instructor_name</code></th></tr></thead><tbody><tr><td>Maya Patel</td><td>Database Foundations</td><td>01</td><td>Alex Chen</td></tr><tr><td>Maya Patel</td><td>Web Foundations</td><td>01</td><td>Sam Rivera</td></tr><tr><td>Leo Ortiz</td><td>Database Foundations</td><td>01</td><td>Alex Chen</td></tr><tr><td>Owen Brooks</td><td>Database Foundations</td><td>02</td><td>Sam Rivera</td></tr></tbody></table></div></div><p>The result contains four registrations. Maya&#39;s <em>Database Foundations</em> instructor is <em>Alex Chen</em>, and her <em>Web Foundations</em> instructor is <em>Sam Rivera</em>. Leo shares Maya&#39;s first section. Owen takes the other <em>Database Foundations</em> section with <em>Sam Rivera</em>. The instructor assignment belongs to a section, so a shared course title does not imply a shared instructor.</p>
+<p class="task-action"><span class="step-number">2.</span> Compare the row count and named registrations with the expected result. Together, these checks relate the query&#39;s conditions to the modeled relationships and the records they produce.</p>
+<h2>Common mistakes</h2>
+<p>An absent or incorrect <code>ON</code> condition can pair unrelated records. Matching on a descriptive name, leaving ambiguous columns unqualified, filtering away required outer-join rows, and counting the retained outer row rather than a match can also change a report&#39;s meaning. The join conditions and counted expressions should be checked before repeated output is removed with <code>DISTINCT</code>.</p>
+<h2>Check your understanding</h2>
+<details><summary>1. Why does <em>Maya</em> appear twice in the first inner join?</summary><p>She has two enrollment rows. The result represents registrations, not one row per student.</p></details>
+
+<details><summary>2. Which join keeps <em>Nora</em> even though she has no registrations?</summary><p>A LEFT JOIN beginning from <code>students</code> and matching <code>enrollments</code> preserves her student row.</p></details>
+
+<details><summary>3. Why count e.<code>student_id</code> instead of COUNT(*) for sections with no selected matches?</summary><p>The matched identifier is NULL only in the unmatched result row. Counting it gives zero actual matches; COUNT(*) counts that result row.</p></details>
+
+<details><summary>4. Does DISTINCT fix every unexpected duplicate?</summary><p>No. Inspect the join relationship and meaning of each result row first. DISTINCT can conceal symptoms while other aggregates remain wrong.</p></details>
+
+<h2>Chapter Summary</h2>
+<p>Joins can retrieve facts stored in related tables by matching their identifiers (Beaulieu, 2020, Chapters 5 and 10). The join type determines which matches and unmatched rows are retained, while additional conditions determine which rows match and which result rows remain. Count expressions must distinguish actual registrations from rows retained without a match. Chapter 9 introduces queries that use another query&#39;s result as an input.</p>
+<p>Oracle (2026) documents <a href="https://dev.mysql.com/doc/refman/8.4/en/join.html">JOIN Clause</a> and <a href="https://dev.mysql.com/doc/refman/8.4/en/aggregate-functions.html">Aggregate Function Descriptions</a>.</p>
+<h2 id="additional-resources"><span id="additional-reading">Additional Resources</span></h2>
+
+<ul>
+<li><p><a href="https://datacarpentry.github.io/sql-ecology-lesson/">Data management with SQL for ecologists</a>. Open “Combining Data With Joins.” Look for the identifier that connects a survey observation to its species, then compare it with the key that connects a Lakeview section to its course.</p>
+</li>
+<li><p><a href="https://www.w3schools.com/sql/trysql.asp?filename=trysql_select_join_inner">Try INNER JOIN in the W3Schools SQL editor</a>. Join orders to customers, then add <code>Customers.Country</code> to the select list. Predict whether adding that column will change the number of rows.</p>
+</li>
+</ul>
+<!-- bibliography
+W3Schools. (n.d.). *SQL tutorial* [Interactive tutorial]. <https://www.w3schools.com/sql/>
+
+Beaulieu, A. (2020). *Learning SQL: Generate, manipulate, and retrieve data* (3rd ed.). O’Reilly Media.
+
+Oracle. (2026, December 1). *MySQL 8.4 reference manual* (Rev. 85063). <https://dev.mysql.com/doc/refman/8.4/en/>
+
+Data Carpentry. (n.d.). *Data management with SQL for ecologists*. <https://datacarpentry.github.io/sql-ecology-lesson/>
+--></main><footer class="course-footer"><nav class="book-navigation" aria-label="Chapter navigation"><a rel="prev" href="chapter-07.html">Previous: Chapter 7</a><a href="index.html">Table of Contents</a><a rel="next" href="chapter-09.html">Next: Chapter 9</a></nav></footer></div></div><dialog id="image-viewer" aria-label="Enlarged illustration"><div class="image-toolbar"><a class="open-original" target="_blank" rel="noopener">Open original image</a><button type="button" class="zoom-image">Actual size</button><button type="button" class="close-image">Close image</button></div><p class="image-status" role="status" hidden></p><img alt="" hidden></dialog><div class="sr-only" id="copy-status" role="status"></div></body></html>

@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Introduction to SQL with MySQL textbook by Ethan Akarapunchai."><meta name="author" content="Ethan Akarapunchai"><title>Chapter 5 — Creating and Managing Tables</title><link rel="stylesheet" href="assets/css/chapter.css?v=f559cbf7959e"><script src="assets/js/chapter.js?v=5c327e3b4a3c" defer></script></head>
+<body><a class="skip-link" href="#lesson">Skip to content</a><header class="course-header"><div><span class="course-title">Introduction to SQL with MySQL</span></div></header><div class="book-layout"><aside class="book-sidebar"><details class="contents-panel" open><summary>Contents</summary><nav aria-label="Textbook contents"><a class="contents-link" href="index.html">Table of Contents</a><section class="sidebar-unit"><h2>Before You Begin</h2><ul><li><a class="front-matter-link" href="cover.html">Cover</a></li><li><a class="front-matter-link" href="copyright-and-licensing.html">Copyright and Licensing</a></li><li><a class="front-matter-link" href="dedication.html">Dedication</a></li><li><a class="front-matter-link" href="preface.html">Preface</a></li><li><a class="front-matter-link" href="how-to-use.html">How to Use This Book</a></li></ul></section><section class="sidebar-unit"><h2>Chapters</h2><ul><li><a href="chapter-01.html"><span class="sidebar-number">1</span><span>Getting Started with VS Code and MySQL</span></a></li><li><a href="chapter-02.html"><span class="sidebar-number">2</span><span>Introduction to Relational Databases</span></a></li><li><a href="chapter-03.html"><span class="sidebar-number">3</span><span>Database Design</span></a></li><li><a href="chapter-04.html"><span class="sidebar-number">4</span><span>Exploring the Lakeview Database</span></a></li><li><a href="chapter-05.html" aria-current="page"><span class="sidebar-number">5</span><span>Creating and Managing Tables</span></a></li><li><a href="chapter-06.html"><span class="sidebar-number">6</span><span>Retrieving, Filtering, and Sorting Data</span></a></li><li><a href="chapter-07.html"><span class="sidebar-number">7</span><span>Aggregate Functions and Grouping</span></a></li><li><a href="chapter-08.html"><span class="sidebar-number">8</span><span>Joining Related Tables</span></a></li><li><a href="chapter-09.html"><span class="sidebar-number">9</span><span>Subqueries and Set Operations</span></a></li><li><a href="chapter-10.html"><span class="sidebar-number">10</span><span>Transactions and Data Integrity</span></a></li><li><a href="chapter-11.html"><span class="sidebar-number">11</span><span>Views, Indexes, and Database Objects</span></a></li><li><a href="chapter-12.html"><span class="sidebar-number">12</span><span>Database Security and User Permissions</span></a></li><li><a href="chapter-13.html"><span class="sidebar-number">13</span><span>SQL Functions, Stored Procedures, and Triggers</span></a></li></ul></section><section class="sidebar-unit"><h2>Appendices</h2><ul><li><a href="appendix-a.html">Appendix A — Sakila Streaming Startup Project</a></li></ul></section><p><a class="contents-link" href="references.html">References</a></p><p><a class="contents-link" href="about-the-author.html">About the Author</a></p></nav></details></aside><div class="reading-pane"><main id="lesson" class="lesson-content"><p class="lesson-number">CHAPTER 5</p><h1>Creating and Managing Tables</h1>
+<p>You have read Lakeview’s tables and field definitions. Now you will write SQL to create and change a small table of academic advisors. Start with an empty table, add two advisors, change one value, and check each result before continuing.</p>
+<p>The <code>academic_advisors</code> table is a separate practice table in Lakeview. You will remove it when the exercise is complete.</p>
+<aside class="callout chapter-resources" aria-labelledby="chapter-resources-title">
+<h2 id="chapter-resources-title">Chapter resources</h2>
+<div class="resource-groups">
+<div><h3>Files</h3><ul><li><a href="assets/data/chapter-05-student-files.zip">Lesson and lab files</a></li></ul></div>
+<div><h3>Video</h3><ul><li><a href="https://www.youtube.com/watch?v=oB5JRs4cqbk">Creating and Managing Tables</a></li><li><a href="assets/data/chapter-05.srt">English captions</a></li></ul></div>
+</div>
+</aside>
+
+<p>The reading and video walk through the same Lakeview example. Use the <strong>Video-walkthrough</strong> folder when following the recording. Then open <strong>Lesson</strong> to try the skill in Chinook and <strong>Lab</strong> for the assessed Lakeview task. The college needs a temporary sign-in list for an open house. One row represents one visitor.</p>
+<p>The lesson uses Luis Rocha’s <a href="https://github.com/lerocha/chinook-database">Chinook Database</a>. If you have already installed Chinook, select it for the lesson. For a first installation only, run the supplied Chinook setup script on your local MySQL server.</p>
+<h2>What you will learn</h2>
+<ul>
+<li>Distinguish commands that define structure from commands that change rows.</li>
+<li>Choose introductory MySQL data types and constraints.</li>
+<li>Create a table and add rows using explicit column lists.</li>
+<li>Preview, target, and verify updates and deletions.</li>
+<li>Alter a table and distinguish deleting rows from dropping the table.</li>
+</ul>
+<h2>Before you begin</h2>
+<p>Save this chapter&#39;s examples in <code>chapter-05.sql</code>. Read the explanations and table snapshots first. Then complete Steps 1–6 in Hands-On Practice, in order, using the same advisor table. These examples use only the disposable <code>academic_advisors</code> table in <code>lakeview</code>.</p>
+<p>The table snapshots illustrate the effects of each operation. Hands-On Practice then applies the same sequence to one advisor table, allowing each result to be checked against its preceding state.</p>
+<h2>5.1 Structure and data are different</h2>
+<p>A <strong>SQL statement</strong> is a complete instruction sent to the DBMS. Statements in a script end with semicolons, which separate successive instructions. A <strong>script</strong> is a saved sequence of statements. Comments beginning with <code>-- </code> document the script and are not executed as instructions. SQL stands for Structured Query Language.</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>Commands introduced here</th>
+<th>What changes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Define table structure</td>
+<td><code>CREATE</code>, <code>ALTER</code>, <code>DROP</code></td>
+<td>Tables, columns, and other objects</td>
+</tr>
+<tr>
+<td>Change stored rows</td>
+<td><code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code></td>
+<td>Rows in existing tables</td>
+</tr>
+<tr>
+<td>Read data</td>
+<td><code>SELECT</code></td>
+<td>A result set; stored rows remain unchanged</td>
+</tr>
+</tbody></table></div>
+<h3>Distinguish a result table from a completion message</h3>
+<p><code>SELECT</code> returns a <strong>result set</strong>: column headings and the rows found by the query. In these examples, <code>INSERT</code>, <code>UPDATE</code>, and <code>DELETE</code> change stored data but do not return a table showing the changed records. MySQL instead reports completion or an error; SQLTools can also show how many rows were affected. A separate <code>SELECT</code> reads the data so you can inspect the outcome.</p>
+<p>A statement&#39;s completion status and affected-row count describe its execution. The examples below distinguish successful changes from errors and from statements that match no rows. SQLTools may display these responses with different wording or in a different location.</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Example status or output</th>
+<th>What it tells you</th>
+<th>What to check next</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The two-row <code>INSERT</code> succeeds</td>
+<td>Successful completion; <strong>2 rows affected</strong></td>
+<td>MySQL added two records</td>
+<td>Run the following <code>SELECT</code>; it should show Rina and Ben</td>
+</tr>
+<tr>
+<td>An <code>INSERT</code> is rejected because an ID already exists</td>
+<td>An error containing <strong>Duplicate entry</strong></td>
+<td>MySQL rejected the attempted duplicate ID</td>
+<td>Read the error and inspect the existing record; do not keep rerunning the insert</td>
+</tr>
+<tr>
+<td>An <code>UPDATE</code> completes with no changed data</td>
+<td>Successful completion; <strong>0 rows changed</strong></td>
+<td>The command ran, but no stored value changed</td>
+<td>Use <code>SELECT</code> to check the condition and the current value; the target may be missing or may already contain the requested value</td>
+</tr>
+<tr>
+<td>A <code>SELECT</code> succeeds</td>
+<td>A result table with column headings and the matching rows</td>
+<td>MySQL read the data; it did not change it</td>
+<td>Compare the rows and values with the expected result</td>
+</tr>
+</tbody></table></div>
+<p>For the two-row insert in Section 5.4, two affected rows are the expected successful outcome. The result table comes from the <code>SELECT</code> that follows, not from the <code>INSERT</code> itself.</p>
+<p>Successful execution establishes that MySQL accepted the statement. Verifying the intended change also requires checking any affected-row count and reading the stored result with <code>SELECT</code>. An error should be resolved before continuing to a dependent step.</p>
+<p>A code box may contain several complete statements, each ending with a semicolon. <strong>Copy</strong> transfers the SQL to the clipboard. After pasting it into a saved script in VS Code, select and run one complete statement at a time, comparing each query&#39;s output with the displayed result.</p>
+<p>SQL keywords are shown in uppercase for readability. Table and column identifiers use lowercase with underscores. Use the table and column names exactly as written in the examples. A <strong>literal</strong> is a value written directly in SQL. Put text and date values in single quotes, such as <code>&#39;Rina Shah&#39;</code> and <code>&#39;2027-01-15&#39;</code>. Do not put ordinary column references in single quotes.</p>
+<h2>5.2 Choose data types and constraints</h2>
+<p>A <strong>data type</strong> determines the kind of value a column stores. Section 3.3 explained how record meanings guide type choices, and Section 4.2 documented the installed Lakeview fields. The advisor table applies those ideas to the following fields:</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Example use</th>
+<th>Design consideration</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>INT</code></td>
+<td>An advisor identifier</td>
+<td>A whole number</td>
+</tr>
+<tr>
+<td><code>VARCHAR(80)</code></td>
+<td>An advisor name</td>
+<td>Variable-length text with a maximum length</td>
+</tr>
+<tr>
+<td><code>DATE</code></td>
+<td>An appointment date</td>
+<td>Use an unambiguous value such as <code>&#39;2027-01-15&#39;</code></td>
+</tr>
+</tbody></table></div>
+<p>Use the three types needed here: integers for advisor IDs, text for names and emails, and dates for appointment dates.</p>
+<p>A <strong>constraint</strong> states a rule. <code>PRIMARY KEY</code> identifies rows uniquely and requires a value. <code>NOT NULL</code> requires a value in that column. Email and appointment date may be missing because their definitions do not include <code>NOT NULL</code>.</p>
+<h2>5.3 Create a disposable table</h2>
+<p>First, define where each advisor’s details will be stored. A <strong>disposable practice table</strong> is one created only for this exercise and removed at its end. It lets you practice structure changes while retaining the college’s registration records.</p>
+<p><code>CREATE TABLE</code> defines a table&#39;s name, columns, types, and rules. In this example, one row in <code>academic_advisors</code> will represent one academic advisor. The definition uses these four fields:</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Definition</th>
+<th>Why it is needed</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>advisor_id</code></td>
+<td><code>INT PRIMARY KEY</code></td>
+<td>A whole-number identifier that is unique and never missing</td>
+</tr>
+<tr>
+<td><code>advisor_name</code></td>
+<td><code>VARCHAR(80) NOT NULL</code></td>
+<td>A required name of up to 80 characters</td>
+</tr>
+<tr>
+<td><code>email</code></td>
+<td><code>VARCHAR(100)</code></td>
+<td>An email address that may be missing</td>
+</tr>
+<tr>
+<td><code>appointment_date</code></td>
+<td><code>DATE</code></td>
+<td>An appointment date that may be missing</td>
+</tr>
+</tbody></table></div>
+<p>The column definitions go inside parentheses, separated by commas. The final definition has no trailing comma. This complete statement creates the table:</p>
+<div class="code-block" data-query-key="5a88a3e0937da1464a5ed990a1add54c80cfaadc408f777a2e9260a9f071d1d4" data-query-segment="0" data-result-count="0"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">CREATE TABLE academic_advisors (
+    advisor_id INT PRIMARY KEY,
+    advisor_name VARCHAR(80) NOT NULL,
+    email VARCHAR(100),
+    appointment_date DATE
+);</code></pre></div><p>Table after CREATE TABLE — four columns, zero rows:</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table><thead><tr><th><code>advisor_id</code></th><th><code>advisor_name</code></th><th><code>email</code></th><th><code>appointment_date</code></th></tr></thead><tbody></tbody></table></div>
+
+<p>The empty table above shows the four-column structure before any advisor records have been inserted. MySQL reports completion of <code>CREATE TABLE</code>; the displayed empty structure is not a result returned by that statement.</p>
+<h2>5.4 Insert rows deliberately</h2>
+<p>The table now has columns but no advisor records. The next operation adds Rina and Ben as two rows.</p>
+<p><code>INSERT INTO</code> names the table and the columns receiving data. <code>VALUES</code> supplies each new row. The values match the column list <strong>by position</strong>: the first value belongs to the first named column, the second to the second, and so on.</p>
+<p>For example, the four values <code>(1, &#39;Rina Shah&#39;, &#39;rina@example.test&#39;, &#39;2027-01-15&#39;)</code> supply Rina&#39;s ID, name, email, and appointment date in that order. Text and dates use single quotes. Ben&#39;s missing email and date use <code>NULL</code> without quotes; <code>&#39;NULL&#39;</code> would store ordinary text.</p>
+<p>This code box contains <strong>two statements</strong>: <code>INSERT</code> adds Rina and Ben, then <code>SELECT</code> returns the two stored rows. The table below is the output of that second statement.</p>
+<div class="code-block" data-query-key="8a991c90d428da73cdad609d27838ceb07c157e4977c572f8585713d287f076b" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">INSERT INTO academic_advisors
+    (advisor_id, advisor_name, email, appointment_date)
+VALUES
+    (1, 'Rina Shah', 'rina@example.test', '2027-01-15'),
+    (2, 'Ben Wells', NULL, NULL);
+
+SELECT advisor_id, advisor_name, email, appointment_date
+FROM academic_advisors
+ORDER BY advisor_id;</code></pre></div><div class="query-result" data-query-result="8a991c90d428da73cdad609d27838ceb07c157e4977c572f8585713d287f076b-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:546px"><colgroup><col style="width:20.164986%"><col style="width:22.731439%"><col style="width:28.505958%"><col style="width:28.597617%"></colgroup><thead><tr><th scope="col"><code>advisor_id</code></th><th scope="col"><code>advisor_name</code></th><th scope="col"><code>email</code></th><th scope="col"><code>appointment_date</code></th></tr></thead><tbody><tr><td>1</td><td>Rina Shah</td><td>rina@example.test</td><td>2027-01-15</td></tr><tr><td>2</td><td>Ben Wells</td><td>NULL</td><td>NULL</td></tr></tbody></table></div></div><p>The <code>SELECT</code> in Step 2 verifies the inserted records. It names the displayed columns, identifies the table with <code>FROM</code>, and orders the result by <code>advisor_id</code>. Chapter 6 develops these query clauses in detail. The table&#39;s constraints reject duplicate advisor IDs and missing required names.</p>
+<h2>5.5 Preview and target an update</h2>
+<p>You have added two records. Next, correct Rina’s email while keeping Ben’s record unchanged. Identify Rina with her advisor ID before making the change.</p>
+<p><code>UPDATE</code> changes values in existing rows. <code>SET</code> identifies the column and its new value; <code>WHERE</code> chooses the rows to change. For example, <code>SET email = &#39;rina.shah@example.test&#39;</code> replaces an email, while <code>WHERE advisor_id = 1</code> targets Rina&#39;s row.</p>
+<p>A preview query establishes which row satisfies the proposed update condition. The same condition in <code>UPDATE</code> then targets that row. This matters because a syntactically valid condition can still identify the wrong record.</p>
+<div class="code-block" data-query-key="27bfa6c927cacabbc9bf784c0fea42c97f17762d3edc5db95efe999694a3b069" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT advisor_id, advisor_name, email
+FROM academic_advisors
+WHERE advisor_id = 1;</code></pre></div><div class="query-result" data-query-result="27bfa6c927cacabbc9bf784c0fea42c97f17762d3edc5db95efe999694a3b069-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table advisor-contact-table" style="min-width:620px"><colgroup><col style="width:20.000000%"><col style="width:30.000000%"><col style="width:50.000000%"></colgroup><thead><tr><th scope="col"><code>advisor_id</code></th><th scope="col"><code>advisor_name</code></th><th scope="col"><code>email</code></th></tr></thead><tbody><tr><td>1</td><td>Rina Shah</td><td>rina@example.test</td></tr></tbody></table></div></div><p>After confirming the preview, use <code>UPDATE</code> to change the email and <code>SELECT</code> to check the stored result.</p>
+<div class="code-block" data-query-key="aefb902331b3793148a137392cc5ef4f5ce619fd4209c4dfbdcba2617d7c7ddd" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">UPDATE academic_advisors
+SET email = 'rina.shah@example.test'
+WHERE advisor_id = 1;
+
+SELECT advisor_id, advisor_name, email
+FROM academic_advisors
+WHERE advisor_id = 1;</code></pre></div><div class="query-result" data-query-result="aefb902331b3793148a137392cc5ef4f5ce619fd4209c4dfbdcba2617d7c7ddd-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table advisor-contact-table" style="min-width:620px"><colgroup><col style="width:20.000000%"><col style="width:30.000000%"><col style="width:50.000000%"></colgroup><thead><tr><th scope="col"><code>advisor_id</code></th><th scope="col"><code>advisor_name</code></th><th scope="col"><code>email</code></th></tr></thead><tbody><tr><td>1</td><td>Rina Shah</td><td>rina.shah@example.test</td></tr></tbody></table></div></div><p>The update preserves both advisor rows and changes only Rina&#39;s email. Her ID, name, and appointment date remain unchanged, as does Ben&#39;s record. An <code>UPDATE</code> without <code>WHERE</code> would affect every advisor row. Reading the result afterward verifies that the change had the intended scope.</p>
+<h2>5.6 Delete rows and alter structure</h2>
+<p>An email update changes a value. Next, compare three different tasks: remove Ben’s row, add a column, and remove the practice table. Inspect the result of each task before moving to the next.</p>
+<p><code>DELETE FROM</code> removes rows from an existing table. Its <code>WHERE</code> condition chooses which rows to remove. In Step 4, <code>WHERE advisor_id = 2</code> targets Ben. Preview the target before deletion, then read the remaining records to check the result.</p>
+<div class="code-block" data-query-key="0c4ce0fd2b0d2a2ee3515880cbe536ff24c7d78005780fc830a631b29a1f71c1" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT advisor_id, advisor_name, email
+FROM academic_advisors
+WHERE advisor_id = 2;</code></pre></div><div class="query-result" data-query-result="0c4ce0fd2b0d2a2ee3515880cbe536ff24c7d78005780fc830a631b29a1f71c1-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table advisor-contact-table" style="min-width:620px"><colgroup><col style="width:20.000000%"><col style="width:30.000000%"><col style="width:50.000000%"></colgroup><thead><tr><th scope="col"><code>advisor_id</code></th><th scope="col"><code>advisor_name</code></th><th scope="col"><code>email</code></th></tr></thead><tbody><tr><td>2</td><td>Ben Wells</td><td>NULL</td></tr></tbody></table></div></div><div class="code-block" data-query-key="0c4ce0fd2b0d2a2ee3515880cbe536ff24c7d78005780fc830a631b29a1f71c1" data-query-segment="1" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">DELETE FROM academic_advisors
+WHERE advisor_id = 2;
+
+SELECT advisor_id, advisor_name, email
+FROM academic_advisors
+ORDER BY advisor_id;</code></pre></div><div class="query-result" data-query-result="0c4ce0fd2b0d2a2ee3515880cbe536ff24c7d78005780fc830a631b29a1f71c1-1-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table advisor-contact-table" style="min-width:620px"><colgroup><col style="width:20.000000%"><col style="width:30.000000%"><col style="width:50.000000%"></colgroup><thead><tr><th scope="col"><code>advisor_id</code></th><th scope="col"><code>advisor_name</code></th><th scope="col"><code>email</code></th></tr></thead><tbody><tr><td>1</td><td>Rina Shah</td><td>rina.shah@example.test</td></tr></tbody></table></div></div><p>The table remains available. Without a condition, <code>DELETE</code> removes all its rows, so the condition matters.</p>
+<p><code>ALTER TABLE</code> changes a table&#39;s structure. <code>ADD COLUMN office VARCHAR(20)</code> adds a text field for an office. Rina&#39;s existing row initially receives <code>NULL</code> in this new nullable field. A separate <code>UPDATE</code> assigns her office, <code>R104</code>.</p>
+<div class="code-block" data-query-key="f09327178ce30cfc7a91edcbb8f38456cf451e7b15819da2c2bd96c3cb004d9c" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">ALTER TABLE academic_advisors
+ADD COLUMN office VARCHAR(20);
+
+UPDATE academic_advisors
+SET office = 'R104'
+WHERE advisor_id = 1;
+
+SELECT advisor_id, advisor_name, email, appointment_date, office
+FROM academic_advisors
+ORDER BY advisor_id;</code></pre></div><div class="query-result" data-query-result="f09327178ce30cfc7a91edcbb8f38456cf451e7b15819da2c2bd96c3cb004d9c-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:693px"><colgroup><col style="width:15.873016%"><col style="width:17.893218%"><col style="width:27.849928%"><col style="width:22.510823%"><col style="width:15.873016%"></colgroup><thead><tr><th scope="col"><code>advisor_id</code></th><th scope="col"><code>advisor_name</code></th><th scope="col"><code>email</code></th><th scope="col"><code>appointment_date</code></th><th scope="col"><code>office</code></th></tr></thead><tbody><tr><td>1</td><td>Rina Shah</td><td>rina.shah@example.test</td><td>2027-01-15</td><td>R104</td></tr></tbody></table></div></div><p>Adding a column changes the table definition; assigning an office changes the value in a row. Step 5 performs and verifies these separate operations.</p>
+<p>Finally, <code>DROP TABLE academic_advisors</code> removes the table definition and its remaining row. The advisor table no longer exists afterward; it is not merely empty. This is the cleanup in Step 6. It removes only this disposable object; the six college tables remain.</p>
+<div class="code-block" data-query-key="294e17abbb9ae2baf77468c9c17b1e36439f3eca5b846c3ba5ce68ae87ce557c" data-query-segment="0" data-result-count="0"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">DROP TABLE academic_advisors;</code></pre></div><h2 class="guided-demo-heading"><span class="guided-demo-icon" aria-hidden="true">▶</span><span><span class="guided-demo-kicker">Follow along</span>Hands-On Practice</span></h2>
+<h3>Follow the table from creation to cleanup</h3>
+<p>Now carry out the workflow you have just read. Save the SQL in <code>chapter-05.sql</code>. Follow Steps 1–6 once, in order. Each step uses the result of the previous step. Compare your results with the expected output before continuing. The lesson examples and practice steps use the same commands. If you already completed an example, continue from that state; do not repeat its table creation, insertion, or cleanup.</p>
+<p class="task-action">Step 1: Create the advisor table.</p>
+<p>Run the database selection first, then the table definition.</p>
+<!-- sql-source: advisor-select -->
+
+<div class="code-block" data-query-key="75c6d11049bf83a8a089ecdce94bacc1d21d165d039ea231aa05a61f5f7c4448" data-query-segment="0" data-result-count="0"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">USE lakeview;</code></pre></div><!-- sql-source: advisor-create -->
+
+<div class="code-block" data-query-key="5a88a3e0937da1464a5ed990a1add54c80cfaadc408f777a2e9260a9f071d1d4" data-query-segment="0" data-result-count="0"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">CREATE TABLE academic_advisors (
+    advisor_id INT PRIMARY KEY,
+    advisor_name VARCHAR(80) NOT NULL,
+    email VARCHAR(100),
+    appointment_date DATE
+);</code></pre></div><p><strong>Expected outcome:</strong> MySQL reports that the statement completed successfully. The <code>academic_advisors</code> table exists with four columns and no rows. <code>CREATE TABLE</code> does not return a table of advisor records.</p>
+<p>The column definitions are separated by commas inside parentheses, with no comma after the final definition. Together they establish the empty table&#39;s structure; inserting advisor records is a subsequent operation.</p>
+<p>If MySQL reports that the table already exists, inspect your earlier work before proceeding. Do not drop a table merely to silence an error. For this disposable exercise, finish or remove only this chapter&#39;s known practice table before restarting.</p>
+<p class="task-action">Step 2: Insert the two advisors and read the stored rows.</p>
+<!-- sql-source: advisor-insert -->
+
+<div class="code-block" data-query-key="8a991c90d428da73cdad609d27838ceb07c157e4977c572f8585713d287f076b" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">INSERT INTO academic_advisors
+    (advisor_id, advisor_name, email, appointment_date)
+VALUES
+    (1, 'Rina Shah', 'rina@example.test', '2027-01-15'),
+    (2, 'Ben Wells', NULL, NULL);
+
+SELECT advisor_id, advisor_name, email, appointment_date
+FROM academic_advisors
+ORDER BY advisor_id;</code></pre></div><div class="query-result" data-query-result="8a991c90d428da73cdad609d27838ceb07c157e4977c572f8585713d287f076b-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:546px"><colgroup><col style="width:20.164986%"><col style="width:22.731439%"><col style="width:28.505958%"><col style="width:28.597617%"></colgroup><thead><tr><th scope="col"><code>advisor_id</code></th><th scope="col"><code>advisor_name</code></th><th scope="col"><code>email</code></th><th scope="col"><code>appointment_date</code></th></tr></thead><tbody><tr><td>1</td><td>Rina Shah</td><td>rina@example.test</td><td>2027-01-15</td></tr><tr><td>2</td><td>Ben Wells</td><td>NULL</td><td>NULL</td></tr></tbody></table></div></div><p>The result should contain two advisor rows: Rina with her recorded email and date, and Ben with both values missing. The column list and each value list match by position. <em>Ben</em>&#39;s email and appointment date are unknown here, so the script uses the SQL marker <code>NULL</code>, without quotes. The text <code>&#39;NULL&#39;</code> would be an ordinary string instead.</p>
+<p>Explicit column lists make the destination of each value clear. A duplicate advisor ID or missing required name violates the definition. Rejection of such an insert demonstrates that the constraint is enforcing the specified rule.</p>
+<p>The order of values corresponds to the order of the explicit column list: <code>advisor_id</code> receives the first value, <code>advisor_name</code> the second, and so on. This correspondence determines the contents of each inserted row.</p>
+<p class="task-action">Step 3: Preview Rina, update her email, and verify the change.</p>
+<p>Run the preview box first and inspect its output. Continue to the update-and-check box only after confirming the target.</p>
+<!-- sql-source: advisor-update-preview -->
+
+<div class="code-block" data-query-key="27bfa6c927cacabbc9bf784c0fea42c97f17762d3edc5db95efe999694a3b069" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT advisor_id, advisor_name, email
+FROM academic_advisors
+WHERE advisor_id = 1;</code></pre></div><div class="query-result" data-query-result="27bfa6c927cacabbc9bf784c0fea42c97f17762d3edc5db95efe999694a3b069-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table advisor-contact-table" style="min-width:620px"><colgroup><col style="width:20.000000%"><col style="width:30.000000%"><col style="width:50.000000%"></colgroup><thead><tr><th scope="col"><code>advisor_id</code></th><th scope="col"><code>advisor_name</code></th><th scope="col"><code>email</code></th></tr></thead><tbody><tr><td>1</td><td>Rina Shah</td><td>rina@example.test</td></tr></tbody></table></div></div><p>Check that the result identifies Rina and shows her original email. Then run the next box to update that same row and read it again.</p>
+<!-- sql-source: advisor-update-apply -->
+
+<div class="code-block" data-query-key="aefb902331b3793148a137392cc5ef4f5ce619fd4209c4dfbdcba2617d7c7ddd" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">UPDATE academic_advisors
+SET email = 'rina.shah@example.test'
+WHERE advisor_id = 1;
+
+SELECT advisor_id, advisor_name, email
+FROM academic_advisors
+WHERE advisor_id = 1;</code></pre></div><div class="query-result" data-query-result="aefb902331b3793148a137392cc5ef4f5ce619fd4209c4dfbdcba2617d7c7ddd-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table advisor-contact-table" style="min-width:620px"><colgroup><col style="width:20.000000%"><col style="width:30.000000%"><col style="width:50.000000%"></colgroup><thead><tr><th scope="col"><code>advisor_id</code></th><th scope="col"><code>advisor_name</code></th><th scope="col"><code>email</code></th></tr></thead><tbody><tr><td>1</td><td>Rina Shah</td><td>rina.shah@example.test</td></tr></tbody></table></div></div><p>The preview returns <em>Rina</em>. The query after the update should show her new email. <code>SET</code> names the changed column; <code>WHERE</code> selects the affected rows. Omitting <code>WHERE</code> would update every row, which is not the intention here. A primary-key condition is especially useful when you intend to change one record.</p>
+<p>Execution status and correctness answer different questions. A statement can execute successfully while matching no rows or identifying the wrong row. Verification therefore compares the target record and its resulting values with the requested change.</p>
+<p class="task-action">Step 4: Preview Ben, delete his row, and check what remains.</p>
+<p>Run the statements below one at a time, in the order shown. Read each result before continuing.</p>
+<!-- sql-source: advisor-delete -->
+
+<div class="code-block" data-query-key="0c4ce0fd2b0d2a2ee3515880cbe536ff24c7d78005780fc830a631b29a1f71c1" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT advisor_id, advisor_name, email
+FROM academic_advisors
+WHERE advisor_id = 2;</code></pre></div><div class="query-result" data-query-result="0c4ce0fd2b0d2a2ee3515880cbe536ff24c7d78005780fc830a631b29a1f71c1-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table advisor-contact-table" style="min-width:620px"><colgroup><col style="width:20.000000%"><col style="width:30.000000%"><col style="width:50.000000%"></colgroup><thead><tr><th scope="col"><code>advisor_id</code></th><th scope="col"><code>advisor_name</code></th><th scope="col"><code>email</code></th></tr></thead><tbody><tr><td>2</td><td>Ben Wells</td><td>NULL</td></tr></tbody></table></div></div><div class="code-block" data-query-key="0c4ce0fd2b0d2a2ee3515880cbe536ff24c7d78005780fc830a631b29a1f71c1" data-query-segment="1" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">DELETE FROM academic_advisors
+WHERE advisor_id = 2;
+
+SELECT advisor_id, advisor_name, email
+FROM academic_advisors
+ORDER BY advisor_id;</code></pre></div><div class="query-result" data-query-result="0c4ce0fd2b0d2a2ee3515880cbe536ff24c7d78005780fc830a631b29a1f71c1-1-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table advisor-contact-table" style="min-width:620px"><colgroup><col style="width:20.000000%"><col style="width:30.000000%"><col style="width:50.000000%"></colgroup><thead><tr><th scope="col"><code>advisor_id</code></th><th scope="col"><code>advisor_name</code></th><th scope="col"><code>email</code></th></tr></thead><tbody><tr><td>1</td><td>Rina Shah</td><td>rina.shah@example.test</td></tr></tbody></table></div></div><p>Only <em>Rina</em> remains. <code>DELETE</code> removes matching rows; the table still exists. Without a condition, it removes all rows. Preview the target first and inspect the remaining rows afterward.</p>
+<p class="task-action">Step 5: Add the office column, assign Rina’s office, and check it.</p>
+<p>Run the statements below one at a time, in the order shown. Read each result before continuing.</p>
+<!-- sql-source: advisor-alter -->
+
+<div class="code-block" data-query-key="f09327178ce30cfc7a91edcbb8f38456cf451e7b15819da2c2bd96c3cb004d9c" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">ALTER TABLE academic_advisors
+ADD COLUMN office VARCHAR(20);
+
+UPDATE academic_advisors
+SET office = 'R104'
+WHERE advisor_id = 1;
+
+SELECT advisor_id, advisor_name, email, appointment_date, office
+FROM academic_advisors
+ORDER BY advisor_id;</code></pre></div><div class="query-result" data-query-result="f09327178ce30cfc7a91edcbb8f38456cf451e7b15819da2c2bd96c3cb004d9c-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:693px"><colgroup><col style="width:15.873016%"><col style="width:17.893218%"><col style="width:27.849928%"><col style="width:22.510823%"><col style="width:15.873016%"></colgroup><thead><tr><th scope="col"><code>advisor_id</code></th><th scope="col"><code>advisor_name</code></th><th scope="col"><code>email</code></th><th scope="col"><code>appointment_date</code></th><th scope="col"><code>office</code></th></tr></thead><tbody><tr><td>1</td><td>Rina Shah</td><td>rina.shah@example.test</td><td>2027-01-15</td><td>R104</td></tr></tbody></table></div></div><p><em>Rina</em>&#39;s row now contains office <em>R104</em>. Existing rows initially receive <code>NULL</code> in this newly added nullable column. Adding the column and assigning its values are separate operations.</p>
+<p class="task-action">Step 6: Remove only the disposable advisor table.</p>
+<!-- sql-source: advisor-drop -->
+
+<div class="code-block" data-query-key="294e17abbb9ae2baf77468c9c17b1e36439f3eca5b846c3ba5ce68ae87ce557c" data-query-segment="0" data-result-count="0"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">DROP TABLE academic_advisors;</code></pre></div><p><strong>Expected outcome:</strong> MySQL reports that the statement completed successfully. <code>DROP TABLE</code> does not return advisor records; it removes <code>academic_advisors</code> and its remaining row.</p>
+<p>Dropping the table removes its definition and its remaining row. Deleting a row, by contrast, preserves the table for subsequent use.</p>
+<!-- concept-figure:textbook/figures/016.svg -->
+
+<figure class="book-figure" id="figure-5-1" aria-labelledby="figure-5-1-caption"><p><a href="figures/016.svg"><img src="figures/016.svg" alt="CREATE TABLE defines four columns and zero rows; INSERT adds Rina and Ben; UPDATE changes Rina email without changing two rows; DELETE removes Ben but keeps the table; ALTER adds office and retains Rina; DROP removes only academic_advisors." width="1200" title="Open full-size illustration"></a></p>
+<figcaption id="figure-5-1-caption"><span class="figure-label">Figure 5-1.</span> Changes to a practice table and its rows.</figcaption></figure>
+
+
+<p><em><a class="figure-reference" href="chapter-05.html#figure-5-1">Figure 5-1</a> compares structure and row counts. Changing a value, deleting a row, and removing a table have different effects.</em></p>
+<p><a id="lakeview-setup" style="display:block; scroll-margin-top:5rem"></a></p>
+<h2>Common mistakes</h2>
+<p>A missing comma in a definition, a text value without quotes, or a column/value count mismatch usually causes an error. A missing <code>WHERE</code> can be more serious because the statement may succeed on too many rows. Read the entire statement before running it and verify its result afterward.</p>
+<h2>Check your understanding</h2>
+<details><summary>1. Does CREATE TABLE add any rows?</summary><p>No. It defines the table. INSERT adds rows afterward.</p></details>
+
+<details><summary>2. Why preview an UPDATE with SELECT?</summary><p>The preview checks which records satisfy the intended condition before changing stored data. You must still verify the result after the update.</p></details>
+
+<details><summary>3. How do DELETE and DROP TABLE differ?</summary><p>DELETE removes rows from an existing table. DROP TABLE removes the table object and its data.</p></details>
+
+<details><summary>4. What happens to existing rows when you add a nullable office column?</summary><p>The rows stay in the table. Their new office values are NULL until you assign them.</p></details>
+
+<h2>Chapter Summary</h2>
+<p>SQL provides separate statements for defining a table and for changing the rows it stores (Beaulieu, 2020, Chapter 2). Data types and constraints define the permitted records; explicit insert columns associate values with their destinations. Update and delete conditions establish the scope of row changes, which preview and verification queries confirm. <code>ALTER TABLE</code> changes the definition, while <code>DROP TABLE</code> removes the table. Chapter 6 develops queries over the six core Lakeview tables.</p>
+<p>Oracle (2026) documents <a href="https://dev.mysql.com/doc/refman/8.4/en/data-types.html">Data Types</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/create-table.html">CREATE TABLE Statement</a>, and <a href="https://dev.mysql.com/doc/refman/8.4/en/update.html">UPDATE Statement</a>.</p>
+<h2 id="additional-resources"><span id="additional-reading">Additional Resources</span></h2>
+
+<ul>
+<li><a href="https://librarycarpentry.github.io/lc-sql/">Library Carpentry: SQL</a>. Read “Creating tables and modifying data.” Its examples use SQLite. Trace which statement changes the table definition and which changes a record, then identify their MySQL counterparts in this chapter.</li>
+</ul>
+<!-- bibliography
+Beaulieu, A. (2020). *Learning SQL: Generate, manipulate, and retrieve data* (3rd ed.). O’Reilly Media.
+
+Oracle. (2026, December 1). *MySQL 8.4 reference manual* (Rev. 85063). <https://dev.mysql.com/doc/refman/8.4/en/>
+
+Library Carpentry. (n.d.). *Library Carpentry: SQL*. <https://librarycarpentry.github.io/lc-sql/>
+--></main><footer class="course-footer"><nav class="book-navigation" aria-label="Chapter navigation"><a rel="prev" href="chapter-04.html">Previous: Chapter 4</a><a href="index.html">Table of Contents</a><a rel="next" href="chapter-06.html">Next: Chapter 6</a></nav></footer></div></div><dialog id="image-viewer" aria-label="Enlarged illustration"><div class="image-toolbar"><a class="open-original" target="_blank" rel="noopener">Open original image</a><button type="button" class="zoom-image">Actual size</button><button type="button" class="close-image">Close image</button></div><p class="image-status" role="status" hidden></p><img alt="" hidden></dialog><div class="sr-only" id="copy-status" role="status"></div></body></html>

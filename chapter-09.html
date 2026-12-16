@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Introduction to SQL with MySQL textbook by Ethan Akarapunchai."><meta name="author" content="Ethan Akarapunchai"><title>Chapter 9 — Subqueries and Set Operations</title><link rel="stylesheet" href="assets/css/chapter.css?v=f559cbf7959e"><script src="assets/js/chapter.js?v=5c327e3b4a3c" defer></script></head>
+<body><a class="skip-link" href="#lesson">Skip to content</a><header class="course-header"><div><span class="course-title">Introduction to SQL with MySQL</span></div></header><div class="book-layout"><aside class="book-sidebar"><details class="contents-panel" open><summary>Contents</summary><nav aria-label="Textbook contents"><a class="contents-link" href="index.html">Table of Contents</a><section class="sidebar-unit"><h2>Before You Begin</h2><ul><li><a class="front-matter-link" href="cover.html">Cover</a></li><li><a class="front-matter-link" href="copyright-and-licensing.html">Copyright and Licensing</a></li><li><a class="front-matter-link" href="dedication.html">Dedication</a></li><li><a class="front-matter-link" href="preface.html">Preface</a></li><li><a class="front-matter-link" href="how-to-use.html">How to Use This Book</a></li></ul></section><section class="sidebar-unit"><h2>Chapters</h2><ul><li><a href="chapter-01.html"><span class="sidebar-number">1</span><span>Getting Started with VS Code and MySQL</span></a></li><li><a href="chapter-02.html"><span class="sidebar-number">2</span><span>Introduction to Relational Databases</span></a></li><li><a href="chapter-03.html"><span class="sidebar-number">3</span><span>Database Design</span></a></li><li><a href="chapter-04.html"><span class="sidebar-number">4</span><span>Exploring the Lakeview Database</span></a></li><li><a href="chapter-05.html"><span class="sidebar-number">5</span><span>Creating and Managing Tables</span></a></li><li><a href="chapter-06.html"><span class="sidebar-number">6</span><span>Retrieving, Filtering, and Sorting Data</span></a></li><li><a href="chapter-07.html"><span class="sidebar-number">7</span><span>Aggregate Functions and Grouping</span></a></li><li><a href="chapter-08.html"><span class="sidebar-number">8</span><span>Joining Related Tables</span></a></li><li><a href="chapter-09.html" aria-current="page"><span class="sidebar-number">9</span><span>Subqueries and Set Operations</span></a></li><li><a href="chapter-10.html"><span class="sidebar-number">10</span><span>Transactions and Data Integrity</span></a></li><li><a href="chapter-11.html"><span class="sidebar-number">11</span><span>Views, Indexes, and Database Objects</span></a></li><li><a href="chapter-12.html"><span class="sidebar-number">12</span><span>Database Security and User Permissions</span></a></li><li><a href="chapter-13.html"><span class="sidebar-number">13</span><span>SQL Functions, Stored Procedures, and Triggers</span></a></li></ul></section><section class="sidebar-unit"><h2>Appendices</h2><ul><li><a href="appendix-a.html">Appendix A — Sakila Streaming Startup Project</a></li></ul></section><p><a class="contents-link" href="references.html">References</a></p><p><a class="contents-link" href="about-the-author.html">About the Author</a></p></nav></details></aside><div class="reading-pane"><main id="lesson" class="lesson-content"><p class="lesson-number">CHAPTER 9</p><h1>Subqueries and Set Operations</h1>
+<p>Which courses have more credits than the catalog average? First you need the average; then you can compare each course with it. A <strong>subquery</strong> puts that supporting query inside another SQL statement. This chapter starts with one supporting value, then uses lists and matching rows.</p>
+<p>The final examples use <strong>set operations</strong> to combine the rows from two query results. Compare their purpose with the joins from Chapter 8: a join matches related records, while a set operation combines compatible result rows.</p>
+<aside class="callout chapter-resources" aria-labelledby="chapter-resources-title">
+<h2 id="chapter-resources-title">Chapter resources</h2>
+<div class="resource-groups">
+<div><h3>Files</h3><ul><li><a href="assets/data/chapter-09-student-files.zip">Lesson and lab files</a></li></ul></div>
+<div><h3>Video</h3><ul><li><a href="https://www.youtube.com/watch?v=yl-QgH10d7g">Subqueries and Set Operations</a></li><li><a href="assets/data/chapter-09.srt">English captions</a></li></ul></div>
+</div>
+</aside>
+
+<p>The reading and video walk through the same Lakeview example. Use the <strong>Video-walkthrough</strong> folder when following the recording. Then open <strong>Lesson</strong> to try the skill in Chinook and <strong>Lab</strong> for the assessed Lakeview task. The catalog office needs course comparisons, section membership and a list of department IDs.</p>
+<h2>What you will learn</h2>
+<ul>
+<li>Recognize a scalar subquery and a membership subquery.</li>
+<li>Read an existence test, including a simple correlated subquery.</li>
+<li>Find missing relationships without being misled by null values.</li>
+<li>Distinguish <code>UNION</code> from <code>UNION ALL</code>.</li>
+<li>Check each supporting query before putting it inside another query.</li>
+</ul>
+<h2>Before you begin</h2>
+<p><em>Maya</em>, <em>Leo</em>, and <em>Owen</em> have registrations; <em>Nora</em> does not. The full catalog contains 12 courses with credit values of <em>2</em>, <em>3</em>, or <em>4</em>. Some results below list all students; the union examples focus on students <em>101</em> through <em>104</em>.</p>
+<h3>Selected starting data: the credit values</h3>
+<!-- source-table: courses:course_id,course_title,credits -->
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th><code>course_id</code></th>
+<th><code>course_title</code></th>
+<th align="right"><code>credits</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>C10</td>
+<td>Database Foundations</td>
+<td align="right">3</td>
+</tr>
+<tr>
+<td>C20</td>
+<td>Web Foundations</td>
+<td align="right">3</td>
+</tr>
+<tr>
+<td>C30</td>
+<td>Data Ethics</td>
+<td align="right">2</td>
+</tr>
+</tbody></table></div>
+<p>The displayed courses are a selection from the 12-course catalog. Identifying courses above the catalog average requires calculating that average from the full catalog before applying the comparison.</p>
+<h2>9.1 Use a single value from another query</h2>
+<p>Begin with the supporting question: what is the average course credit value? In your editor, run <code>SELECT AVG(credits) FROM courses;</code>. The answer is 3. You already used this aggregate in Chapter 7.</p>
+<p>The complete example places that same query inside parentheses after <code>credits &gt;</code>. This inner query supplies one value for the comparison. A query inside another statement is a <strong>subquery</strong>; a <strong>scalar subquery</strong> supplies a single value from at most one row. The outer query uses that value to choose course rows.</p>
+<p class="task-action">Run the query that compares credits with the average.</p>
+<div class="code-block" data-query-key="0dd8d00bc79453d2ac1f013a36882dc1962a8ec799dd378a6db67b42daaed9f5" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT course_id, course_title, credits
+FROM courses
+WHERE credits &gt; (
+    SELECT AVG(credits)
+    FROM courses
+)
+ORDER BY course_id;</code></pre></div><div class="query-result" data-query-result="0dd8d00bc79453d2ac1f013a36882dc1962a8ec799dd378a6db67b42daaed9f5-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:496px"><colgroup><col style="width:22.199798%"><col style="width:55.600404%"><col style="width:22.199798%"></colgroup><thead><tr><th scope="col"><code>course_id</code></th><th scope="col"><code>course_title</code></th><th scope="col"><code>credits</code></th></tr></thead><tbody><tr><td>C11</td><td>Programming Fundamentals</td><td>4</td></tr><tr><td>C32</td><td>Political Research Methods</td><td>4</td></tr><tr><td>C41</td><td>Financial Accounting</td><td>4</td></tr></tbody></table></div></div><p>The inner query calculates the average credit value: 36 divided by 12, or exactly 3. The outer query uses this value to retain the four-credit courses, <em>C11</em>, <em>C32</em>, and <em>C41</em>.</p>
+<!-- concept-figure:textbook/figures/020.svg -->
+
+<figure class="book-figure" id="figure-9-1" aria-labelledby="figure-9-1-caption"><p><a href="figures/020.svg"><img src="figures/020.svg" alt="The inner query averages all twelve course rows and returns 3. Selected blue course rows enter a standalone orange WHERE credits greater than 3 funnel. The green result table shows course_id, course_title, and credits for C11, C32, and C41." width="1200" title="Open full-size illustration"></a></p>
+<figcaption id="figure-9-1-caption"><span class="figure-label">Figure 9-1.</span> A subquery supplying the average for a credit comparison.</figcaption></figure>
+
+
+<p><em><a class="figure-reference" href="chapter-09.html#figure-9-1">Figure 9-1</a> shows the inner query supplying one comparison value. The outer query still produces course rows.</em></p>
+<p>If a scalar subquery returns several rows, MySQL reports an error; it does not choose the first row. If it returns no row, its scalar value is <code>NULL</code>, which affects comparisons as explained in Chapter 6.</p>
+<h2>9.2 Test membership with IN</h2>
+<p>The previous subquery supplied one number. Next, supply a list of registered student IDs. Chapter 6 used <code>IN</code> with a written list; here the query inside the parentheses produces the list. Each outer student row passes if its ID is in that list.</p>
+<p class="task-action">Run the membership subquery.</p>
+<div class="code-block" data-query-key="ace137cd88fd2ae179e7bab084bdea8170cb15158f2e8457278bc1db8e066934" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT student_id, student_name
+FROM students
+WHERE student_id IN (
+    SELECT student_id
+    FROM enrollments
+)
+ORDER BY student_id;</code></pre></div><div class="query-result" data-query-result="ace137cd88fd2ae179e7bab084bdea8170cb15158f2e8457278bc1db8e066934-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result, first 5 of 95 rows" tabindex="0"><table class="query-result-table" style="min-width:243px"><colgroup><col style="width:45.267490%"><col style="width:54.732510%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>student_name</code></th></tr></thead><tbody><tr><td>101</td><td>Maya Patel</td></tr><tr><td>102</td><td>Leo Ortiz</td></tr><tr><td>104</td><td>Owen Brooks</td></tr><tr><td>105</td><td>Amina Ahmed</td></tr><tr><td>106</td><td>Ben Ahmed</td></tr></tbody></table></div><details class="query-continuation"><summary><span class="when-folded">Showing 5 of 95 rows · Show remaining rows</span><span class="when-unfolded">Showing all 95 rows · Hide remaining rows</span></summary><div class="query-result-scroll table-scroll" role="region" aria-label="Remaining query result, rows 6 through 95" tabindex="0"><table class="query-result-table" style="min-width:243px"><colgroup><col style="width:45.267490%"><col style="width:54.732510%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>student_name</code></th></tr></thead><tbody><tr><td>107</td><td>Carla Ahmed</td></tr><tr><td>108</td><td>Diego Ahmed</td></tr><tr><td>109</td><td>Elena Ahmed</td></tr><tr><td>110</td><td>Farah Ahmed</td></tr><tr><td>111</td><td>Gabriel Ahmed</td></tr><tr><td>112</td><td>Hana Ahmed</td></tr><tr><td>113</td><td>Isaac Ahmed</td></tr><tr><td>114</td><td>Jia Ahmed</td></tr><tr><td>115</td><td>Kofi Ahmed</td></tr><tr><td>116</td><td>Lina Ahmed</td></tr><tr><td>117</td><td>Mateo Ahmed</td></tr><tr><td>118</td><td>Nadia Ahmed</td></tr><tr><td>119</td><td>Olivia Ahmed</td></tr><tr><td>120</td><td>Pavel Ahmed</td></tr><tr><td>121</td><td>Amina Brown</td></tr><tr><td>122</td><td>Ben Brown</td></tr><tr><td>123</td><td>Carla Brown</td></tr><tr><td>124</td><td>Diego Brown</td></tr><tr><td>125</td><td>Elena Brown</td></tr><tr><td>126</td><td>Farah Brown</td></tr><tr><td>127</td><td>Gabriel Brown</td></tr><tr><td>128</td><td>Hana Brown</td></tr><tr><td>129</td><td>Isaac Brown</td></tr><tr><td>130</td><td>Jia Brown</td></tr><tr><td>131</td><td>Kofi Brown</td></tr><tr><td>132</td><td>Lina Brown</td></tr><tr><td>133</td><td>Mateo Brown</td></tr><tr><td>134</td><td>Nadia Brown</td></tr><tr><td>135</td><td>Olivia Brown</td></tr><tr><td>136</td><td>Pavel Brown</td></tr><tr><td>137</td><td>Amina Chen</td></tr><tr><td>138</td><td>Ben Chen</td></tr><tr><td>139</td><td>Carla Chen</td></tr><tr><td>140</td><td>Diego Chen</td></tr><tr><td>141</td><td>Elena Chen</td></tr><tr><td>142</td><td>Farah Chen</td></tr><tr><td>143</td><td>Gabriel Chen</td></tr><tr><td>144</td><td>Hana Chen</td></tr><tr><td>145</td><td>Isaac Chen</td></tr><tr><td>146</td><td>Jia Chen</td></tr><tr><td>147</td><td>Kofi Chen</td></tr><tr><td>148</td><td>Lina Chen</td></tr><tr><td>149</td><td>Mateo Chen</td></tr><tr><td>150</td><td>Nadia Chen</td></tr><tr><td>151</td><td>Olivia Chen</td></tr><tr><td>152</td><td>Pavel Chen</td></tr><tr><td>153</td><td>Amina Diaz</td></tr><tr><td>154</td><td>Ben Diaz</td></tr><tr><td>155</td><td>Carla Diaz</td></tr><tr><td>156</td><td>Diego Diaz</td></tr><tr><td>157</td><td>Elena Diaz</td></tr><tr><td>158</td><td>Farah Diaz</td></tr><tr><td>159</td><td>Gabriel Diaz</td></tr><tr><td>160</td><td>Hana Diaz</td></tr><tr><td>161</td><td>Isaac Diaz</td></tr><tr><td>162</td><td>Jia Diaz</td></tr><tr><td>163</td><td>Kofi Diaz</td></tr><tr><td>164</td><td>Lina Diaz</td></tr><tr><td>165</td><td>Mateo Diaz</td></tr><tr><td>166</td><td>Nadia Diaz</td></tr><tr><td>167</td><td>Olivia Diaz</td></tr><tr><td>168</td><td>Pavel Diaz</td></tr><tr><td>169</td><td>Amina Evans</td></tr><tr><td>170</td><td>Ben Evans</td></tr><tr><td>171</td><td>Carla Evans</td></tr><tr><td>172</td><td>Diego Evans</td></tr><tr><td>173</td><td>Elena Evans</td></tr><tr><td>174</td><td>Farah Evans</td></tr><tr><td>175</td><td>Gabriel Evans</td></tr><tr><td>176</td><td>Hana Evans</td></tr><tr><td>177</td><td>Isaac Evans</td></tr><tr><td>178</td><td>Jia Evans</td></tr><tr><td>179</td><td>Kofi Evans</td></tr><tr><td>180</td><td>Lina Evans</td></tr><tr><td>181</td><td>Mateo Evans</td></tr><tr><td>182</td><td>Nadia Evans</td></tr><tr><td>183</td><td>Olivia Evans</td></tr><tr><td>184</td><td>Pavel Evans</td></tr><tr><td>185</td><td>Amina Flores</td></tr><tr><td>186</td><td>Ben Flores</td></tr><tr><td>187</td><td>Carla Flores</td></tr><tr><td>188</td><td>Diego Flores</td></tr><tr><td>189</td><td>Elena Flores</td></tr><tr><td>190</td><td>Farah Flores</td></tr><tr><td>191</td><td>Gabriel Flores</td></tr><tr><td>192</td><td>Hana Flores</td></tr><tr><td>193</td><td>Isaac Flores</td></tr><tr><td>194</td><td>Jia Flores</td></tr><tr><td>195</td><td>Kofi Flores</td></tr><tr><td>196</td><td>Lina Flores</td></tr></tbody></table></div></details></div><p>The inner query supplies a one-column list of registered student IDs. <em>Maya</em>&#39;s ID appears twice in that input, but membership is still just a yes/no test for each outer student. The output lists 95 registered students once each, including <em>Maya</em>, <em>Leo</em>, and <em>Owen</em>.</p>
+<p>An inner join can return one row per registration, while a membership test identifies each qualifying student once. The intended meaning of one output row therefore guides the choice. Membership and existence tests directly express the question of whether a student has any registration.</p>
+<p><code>IN</code> can use a list of literals, as in Chapter 6, or the compatible column returned by a subquery. The parentheses and the number of returned columns matter; do not supply an entire multi-column report where one membership column is expected.</p>
+<h2>9.3 Ask whether a matching row exists</h2>
+<p>Another way to ask whether a student is registered is to look for at least one matching enrollment. <code>EXISTS</code> performs this yes/no test. Inside its subquery, <code>SELECT 1</code> supplies a placeholder value: the test needs to know whether a row exists, not what value the row displays. The condition <code>e.student_id = s.student_id</code> connects the test to the current student.</p>
+<p class="task-action">Run the existence test for each student.</p>
+<div class="code-block" data-query-key="0630dc0c72395bb7fdee958e2405ca8a454c5b7b6266561732342240bd7f23c0" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT s.student_id, s.student_name
+FROM students AS s
+WHERE EXISTS (
+    SELECT 1
+    FROM enrollments AS e
+    WHERE e.student_id = s.student_id
+)
+ORDER BY s.student_id;</code></pre></div><div class="query-result" data-query-result="0630dc0c72395bb7fdee958e2405ca8a454c5b7b6266561732342240bd7f23c0-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result, first 5 of 95 rows" tabindex="0"><table class="query-result-table" style="min-width:243px"><colgroup><col style="width:45.267490%"><col style="width:54.732510%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>student_name</code></th></tr></thead><tbody><tr><td>101</td><td>Maya Patel</td></tr><tr><td>102</td><td>Leo Ortiz</td></tr><tr><td>104</td><td>Owen Brooks</td></tr><tr><td>105</td><td>Amina Ahmed</td></tr><tr><td>106</td><td>Ben Ahmed</td></tr></tbody></table></div><details class="query-continuation"><summary><span class="when-folded">Showing 5 of 95 rows · Show remaining rows</span><span class="when-unfolded">Showing all 95 rows · Hide remaining rows</span></summary><div class="query-result-scroll table-scroll" role="region" aria-label="Remaining query result, rows 6 through 95" tabindex="0"><table class="query-result-table" style="min-width:243px"><colgroup><col style="width:45.267490%"><col style="width:54.732510%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>student_name</code></th></tr></thead><tbody><tr><td>107</td><td>Carla Ahmed</td></tr><tr><td>108</td><td>Diego Ahmed</td></tr><tr><td>109</td><td>Elena Ahmed</td></tr><tr><td>110</td><td>Farah Ahmed</td></tr><tr><td>111</td><td>Gabriel Ahmed</td></tr><tr><td>112</td><td>Hana Ahmed</td></tr><tr><td>113</td><td>Isaac Ahmed</td></tr><tr><td>114</td><td>Jia Ahmed</td></tr><tr><td>115</td><td>Kofi Ahmed</td></tr><tr><td>116</td><td>Lina Ahmed</td></tr><tr><td>117</td><td>Mateo Ahmed</td></tr><tr><td>118</td><td>Nadia Ahmed</td></tr><tr><td>119</td><td>Olivia Ahmed</td></tr><tr><td>120</td><td>Pavel Ahmed</td></tr><tr><td>121</td><td>Amina Brown</td></tr><tr><td>122</td><td>Ben Brown</td></tr><tr><td>123</td><td>Carla Brown</td></tr><tr><td>124</td><td>Diego Brown</td></tr><tr><td>125</td><td>Elena Brown</td></tr><tr><td>126</td><td>Farah Brown</td></tr><tr><td>127</td><td>Gabriel Brown</td></tr><tr><td>128</td><td>Hana Brown</td></tr><tr><td>129</td><td>Isaac Brown</td></tr><tr><td>130</td><td>Jia Brown</td></tr><tr><td>131</td><td>Kofi Brown</td></tr><tr><td>132</td><td>Lina Brown</td></tr><tr><td>133</td><td>Mateo Brown</td></tr><tr><td>134</td><td>Nadia Brown</td></tr><tr><td>135</td><td>Olivia Brown</td></tr><tr><td>136</td><td>Pavel Brown</td></tr><tr><td>137</td><td>Amina Chen</td></tr><tr><td>138</td><td>Ben Chen</td></tr><tr><td>139</td><td>Carla Chen</td></tr><tr><td>140</td><td>Diego Chen</td></tr><tr><td>141</td><td>Elena Chen</td></tr><tr><td>142</td><td>Farah Chen</td></tr><tr><td>143</td><td>Gabriel Chen</td></tr><tr><td>144</td><td>Hana Chen</td></tr><tr><td>145</td><td>Isaac Chen</td></tr><tr><td>146</td><td>Jia Chen</td></tr><tr><td>147</td><td>Kofi Chen</td></tr><tr><td>148</td><td>Lina Chen</td></tr><tr><td>149</td><td>Mateo Chen</td></tr><tr><td>150</td><td>Nadia Chen</td></tr><tr><td>151</td><td>Olivia Chen</td></tr><tr><td>152</td><td>Pavel Chen</td></tr><tr><td>153</td><td>Amina Diaz</td></tr><tr><td>154</td><td>Ben Diaz</td></tr><tr><td>155</td><td>Carla Diaz</td></tr><tr><td>156</td><td>Diego Diaz</td></tr><tr><td>157</td><td>Elena Diaz</td></tr><tr><td>158</td><td>Farah Diaz</td></tr><tr><td>159</td><td>Gabriel Diaz</td></tr><tr><td>160</td><td>Hana Diaz</td></tr><tr><td>161</td><td>Isaac Diaz</td></tr><tr><td>162</td><td>Jia Diaz</td></tr><tr><td>163</td><td>Kofi Diaz</td></tr><tr><td>164</td><td>Lina Diaz</td></tr><tr><td>165</td><td>Mateo Diaz</td></tr><tr><td>166</td><td>Nadia Diaz</td></tr><tr><td>167</td><td>Olivia Diaz</td></tr><tr><td>168</td><td>Pavel Diaz</td></tr><tr><td>169</td><td>Amina Evans</td></tr><tr><td>170</td><td>Ben Evans</td></tr><tr><td>171</td><td>Carla Evans</td></tr><tr><td>172</td><td>Diego Evans</td></tr><tr><td>173</td><td>Elena Evans</td></tr><tr><td>174</td><td>Farah Evans</td></tr><tr><td>175</td><td>Gabriel Evans</td></tr><tr><td>176</td><td>Hana Evans</td></tr><tr><td>177</td><td>Isaac Evans</td></tr><tr><td>178</td><td>Jia Evans</td></tr><tr><td>179</td><td>Kofi Evans</td></tr><tr><td>180</td><td>Lina Evans</td></tr><tr><td>181</td><td>Mateo Evans</td></tr><tr><td>182</td><td>Nadia Evans</td></tr><tr><td>183</td><td>Olivia Evans</td></tr><tr><td>184</td><td>Pavel Evans</td></tr><tr><td>185</td><td>Amina Flores</td></tr><tr><td>186</td><td>Ben Flores</td></tr><tr><td>187</td><td>Carla Flores</td></tr><tr><td>188</td><td>Diego Flores</td></tr><tr><td>189</td><td>Elena Flores</td></tr><tr><td>190</td><td>Farah Flores</td></tr><tr><td>191</td><td>Gabriel Flores</td></tr><tr><td>192</td><td>Hana Flores</td></tr><tr><td>193</td><td>Isaac Flores</td></tr><tr><td>194</td><td>Jia Flores</td></tr><tr><td>195</td><td>Kofi Flores</td></tr><tr><td>196</td><td>Lina Flores</td></tr></tbody></table></div></details></div><p>The subquery is <strong>correlated</strong> because its condition refers to the outer query&#39;s <code>s.student_id</code>. For each candidate student, the condition asks whether an enrollment contains that student&#39;s identifier. The result contains the same 95 registered students as the membership query.</p>
+<p>The correlation condition connects the existence test to the current student. Without it, the subquery would ask only whether any enrollment exists anywhere in the table. One enrollment would then make the test true for every student.</p>
+<h2>9.4 Find missing relationships with NOT EXISTS</h2>
+<p>The existence test found students with registrations. To find students with none, change <code>EXISTS</code> to <code>NOT EXISTS</code>. Keep the same student-ID matching condition so that each test still concerns the current student.</p>
+<p class="task-action">Run the query for students with no enrollment.</p>
+<div class="code-block" data-query-key="44fbb52169ffd1fdc42b59b0901cd35e8f12fe35a7db097d88b2ba5a94a49c50" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT s.student_id, s.student_name
+FROM students AS s
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM enrollments AS e
+    WHERE e.student_id = s.student_id
+)
+ORDER BY s.student_id;</code></pre></div><div class="query-result" data-query-result="44fbb52169ffd1fdc42b59b0901cd35e8f12fe35a7db097d88b2ba5a94a49c50-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:243px"><colgroup><col style="width:45.267490%"><col style="width:54.732510%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>student_name</code></th></tr></thead><tbody><tr><td>103</td><td>Nora Kim</td></tr><tr><td>197</td><td>Mateo Flores</td></tr><tr><td>198</td><td>Nadia Flores</td></tr><tr><td>199</td><td>Olivia Flores</td></tr><tr><td>200</td><td>Pavel Flores</td></tr></tbody></table></div></div><p>The result contains five students: <em>Nora</em> (<em>103</em>) and students <em>197</em> through <em>200</em>. For each, the subquery finds no enrollment belonging to that student. This answers the same missing-relationship question as the left join in Chapter 8.</p>
+<h2>9.5 Combine results with UNION</h2>
+<p>The set-operation examples restrict both inputs to students <em>101</em> through <em>104</em>. This selection makes every repeated occurrence visible in the displayed results.</p>
+<p>The next task combines two student-ID lists: students in section 10501 and students with recorded grades. <code>UNION</code> combines their rows and removes repeated result rows. This is a <strong>set operation</strong>. Both queries must return the same number of columns, with compatible types in corresponding positions. Those columns also need compatible meanings. A course identifier and a credit count describe different things even if the database can represent both in an output column.</p>
+<p class="task-action">Run UNION and inspect the student IDs.</p>
+<div class="code-block" data-query-key="88c4a64850e246740a93f5e9cd9ac19839bab21ce3c9b5b0ab1a9a14087c1995" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT student_id
+FROM enrollments
+WHERE crn = '10501'
+  AND student_id BETWEEN 101 AND 104
+UNION
+SELECT student_id
+FROM enrollments
+WHERE grade IS NOT NULL
+  AND student_id BETWEEN 101 AND 104
+ORDER BY student_id;</code></pre></div><div class="query-result" data-query-result="88c4a64850e246740a93f5e9cd9ac19839bab21ce3c9b5b0ab1a9a14087c1995-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:110px"><colgroup><col style="width:100.000000%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th></tr></thead><tbody><tr><td>101</td></tr><tr><td>102</td></tr><tr><td>104</td></tr></tbody></table></div></div><p>The first input has <em>101</em> and <em>102</em>. The second has <em>101</em>, <em>101</em>, and <em>104</em>, because <em>Maya</em> has two recorded grades. <code>UNION</code> removes duplicate result rows, so the final output is <em>101</em>, <em>102</em>, and <em>104</em>.</p>
+<p>The two inputs can be compared by counting each identifier:</p>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
+<thead>
+<tr>
+<th><code>student_id</code></th>
+<th align="right">Occurrences in the 10501 input</th>
+<th align="right">Occurrences in the recorded-grade input</th>
+<th align="right">Rows after UNION</th>
+<th align="right">Rows after UNION ALL</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>101</td>
+<td align="right">1</td>
+<td align="right">2</td>
+<td align="right">1</td>
+<td align="right">3</td>
+</tr>
+<tr>
+<td>102</td>
+<td align="right">1</td>
+<td align="right">0</td>
+<td align="right">1</td>
+<td align="right">1</td>
+</tr>
+<tr>
+<td>104</td>
+<td align="right">0</td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td align="right">1</td>
+</tr>
+</tbody></table></div>
+<p><em>Maya</em> appears in both inputs, and twice in the second one. <code>UNION</code> returns her ID once. <code>UNION ALL</code> retains all three occurrences:</p>
+<p class="task-action">Run UNION ALL and compare the repeated IDs.</p>
+<div class="code-block" data-query-key="c2310b242d1b1ba94a0ada95ed8cfb21eb35450fd49e684a88e82c2898e95733" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT student_id
+FROM enrollments
+WHERE crn = '10501'
+  AND student_id BETWEEN 101 AND 104
+UNION ALL
+SELECT student_id
+FROM enrollments
+WHERE grade IS NOT NULL
+  AND student_id BETWEEN 101 AND 104
+ORDER BY student_id;</code></pre></div><div class="query-result" data-query-result="c2310b242d1b1ba94a0ada95ed8cfb21eb35450fd49e684a88e82c2898e95733-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:110px"><colgroup><col style="width:100.000000%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th></tr></thead><tbody><tr><td>101</td></tr><tr><td>101</td></tr><tr><td>101</td></tr><tr><td>102</td></tr><tr><td>104</td></tr></tbody></table></div></div><p>The five output rows contain <em>101</em> three times, followed by <em>102</em> and <em>104</em>. Each occurrence comes from one of the input results; the query creates no stored enrollment. The final <code>ORDER BY</code> orders the combined result. Neither input&#39;s order establishes the final output order.</p>
+<!-- concept-figure:textbook/figures/021.svg -->
+
+<figure class="book-figure" id="figure-9-2" aria-labelledby="figure-9-2-caption"><p><a href="figures/021.svg"><img src="figures/021.svg" alt="The 10501 input contains 101 and 102. The recorded-grade input contains 101, 101 and 104. UNION returns 101, 102 and 104 once each. UNION ALL retains three occurrences of 101 and one each of 102 and 104." width="1200" title="Open full-size illustration"></a></p>
+<figcaption id="figure-9-2-caption"><span class="figure-label">Figure 9-2.</span> Repeated student IDs with UNION and UNION ALL.</figcaption></figure>
+
+
+<p><em><a class="figure-reference" href="chapter-09.html#figure-9-2">Figure 9-2</a> traces repeated student IDs: UNION removes duplicate output rows; UNION ALL keeps every input occurrence.</em></p>
+<p>A join associates values by matching rows across tables. A union combines compatible rows from separate results into one result. A reporting problem may admit several solutions, but these operations express different relationships among their inputs.</p>
+<h2 class="guided-demo-heading"><span class="guided-demo-icon" aria-hidden="true">▶</span><span><span class="guided-demo-kicker">Follow along</span>Hands-On Practice</span></h2>
+<h3>Compare two ways to find missing matches</h3>
+<p>Run the <code>NOT EXISTS</code> query in Section 9.4. Compare it with the familiar left join from Chapter 8:</p>
+<p class="task-action"><span class="step-number">1.</span> Run both queries for missing matches.</p>
+<div class="code-block" data-query-key="2eaec4d33d67f447f0dd88cde6e8adbfcd2517af6fe06efed80e6ccf04dde2ee" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT s.student_id, s.student_name
+FROM students AS s
+LEFT JOIN enrollments AS e ON e.student_id = s.student_id
+WHERE e.student_id IS NULL
+ORDER BY s.student_id;</code></pre></div><div class="query-result" data-query-result="2eaec4d33d67f447f0dd88cde6e8adbfcd2517af6fe06efed80e6ccf04dde2ee-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:243px"><colgroup><col style="width:45.267490%"><col style="width:54.732510%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>student_name</code></th></tr></thead><tbody><tr><td>103</td><td>Nora Kim</td></tr><tr><td>197</td><td>Mateo Flores</td></tr><tr><td>198</td><td>Nadia Flores</td></tr><tr><td>199</td><td>Olivia Flores</td></tr><tr><td>200</td><td>Pavel Flores</td></tr></tbody></table></div></div><p>Both queries return Nora (103) and students 197 through 200. The left join retains student records and identifies missing matched IDs; <code>NOT EXISTS</code> tests the absence of a related enrollment directly. Both results can include each student&#39;s name beside the identifier.</p>
+<h3>Check a supporting query on its own</h3>
+<p class="task-action">Before embedding a subquery, run its supporting question separately in your own editor.</p>
+<p>For Section 9.1, run <code>SELECT AVG(credits) FROM courses;</code> on its own. It should return one row and one column with value 3. Use that single value in the outer credit comparison. For Section 9.2, select and run only the inner <code>SELECT student_id FROM enrollments;</code>. It returns a one-column list with repeated IDs, which is suitable for <code>IN</code>. The number and meaning of the returned columns determine which outer pattern fits.</p>
+<h2>Common mistakes</h2>
+<p>The supporting result must fit the outer query&#39;s purpose. A scalar subquery returning several rows, an existence test without the required correlation, or union columns with incompatible meanings can invalidate that purpose. Union results also require an explicit order when sequence matters. Additional nesting is useful only when it helps express the question clearly.</p>
+<h2>Check your understanding</h2>
+<details><summary>1. Does IN duplicate <em>Maya</em> when her ID occurs twice in the subquery?</summary><p>No. Membership is a condition on each outer row, not a request to reproduce every matching inner row.</p></details>
+
+<details><summary>2. What makes the EXISTS example correlated?</summary><p>The inner condition uses the current outer student's ID to look for that student's enrollments.</p></details>
+
+<details><summary>3. How do UNION and UNION ALL differ?</summary><p>UNION removes duplicate result rows. UNION ALL retains every input occurrence.</p></details>
+
+<details><summary>4. Is a union a substitute for a join that adds course titles to registrations?</summary><p>No. A join matches related records to combine columns. A union combines compatible rows.</p></details>
+
+<h2>Chapter Summary</h2>
+<p>Subqueries can supply a single value, a membership list, or an existence test to another query (Beaulieu, 2020, Chapter 9). The required form depends on the supporting result and the meaning of one outer result row. Set operations instead combine compatible result rows, with <code>UNION</code> removing duplicates and <code>UNION ALL</code> retaining occurrences. Chapter 10 turns from retrieving data to controlling related changes through transactions.</p>
+<p>Oracle (2026) documents <a href="https://dev.mysql.com/doc/refman/8.4/en/subqueries.html">Subqueries</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/exists-and-not-exists-subqueries.html">Subqueries with EXISTS or NOT EXISTS</a>, and <a href="https://dev.mysql.com/doc/refman/8.4/en/set-operations.html">Set Operations with UNION, INTERSECT, and EXCEPT</a>.</p>
+<h2 id="additional-resources"><span id="additional-reading">Additional Resources</span></h2>
+
+<ul>
+<li><p><a href="https://sqlbolt.com/topic/subqueries">Subqueries</a>. Read the example that uses an average in a filter. Work out what the inner query returns before deciding which rows the outer query will keep.</p>
+</li>
+<li><p><a href="https://www.w3schools.com/sql/trysql.asp?filename=trysql_select_exists">Try EXISTS in the W3Schools SQL editor</a>. Find suppliers with at least one product priced below 10. Change the cutoff to 5 and run the query again. Why can that change remove suppliers from the result?</p>
+</li>
+</ul>
+<!-- bibliography
+W3Schools. (n.d.). *SQL tutorial* [Interactive tutorial]. <https://www.w3schools.com/sql/>
+
+Beaulieu, A. (2020). *Learning SQL: Generate, manipulate, and retrieve data* (3rd ed.). O’Reilly Media.
+
+Oracle. (2026, December 1). *MySQL 8.4 reference manual* (Rev. 85063). <https://dev.mysql.com/doc/refman/8.4/en/>
+
+SQLBolt. (n.d.). *Learn SQL with simple, interactive exercises*. <https://sqlbolt.com/>
+--></main><footer class="course-footer"><nav class="book-navigation" aria-label="Chapter navigation"><a rel="prev" href="chapter-08.html">Previous: Chapter 8</a><a href="index.html">Table of Contents</a><a rel="next" href="chapter-10.html">Next: Chapter 10</a></nav></footer></div></div><dialog id="image-viewer" aria-label="Enlarged illustration"><div class="image-toolbar"><a class="open-original" target="_blank" rel="noopener">Open original image</a><button type="button" class="zoom-image">Actual size</button><button type="button" class="close-image">Close image</button></div><p class="image-status" role="status" hidden></p><img alt="" hidden></dialog><div class="sr-only" id="copy-status" role="status"></div></body></html>
