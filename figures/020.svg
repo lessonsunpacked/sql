@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc" data-visual-system="source-operation-result-v1">
+<title id="title">Use the inner query’s answer to filter courses</title>
+<desc id="desc">AVG credits across all twelve courses is three. The blue selected course rows C10, C11, C32, and C41 flow downward into a standalone orange funnel labeled WHERE credits greater than three. The average supplies the condition. The green query result contains C11, C32, and C41 with their course titles and credits.</desc>
+<defs><marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#8A9CAB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><linearGradient id="funnel-fill" x2="0" y2="1"><stop stop-color="#FFF1D9"/><stop offset="1" stop-color="#FFC37B"/></linearGradient></defs>
+<rect width="1600" height="900" rx="24" fill="#FCFDFE"/>
+<g transform="translate(80 45) scale(0.9)"><g font-family="Arial, Helvetica, sans-serif">
+<text x="70" y="75" font-size="36" fill="#20394E" font-weight="700" text-anchor="start">Use the inner query’s answer to filter courses</text>
+<text x="70" y="120" font-size="26" fill="#617688" font-weight="400" text-anchor="start">The inner query supplies the value used by WHERE.</text>
+<rect x="630" y="165" width="350" height="140" rx="14" fill="#EFF6FD" stroke="#2763AC" stroke-width="2"/>
+<text x="805" y="203" font-size="23" fill="#2763AC" font-weight="700" text-anchor="middle">INNER QUERY · courses</text>
+<text x="805" y="246" font-size="30" fill="#2763AC" font-weight="700" text-anchor="middle">AVG(credits) = 3</text>
+<text x="805" y="280" font-size="22" fill="#617688" font-weight="400" text-anchor="middle">All 12 rows: 36 ÷ 12</text>
+<path d="M805 318V356" fill="none" stroke="#8A9CAB" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#flow-arrow)"/>
+<text x="70" y="350" font-size="26" fill="#2763AC" font-weight="700" text-anchor="start">SOURCE · selected courses</text>
+<text x="980" y="350" font-size="26" fill="#168068" font-weight="700" text-anchor="start">QUERY RESULT</text>
+<rect x="70" y="390" width="560" height="300" rx="12" fill="#F0F6FE" stroke="#2763AC" stroke-width="2"/>
+<path d="M82 390H618Q630 390 630 402V450H70V402Q70 390 82 390" fill="#2763AC"/>
+<text x="88" y="429" font-size="23" fill="#FFFFFF" font-weight="700" text-anchor="start">course_id</text>
+<text x="216" y="429" font-size="23" fill="#FFFFFF" font-weight="700" text-anchor="start">course_title</text>
+<text x="534" y="429" font-size="23" fill="#FFFFFF" font-weight="700" text-anchor="start">credits</text>
+<path d="M72 450H628" stroke="#FFFFFF" stroke-width="4"/>
+<text x="88" y="489" font-size="24" fill="#20394E" font-weight="400" text-anchor="start">C10</text>
+<text x="216" y="489" font-size="24" fill="#20394E" font-weight="400" text-anchor="start">Database Foundations</text>
+<text x="534" y="489" font-size="24" fill="#20394E" font-weight="400" text-anchor="start">3</text>
+<path d="M72 510H628" stroke="#FFFFFF" stroke-width="4"/>
+<text x="88" y="549" font-size="24" fill="#20394E" font-weight="400" text-anchor="start">C11</text>
+<text x="216" y="549" font-size="24" fill="#20394E" font-weight="400" text-anchor="start">Programming Fundamentals</text>
+<text x="534" y="549" font-size="24" fill="#20394E" font-weight="400" text-anchor="start">4</text>
+<path d="M72 570H628" stroke="#FFFFFF" stroke-width="4"/>
+<text x="88" y="609" font-size="24" fill="#20394E" font-weight="400" text-anchor="start">C32</text>
+<text x="216" y="609" font-size="24" fill="#20394E" font-weight="400" text-anchor="start">Political Research Methods</text>
+<text x="534" y="609" font-size="24" fill="#20394E" font-weight="400" text-anchor="start">4</text>
+<path d="M72 630H628" stroke="#FFFFFF" stroke-width="4"/>
+<text x="88" y="669" font-size="24" fill="#20394E" font-weight="400" text-anchor="start">C41</text>
+<text x="216" y="669" font-size="24" fill="#20394E" font-weight="400" text-anchor="start">Financial Accounting</text>
+<text x="534" y="669" font-size="24" fill="#20394E" font-weight="400" text-anchor="start">4</text>
+<rect x="980" y="390" width="560" height="240" rx="12" fill="#E8F6EE" stroke="#168068" stroke-width="2"/>
+<path d="M992 390H1528Q1540 390 1540 402V450H980V402Q980 390 992 390" fill="#168068"/>
+<text x="998" y="429" font-size="23" fill="#FFFFFF" font-weight="700" text-anchor="start">course_id</text>
+<text x="1126" y="429" font-size="23" fill="#FFFFFF" font-weight="700" text-anchor="start">course_title</text>
+<text x="1444" y="429" font-size="23" fill="#FFFFFF" font-weight="700" text-anchor="start">credits</text>
+<path d="M982 450H1538" stroke="#FFFFFF" stroke-width="4"/>
+<text x="998" y="489" font-size="24" fill="#20394E" font-weight="400" text-anchor="start">C11</text>
+<text x="1126" y="489" font-size="24" fill="#20394E" font-weight="400" text-anchor="start">Programming Fundamentals</text>
+<text x="1444" y="489" font-size="24" fill="#20394E" font-weight="400" text-anchor="start">4</text>
+<path d="M982 510H1538" stroke="#FFFFFF" stroke-width="4"/>
+<text x="998" y="549" font-size="24" fill="#20394E" font-weight="400" text-anchor="start">C32</text>
+<text x="1126" y="549" font-size="24" fill="#20394E" font-weight="400" text-anchor="start">Political Research Methods</text>
+<text x="1444" y="549" font-size="24" fill="#20394E" font-weight="400" text-anchor="start">4</text>
+<path d="M982 570H1538" stroke="#FFFFFF" stroke-width="4"/>
+<text x="998" y="609" font-size="24" fill="#20394E" font-weight="400" text-anchor="start">C41</text>
+<text x="1126" y="609" font-size="24" fill="#20394E" font-weight="400" text-anchor="start">Financial Accounting</text>
+<text x="1444" y="609" font-size="24" fill="#20394E" font-weight="400" text-anchor="start">4</text>
+<text x="805" y="405" font-size="28" fill="#B95516" font-weight="700" text-anchor="middle">WHERE credits &gt; 3</text>
+<path d="M733 490H877L823 555V618L787 636V555Z" fill="url(#funnel-fill)" stroke="#D87821" stroke-width="3" stroke-linejoin="round"/>
+<ellipse cx="805" cy="490" rx="72" ry="11" fill="#FFF6E8" stroke="#D87821" stroke-width="3"/>
+<path d="M646 500H665Q685 500 685 480V452Q685 432 705 432H785Q805 432 805 452V490" fill="none" stroke="#8A9CAB" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#flow-arrow)"/>
+<path d="M805 652V732Q805 752 825 752H936Q956 752 956 732V518Q956 498 976 498H980" fill="none" stroke="#8A9CAB" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#flow-arrow)"/>
+</g></g></svg>
