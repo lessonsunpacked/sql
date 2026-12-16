@@ -1,0 +1,713 @@
+1
+00:00:03,344 --> 00:00:06,919
+In this video, we'll give one local
+practice account permission to read one
+
+2
+00:00:06,969 --> 00:00:11,969
+table, test allowed and denied
+actions, and remove that permission.
+
+3
+00:00:13,536 --> 00:00:17,696
+First, let's distinguish logging
+in from having permission to act.
+
+4
+00:00:17,771 --> 00:00:21,396
+Authentication verifies the
+account used to connect.
+
+5
+00:00:21,471 --> 00:00:26,096
+Authorization determines the actions
+that account may perform afterward.
+
+6
+00:00:26,171 --> 00:00:28,721
+A valid password does
+not automatically allow
+
+7
+00:00:28,796 --> 00:00:31,584
+reading every table or changing a grade.
+
+8
+00:00:32,784 --> 00:00:37,084
+Least privilege means giving only
+the access needed for the task.
+
+9
+00:00:37,159 --> 00:00:40,584
+A course-report reader
+needs select on courses.
+
+10
+00:00:40,659 --> 00:00:42,884
+It does not need to update credits, read
+
+11
+00:00:42,934 --> 00:00:46,109
+student records, or create other accounts.
+
+12
+00:00:46,159 --> 00:00:48,779
+We will check those limits
+as the actual reader.
+
+13
+00:00:50,702 --> 00:00:54,777
+Use your existing local setup
+connection as Administrator.
+
+14
+00:00:54,852 --> 00:00:59,177
+Create a separate connection named
+Practice Reader after the demo account and
+
+15
+00:00:59,252 --> 00:01:01,952
+course-read grant have been created.
+
+16
+00:01:02,027 --> 00:01:06,467
+Keep administrator statements and reader
+tests in their separate working files.
+
+17
+00:01:07,667 --> 00:01:10,917
+The numbered phases run across both files.
+
+18
+00:01:10,967 --> 00:01:15,217
+For example, an administrator grants
+access, then the reader tests it.
+
+19
+00:01:15,292 --> 00:01:19,667
+Later the administrator revokes that
+access, and the reader tests again.
+
+20
+00:01:19,717 --> 00:01:22,392
+The connection label is part of each task.
+
+21
+00:01:24,299 --> 00:01:27,299
+Administrator task one
+confirms Owen, student
+
+22
+00:01:27,349 --> 00:01:32,042
+one hundred four, in 10504
+with a pending grade.
+
+23
+00:01:32,298 --> 00:01:34,673
+Administrator task two creates the named
+
+24
+00:01:34,723 --> 00:01:37,923
+local reader with a local practice password.
+
+25
+00:01:37,998 --> 00:01:43,598
+MySQL identifies this account using
+both its user name and localhost.
+
+26
+00:01:43,673 --> 00:01:46,939
+This example creates only
+that local learning account.
+
+27
+00:01:48,139 --> 00:01:52,014
+The password shown is public
+disposable teaching data.
+
+28
+00:01:52,089 --> 00:01:56,439
+Replace it with a local practice password
+and use the same chosen value when
+
+29
+00:01:56,514 --> 00:01:58,489
+connecting as the reader.
+
+30
+00:01:58,564 --> 00:02:02,214
+Never put your real administrator
+password in the script.
+
+31
+00:02:02,289 --> 00:02:05,734
+Account creation does not
+yet grant select on courses.
+
+32
+00:02:07,660 --> 00:02:11,525
+Next, let's give the practice
+reader one specific permission.
+
+33
+00:02:11,600 --> 00:02:15,375
+Grant select names the
+permitted action: reading data.
+
+34
+00:02:15,425 --> 00:02:20,405
+On Lakeview dot courses names its
+scope: one table in one database.
+
+35
+00:02:20,500 --> 00:02:23,254
+To names the account that
+receives the permission.
+
+36
+00:02:24,454 --> 00:02:27,604
+We will grant only that
+action at that scope.
+
+37
+00:02:27,679 --> 00:02:31,804
+It does not grant update on
+courses or select on students.
+
+38
+00:02:31,879 --> 00:02:36,104
+Inspect the specific object grant
+afterward rather than treating any grant
+
+39
+00:02:36,154 --> 00:02:38,462
+output as unlimited access.
+
+40
+00:02:40,360 --> 00:02:43,735
+Pause and complete Administrator task three.
+
+41
+00:02:43,810 --> 00:02:46,060
+Grant select on Lakeview dot courses to the
+
+42
+00:02:46,110 --> 00:02:49,460
+named local reader, then inspect its grants.
+
+43
+00:02:49,535 --> 00:02:52,525
+Keep the scope to this one table and action.
+
+44
+00:02:52,610 --> 00:02:54,435
+Resume for the code answer.
+
+45
+00:02:56,450 --> 00:03:00,900
+Pause here, then resume when you are ready.
+
+46
+00:03:01,340 --> 00:03:05,265
+This grant gives the reader
+select on Lakeview dot courses.
+
+47
+00:03:05,365 --> 00:03:09,115
+Show grants includes that
+specific object permission.
+
+48
+00:03:09,165 --> 00:03:13,233
+The selected-field panel states
+the action and scope we verified.
+
+49
+00:03:14,433 --> 00:03:16,333
+The account still has no course-update
+
+50
+00:03:16,383 --> 00:03:20,058
+permission and no
+student-table read permission.
+
+51
+00:03:20,108 --> 00:03:22,433
+The next test switches to Practice Reader,
+
+52
+00:03:22,483 --> 00:03:25,593
+reconnects, and reads the
+existing course records.
+
+53
+00:03:27,510 --> 00:03:31,860
+Use the SQLTools connection
+workflow you already learned.
+
+54
+00:03:31,935 --> 00:03:34,460
+Choose the MySQL driver and the same local
+
+55
+00:03:34,535 --> 00:03:37,760
+server and port as your existing connection.
+
+56
+00:03:37,835 --> 00:03:42,105
+Name this second connection Practice
+Reader and use the demo user name.
+
+57
+00:03:43,305 --> 00:03:47,655
+Enter the local practice password
+chosen in the create user command.
+
+58
+00:03:47,730 --> 00:03:50,330
+Set the database field to Lakeview.
+
+59
+00:03:50,405 --> 00:03:54,333
+This SQLTools driver
+requires a database value.
+
+60
+00:03:54,565 --> 00:03:59,665
+Practice Reader task four calls current
+user to identify the connected account.
+
+61
+00:03:59,740 --> 00:04:04,215
+Expect the named practice reader
+at localhost, as displayed here.
+
+62
+00:04:04,290 --> 00:04:08,851
+If it shows your administrator account,
+stop and select the correct connection.
+
+63
+00:04:10,051 --> 00:04:12,201
+A successful query as an administrator
+
+64
+00:04:12,276 --> 00:04:15,301
+would not prove that the reader has access.
+
+65
+00:04:15,351 --> 00:04:19,701
+The identity check gives meaning to
+the permission tests that follow.
+
+66
+00:04:19,776 --> 00:04:22,946
+Keep the reader connection
+selected for the next task.
+
+67
+00:04:24,840 --> 00:04:28,265
+Pause and complete
+Practice Reader task five.
+
+68
+00:04:28,340 --> 00:04:30,440
+Reconnect with the reader account, confirm
+
+69
+00:04:30,465 --> 00:04:33,590
+its identity, and run the same course query.
+
+70
+00:04:33,640 --> 00:04:36,305
+Predict the twelve existing courses.
+
+71
+00:04:36,390 --> 00:04:38,154
+Resume for the code answer.
+
+72
+00:04:40,158 --> 00:04:44,608
+Pause here, then resume when you are ready.
+
+73
+00:04:45,049 --> 00:04:50,374
+The course query now succeeds as the
+actual reader and returns twelve rows.
+
+74
+00:04:50,424 --> 00:04:52,924
+The panel previews the first four.
+
+75
+00:04:52,999 --> 00:04:56,625
+These are the same course records
+used throughout the query lessons.
+
+76
+00:04:57,825 --> 00:05:00,750
+The grant changed what this account may do.
+
+77
+00:05:00,825 --> 00:05:05,350
+It did not create different course
+records or change the stored data.
+
+78
+00:05:05,425 --> 00:05:09,501
+Keep the reader selected while testing
+which other actions remain denied.
+
+79
+00:05:11,402 --> 00:05:16,152
+Pause and complete task six only
+as the confirmed Practice Reader.
+
+80
+00:05:16,227 --> 00:05:20,527
+Attempt the targeted C ten credit
+update shown in the reader task.
+
+81
+00:05:20,577 --> 00:05:24,852
+Predict an update-permission
+denial, not a changed credit value.
+
+82
+00:05:24,927 --> 00:05:27,653
+Resume for the code and expected outcome.
+
+83
+00:05:29,658 --> 00:05:34,108
+Pause here, then resume when you are ready.
+
+84
+00:05:34,549 --> 00:05:37,824
+The update is denied as the actual reader.
+
+85
+00:05:37,899 --> 00:05:40,449
+Having select permission
+allowed reading course
+
+86
+00:05:40,499 --> 00:05:43,659
+values, but it did not
+authorize changing them.
+
+87
+00:05:44,859 --> 00:05:48,834
+An expected denial is a
+successful access test here.
+
+88
+00:05:48,909 --> 00:05:53,434
+Return to Administrator for an
+independent check of the stored value.
+
+89
+00:05:53,509 --> 00:05:55,809
+Testing as the administrator by mistake
+
+90
+00:05:55,884 --> 00:05:58,284
+would answer the wrong permissions question.
+
+91
+00:06:00,215 --> 00:06:04,015
+Administrator task seven
+reads C ten directly.
+
+92
+00:06:04,090 --> 00:06:06,640
+Its credit value remains three.
+
+93
+00:06:06,690 --> 00:06:11,429
+The reader's attempted update was refused
+and did not change the stored value.
+
+94
+00:06:12,629 --> 00:06:16,804
+This second check connects the
+access test with data integrity.
+
+95
+00:06:16,854 --> 00:06:21,404
+We have both the reader's denial and
+the administrator's unchanged record,
+
+96
+00:06:21,454 --> 00:06:26,120
+rather than assuming a denied-looking
+message explains every possible state.
+
+97
+00:06:28,024 --> 00:06:33,099
+Practice Reader task eight tries to
+read student identifiers and names.
+
+98
+00:06:33,174 --> 00:06:37,624
+MySQL denies the select action on
+students, because the account was granted
+
+99
+00:06:37,699 --> 00:06:39,719
+access only to courses.
+
+100
+00:06:40,919 --> 00:06:44,894
+This is the table scope of
+least privilege in the example.
+
+101
+00:06:44,944 --> 00:06:47,294
+The same reader can read course titles and
+
+102
+00:06:47,369 --> 00:06:50,000
+still be unable to read student records.
+
+103
+00:06:50,244 --> 00:06:54,019
+Now let's remove that permission
+and test access again.
+
+104
+00:06:54,094 --> 00:06:59,794
+Revoke select on Lakeview dot courses
+removes that same direct table permission.
+
+105
+00:06:59,869 --> 00:07:03,669
+From names the account losing the
+permission, just as to named the account
+
+106
+00:07:03,719 --> 00:07:05,010
+receiving the grant.
+
+107
+00:07:06,210 --> 00:07:11,510
+The account can still be a valid login
+after its table privilege is removed.
+
+108
+00:07:11,560 --> 00:07:15,960
+We must reconnect as that reader and
+test the course read again to observe its
+
+109
+00:07:16,035 --> 00:07:17,734
+new authorization state.
+
+110
+00:07:19,611 --> 00:07:22,961
+Pause and complete Administrator task nine.
+
+111
+00:07:23,036 --> 00:07:25,361
+Revoke select on Lakeview dot courses from
+
+112
+00:07:25,386 --> 00:07:28,386
+the named reader, then inspect the grants.
+
+113
+00:07:28,461 --> 00:07:31,101
+Remove only the permission we added.
+
+114
+00:07:31,186 --> 00:07:32,989
+Resume for the code answer.
+
+115
+00:07:34,992 --> 00:07:39,442
+Pause here, then resume when you are ready.
+
+116
+00:07:39,882 --> 00:07:43,782
+The revoke command removes
+the specific select grant.
+
+117
+00:07:43,832 --> 00:07:46,232
+The account entry remains, but there is no
+
+118
+00:07:46,282 --> 00:07:48,936
+longer a select grant on the course table.
+
+119
+00:07:50,136 --> 00:07:54,936
+Do not judge the outcome from the
+administrator's ability to read courses.
+
+120
+00:07:54,986 --> 00:07:57,436
+That account still has its own permissions.
+
+121
+00:07:58,011 --> 00:08:02,309
+Switch to a fresh Practice Reader
+connection for the actual access test.
+
+122
+00:08:04,191 --> 00:08:09,066
+Practice Reader task ten reconnects
+with Lakeview as the database.
+
+123
+00:08:09,141 --> 00:08:11,216
+This new connection is denied because the
+
+124
+00:08:11,266 --> 00:08:14,366
+account no longer has access to Lakeview.
+
+125
+00:08:14,441 --> 00:08:17,282
+It cannot reach a course
+query in that connection.
+
+126
+00:08:18,482 --> 00:08:22,597
+The account still exists, but
+its course-read grant is gone.
+
+127
+00:08:22,647 --> 00:08:26,447
+We have checked a successful course
+read, denied update and student-table
+
+128
+00:08:26,497 --> 00:08:30,333
+actions, and denied database
+access after revocation.
+
+129
+00:08:30,573 --> 00:08:35,248
+Finish by disconnecting Practice
+Reader and returning to Administrator.
+
+130
+00:08:35,348 --> 00:08:39,073
+Drop user removes the
+named disposable account.
+
+131
+00:08:39,148 --> 00:08:43,461
+It does not remove the courses
+table or any registration data.
+
+132
+00:08:44,661 --> 00:08:48,786
+Name only the local learning
+account created in this chapter.
+
+133
+00:08:48,861 --> 00:08:53,461
+Existing administrator and other
+accounts keep their previous access.
+
+134
+00:08:53,536 --> 00:08:57,332
+Account cleanup is separate from
+dropping stored data tables.
+
+135
+00:08:59,257 --> 00:09:04,107
+Pause and complete Administrator task
+eleven after disconnecting the reader.
+
+136
+00:09:04,182 --> 00:09:07,597
+Drop only the named
+localhost practice account.
+
+137
+00:09:07,682 --> 00:09:09,762
+Keep every stored table.
+
+138
+00:09:09,857 --> 00:09:11,628
+Resume for the code answer.
+
+139
+00:09:13,658 --> 00:09:18,108
+Pause here, then resume when you are ready.
+
+140
+00:09:18,552 --> 00:09:21,752
+Drop user removes the disposable reader.
+
+141
+00:09:21,827 --> 00:09:27,002
+A new login using that removed account
+is rejected in our verification.
+
+142
+00:09:27,052 --> 00:09:29,993
+The preexisting accounts remain unchanged.
+
+143
+00:09:31,193 --> 00:09:36,393
+Removing this account does not delete
+courses, students, or enrollments.
+
+144
+00:09:36,493 --> 00:09:41,093
+Use the original Administrator connection
+to check the accepted registration and
+
+145
+00:09:41,193 --> 00:09:43,453
+full row totals before continuing.
+
+146
+00:09:45,382 --> 00:09:48,857
+Administrator task twelve
+checks Owen directly.
+
+147
+00:09:48,907 --> 00:09:54,682
+He remains student one hundred four
+in 10504, with a pending grade.
+
+148
+00:09:54,757 --> 00:09:58,281
+No access command changed
+that accepted registration.
+
+149
+00:09:58,757 --> 00:10:03,732
+Administrator task thirteen confirms the
+same totals: one thousand seven hundred
+
+150
+00:10:03,782 --> 00:10:08,607
+twenty-seven registrations, one thousand
+six hundred thirty recorded grades, and
+
+151
+00:10:08,682 --> 00:10:10,698
+ninety-seven pending grades.
+
+152
+00:10:11,152 --> 00:10:15,752
+You can now confirm a connection's identity,
+grant one action on one table, test
+
+153
+00:10:15,827 --> 00:10:18,542
+actual access, and revoke that grant.
+
+154
+00:10:18,769 --> 00:10:21,319
+Save both working files,
+keeping administrator
+
+155
+00:10:21,369 --> 00:10:23,805
+actions separate from the reader's tests.

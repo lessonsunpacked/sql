@@ -1,0 +1,975 @@
+1
+00:00:03,344 --> 00:00:07,184
+In this video, we'll write queries that
+choose columns, filter records, and
+
+2
+00:00:07,234 --> 00:00:10,184
+control the order and size of a result.
+
+3
+00:00:10,708 --> 00:00:14,049
+We'll predict each result
+and check what its rows mean.
+
+4
+00:00:15,615 --> 00:00:17,745
+Start with the course catalog.
+
+5
+00:00:17,807 --> 00:00:21,972
+Here we name only course ID,
+course title, and credits.
+
+6
+00:00:22,047 --> 00:00:24,372
+From still identifies the source table, and
+
+7
+00:00:24,422 --> 00:00:26,993
+order by still makes the result predictable.
+
+8
+00:00:28,193 --> 00:00:30,793
+The query returns twelve courses.
+
+9
+00:00:30,843 --> 00:00:34,768
+This panel shows the first four
+result rows for readability.
+
+10
+00:00:34,818 --> 00:00:38,618
+That is a display preview, not
+a limit added to the query.
+
+11
+00:00:38,693 --> 00:00:42,043
+Named columns make the saved query precise.
+
+12
+00:00:42,143 --> 00:00:46,551
+Reading these rows does not create a
+stored table or change the catalog.
+
+13
+00:00:48,469 --> 00:00:51,669
+You used aliases for
+connection checks earlier.
+
+14
+00:00:51,744 --> 00:00:55,169
+Now apply the same idea
+to course information.
+
+15
+00:00:55,244 --> 00:00:56,844
+Course title appears under the heading
+
+16
+00:00:56,894 --> 00:01:00,219
+title, and credits appears as credit hours.
+
+17
+00:01:00,269 --> 00:01:04,293
+The column list contains two
+expressions, separated by a comma.
+
+18
+00:01:05,493 --> 00:01:08,468
+These temporary headings
+belong to the result.
+
+19
+00:01:08,518 --> 00:01:11,493
+They do not rename columns in courses.
+
+20
+00:01:11,543 --> 00:01:16,143
+The twelve rows still come from the
+same catalog, sorted by course ID even
+
+21
+00:01:16,168 --> 00:01:19,093
+though that identifier is not displayed.
+
+22
+00:01:19,168 --> 00:01:23,482
+In this simple query, a sort column
+does not have to appear in the output.
+
+23
+00:01:25,361 --> 00:01:30,436
+In the previous lesson, where targeted
+one advisor before an update or deletion.
+
+24
+00:01:30,511 --> 00:01:34,536
+Here where decides which rows
+a read-only query returns.
+
+25
+00:01:34,611 --> 00:01:38,536
+Credits equals three keeps
+the six three-credit courses.
+
+26
+00:01:38,586 --> 00:01:40,445
+The preview shows four of them.
+
+27
+00:01:41,645 --> 00:01:44,195
+C ten and C twenty qualify.
+
+28
+00:01:44,270 --> 00:01:47,400
+Data Ethics has two credits
+and does not appear.
+
+29
+00:01:47,470 --> 00:01:49,870
+It is still stored in the catalog.
+
+30
+00:01:49,945 --> 00:01:54,620
+Fix a mistaken filter in the query
+rather than deleting correct course data.
+
+31
+00:01:54,695 --> 00:01:58,145
+Text literals such as C
+ten use single quotes.
+
+32
+00:01:58,220 --> 00:02:02,394
+A column reference such as course
+ID is not a quoted text value.
+
+33
+00:02:04,327 --> 00:02:08,827
+Next, let's choose comparisons that
+express different filtering questions.
+
+34
+00:02:08,902 --> 00:02:11,902
+Choose an operator that
+expresses the question.
+
+35
+00:02:11,977 --> 00:02:14,047
+Equals tests equality.
+
+36
+00:02:14,152 --> 00:02:17,552
+Less than followed by
+greater than means not equal.
+
+37
+00:02:17,627 --> 00:02:20,852
+Greater than and less than
+exclude the boundary value.
+
+38
+00:02:20,927 --> 00:02:23,725
+Adding an equals sign
+includes that boundary.
+
+39
+00:02:24,925 --> 00:02:27,150
+Use a numeric literal for credits and a
+
+40
+00:02:27,200 --> 00:02:30,650
+quoted text literal for a course identifier.
+
+41
+00:02:30,725 --> 00:02:35,675
+Write credit values as numbers and course
+identifiers as quoted text, as shown
+
+42
+00:02:35,725 --> 00:02:36,997
+in the examples.
+
+43
+00:02:38,924 --> 00:02:42,699
+Change the question to courses
+with more than three credits.
+
+44
+00:02:42,749 --> 00:02:48,224
+The greater-than comparison returns C
+eleven, C thirty-two, and C forty-one.
+
+45
+00:02:48,299 --> 00:02:49,988
+Each has four credits.
+
+46
+00:02:51,188 --> 00:02:54,338
+Compare this result with the equality query.
+
+47
+00:02:54,388 --> 00:02:58,538
+The output columns and condition
+can change independently.
+
+48
+00:02:58,613 --> 00:03:02,363
+Choose the columns needed to answer
+the request, then check whether each
+
+49
+00:03:02,413 --> 00:03:05,047
+returned row satisfies the condition.
+
+50
+00:03:06,994 --> 00:03:11,769
+Now restrict the result to the IT
+department and at least three credits.
+
+51
+00:03:11,819 --> 00:03:16,569
+The IT department has identifier
+D one in the existing model.
+
+52
+00:03:16,619 --> 00:03:19,957
+And requires both tests to
+be true for the same row.
+
+53
+00:03:21,157 --> 00:03:26,307
+The result contains C ten, C
+eleven, C twenty, and C twenty-one.
+
+54
+00:03:26,407 --> 00:03:29,957
+C eleven qualifies because
+four is at least three.
+
+55
+00:03:30,032 --> 00:03:33,807
+C twelve belongs to IT
+but has only two credits.
+
+56
+00:03:33,882 --> 00:03:35,682
+A course in another department fails the
+
+57
+00:03:35,732 --> 00:03:38,577
+department test even if
+it has enough credits.
+
+58
+00:03:40,486 --> 00:03:43,011
+Pause and complete task six.
+
+59
+00:03:43,086 --> 00:03:48,036
+Choose course C ten or C thirty,
+then require at least three credits.
+
+60
+00:03:48,086 --> 00:03:49,811
+Put parentheses around the two course
+
+61
+00:03:49,861 --> 00:03:53,086
+alternatives and predict which row remains.
+
+62
+00:03:53,161 --> 00:03:55,830
+Resume for the code answer before moving on.
+
+63
+00:03:57,867 --> 00:04:02,317
+Pause here, then resume when you are ready.
+
+64
+00:04:02,732 --> 00:04:06,582
+The parentheses make the alternatives
+one part of the condition.
+
+65
+00:04:06,657 --> 00:04:09,207
+Either course ID can satisfy that part,
+
+66
+00:04:09,257 --> 00:04:12,257
+but the credit requirement must also hold.
+
+67
+00:04:12,357 --> 00:04:14,107
+C ten has three credits.
+
+68
+00:04:14,682 --> 00:04:16,562
+C thirty has two.
+
+69
+00:04:16,657 --> 00:04:18,497
+Only C ten appears.
+
+70
+00:04:19,697 --> 00:04:24,372
+Without the intended grouping, and and
+or can produce a different question.
+
+71
+00:04:24,447 --> 00:04:27,997
+Write the parentheses to
+communicate your meaning directly.
+
+72
+00:04:28,072 --> 00:04:32,322
+Compare your query with this answer,
+correct it if necessary, and inspect the
+
+73
+00:04:32,372 --> 00:04:34,125
+result before continuing.
+
+74
+00:04:36,077 --> 00:04:38,927
+Now let's try the opposite of a condition.
+
+75
+00:04:39,002 --> 00:04:41,977
+Not reverses this equality condition.
+
+76
+00:04:42,052 --> 00:04:45,302
+A course qualifies when
+its credits are not three.
+
+77
+00:04:45,377 --> 00:04:47,727
+Here the credit column requires a value, so
+
+78
+00:04:47,802 --> 00:04:50,652
+every course can be
+tested as a known number.
+
+79
+00:04:50,702 --> 00:04:54,172
+The query returns six courses
+with two or four credits.
+
+80
+00:04:55,372 --> 00:04:59,022
+Negation needs more care
+when a value can be missing.
+
+81
+00:04:59,072 --> 00:05:02,022
+We will examine that with grades shortly.
+
+82
+00:05:02,097 --> 00:05:04,822
+A condition involving an unknown value does
+
+83
+00:05:04,872 --> 00:05:08,160
+not become a known answer
+simply by adding not.
+
+84
+00:05:10,119 --> 00:05:13,674
+Next, let's select values
+within an inclusive range.
+
+85
+00:05:13,734 --> 00:05:17,359
+Between two and three
+includes both two and three.
+
+86
+00:05:17,434 --> 00:05:20,209
+It returns nine courses
+from this full catalog,
+
+87
+00:05:20,259 --> 00:05:23,159
+excluding the three four-credit courses.
+
+88
+00:05:23,209 --> 00:05:26,253
+The preview shows the
+first four qualifying IDs.
+
+89
+00:05:27,453 --> 00:05:30,703
+Compare the returned
+credits with both endpoints.
+
+90
+00:05:30,778 --> 00:05:35,708
+Two-credit and three-credit courses
+qualify, while four-credit courses do not.
+
+91
+00:05:35,953 --> 00:05:39,008
+Now let's select from a
+list of allowed values.
+
+92
+00:05:39,103 --> 00:05:43,053
+In asks whether the student
+identifier belongs to this list.
+
+93
+00:05:43,103 --> 00:05:47,903
+The result contains Maya Patel, student
+one hundred one, and Nora Kim, student
+
+94
+00:05:47,953 --> 00:05:49,167
+one hundred three.
+
+95
+00:05:49,422 --> 00:05:53,492
+The two IDs are numbers, so
+they do not need text quotes.
+
+96
+00:05:53,542 --> 00:05:55,817
+In describes the allowed values clearly when
+
+97
+00:05:55,942 --> 00:05:59,142
+several alternatives
+concern the same column.
+
+98
+00:05:59,217 --> 00:06:01,792
+Order by requests the
+output order; the order
+
+99
+00:06:01,842 --> 00:06:04,709
+in the written list is
+not a display guarantee.
+
+100
+00:06:06,661 --> 00:06:09,926
+Next, let's find names
+that follow a text pattern.
+
+101
+00:06:09,976 --> 00:06:12,301
+Like compares text with a pattern.
+
+102
+00:06:12,376 --> 00:06:16,351
+M followed by the percent sign
+matches names starting with M.
+
+103
+00:06:16,426 --> 00:06:20,156
+Percent can match any sequence
+of characters, including none.
+
+104
+00:06:20,206 --> 00:06:23,131
+The full result has seven
+students: Maya and six
+
+105
+00:06:23,181 --> 00:06:25,945
+students named Mateo
+with different surnames.
+
+106
+00:06:27,145 --> 00:06:29,520
+The preview shows four rows.
+
+107
+00:06:29,645 --> 00:06:32,845
+Read the names and check
+that each starts with M.
+
+108
+00:06:32,920 --> 00:06:37,314
+Use the pattern exactly as shown,
+including the single quotes around it.
+
+109
+00:06:39,244 --> 00:06:43,094
+Let's also try a pattern that
+fixes the number of characters.
+
+110
+00:06:43,144 --> 00:06:46,369
+An underscore matches exactly one character.
+
+111
+00:06:46,444 --> 00:06:51,449
+This pattern has M, three underscores,
+a literal space, and then percent.
+
+112
+00:06:51,524 --> 00:06:53,774
+It matches a four-character
+first name beginning
+
+113
+00:06:53,824 --> 00:06:56,762
+with M, followed by a space and any surname.
+
+114
+00:06:57,962 --> 00:07:00,127
+Maya Patel qualifies.
+
+115
+00:07:00,187 --> 00:07:05,027
+Mateo has five letters before the space,
+so it does not match this pattern.
+
+116
+00:07:05,077 --> 00:07:09,577
+We are matching the full student name,
+not a separate first-name column.
+
+117
+00:07:09,627 --> 00:07:14,032
+Compare that one result with the seven
+rows from the broader M percent pattern.
+
+118
+00:07:15,927 --> 00:07:19,702
+Owen had a missing email in
+the original student preview.
+
+119
+00:07:19,777 --> 00:07:23,402
+Use email is null to find
+that kind of missing value.
+
+120
+00:07:23,477 --> 00:07:26,862
+This query returns eight
+students, including Owen Brooks.
+
+121
+00:07:27,437 --> 00:07:29,197
+Four are shown in the preview.
+
+122
+00:07:30,397 --> 00:07:33,797
+Null represents a missing or unknown value.
+
+123
+00:07:33,872 --> 00:07:38,547
+It is not an empty string, and it
+is not the text spelled N U L L.
+
+124
+00:07:38,622 --> 00:07:42,172
+Email equals null does not
+test for missing email.
+
+125
+00:07:42,247 --> 00:07:46,576
+Its comparison is unknown, and
+where retains only true conditions.
+
+126
+00:07:48,511 --> 00:07:53,686
+Is not null selects the other ninety-two
+students whose email value is known.
+
+127
+00:07:53,761 --> 00:07:58,336
+Together, the eight missing values and
+ninety-two known values account for all
+
+128
+00:07:58,386 --> 00:07:59,836
+one hundred students.
+
+129
+00:08:00,299 --> 00:08:03,799
+This query asks for known
+grades unequal to A.
+
+130
+00:08:03,874 --> 00:08:08,174
+It returns one thousand two hundred
+fifty-three enrollment records.
+
+131
+00:08:08,224 --> 00:08:10,791
+The first four result rows are shown here.
+
+132
+00:08:11,991 --> 00:08:17,416
+Pending grades are null, so grade not
+equal to A is unknown for those records.
+
+133
+00:08:17,466 --> 00:08:19,391
+They do not qualify.
+
+134
+00:08:19,466 --> 00:08:24,256
+If the real request includes pending
+grades, this condition is incomplete.
+
+135
+00:08:24,306 --> 00:08:27,336
+We need to state that
+missing-value case explicitly.
+
+136
+00:08:29,236 --> 00:08:31,811
+Pause and complete task fifteen.
+
+137
+00:08:31,886 --> 00:08:35,611
+Keep grades other than A and
+include pending grades as well.
+
+138
+00:08:35,661 --> 00:08:41,126
+Return student ID, CRN, and grade,
+sorted by the two identifiers.
+
+139
+00:08:41,201 --> 00:08:45,011
+Resume for the answer, even if you
+need help completing the condition.
+
+140
+00:08:47,034 --> 00:08:51,484
+Pause here, then resume when you are ready.
+
+141
+00:08:51,903 --> 00:08:56,453
+The or condition keeps a known
+non-A grade or a missing grade.
+
+142
+00:08:56,503 --> 00:09:00,653
+The result grows to one thousand
+three hundred forty-nine records.
+
+143
+00:09:00,703 --> 00:09:03,401
+The difference is ninety-six pending grades.
+
+144
+00:09:04,601 --> 00:09:09,201
+Student ID and CRN together
+identify a registration.
+
+145
+00:09:09,301 --> 00:09:12,401
+Sorting by both keeps
+the preview predictable.
+
+146
+00:09:12,476 --> 00:09:16,476
+Inspect your condition and
+result count, then continue.
+
+147
+00:09:16,526 --> 00:09:20,201
+We have changed which records appear in
+the result, while the full enrollments
+
+148
+00:09:20,251 --> 00:09:24,265
+table still contains one thousand
+seven hundred twenty-seven records.
+
+149
+00:09:26,203 --> 00:09:29,578
+Now let's list the different
+credit values just once.
+
+150
+00:09:29,628 --> 00:09:33,478
+Distinct removes duplicate
+combinations from the result.
+
+151
+00:09:33,553 --> 00:09:38,428
+Selecting only credits returns
+three values: two, three, and four.
+
+152
+00:09:38,503 --> 00:09:41,169
+Order by credits puts
+them in ascending order.
+
+153
+00:09:42,369 --> 00:09:45,419
+This does not remove any catalog rows.
+
+154
+00:09:45,494 --> 00:09:47,719
+All twelve courses remain.
+
+155
+00:09:47,794 --> 00:09:51,894
+Distinct applies to everything in the
+selected output, so adding another
+
+156
+00:09:51,944 --> 00:09:56,200
+selected column can change which
+combinations count as duplicates.
+
+157
+00:09:58,141 --> 00:10:01,441
+Now select course ID and credits together.
+
+158
+00:10:01,516 --> 00:10:04,416
+Every course identifier
+differs, so all twelve
+
+159
+00:10:04,491 --> 00:10:07,691
+course-credit combinations remain distinct.
+
+160
+00:10:07,741 --> 00:10:09,390
+The preview shows four.
+
+161
+00:10:10,590 --> 00:10:15,315
+Compare twelve combinations here with
+three values on the previous screen.
+
+162
+00:10:15,390 --> 00:10:20,465
+Distinct does not mean one row for
+whichever column happens to interest us.
+
+163
+00:10:20,540 --> 00:10:23,421
+It compares the complete
+selected combination.
+
+164
+00:10:25,369 --> 00:10:30,034
+Next, let's choose which matching rows
+appear first and how many to display.
+
+165
+00:10:30,109 --> 00:10:33,434
+You already used order by
+and limit for inspection.
+
+166
+00:10:33,509 --> 00:10:35,809
+Now choose the order deliberately.
+
+167
+00:10:35,884 --> 00:10:39,334
+Credits descending puts the
+four-credit courses first.
+
+168
+00:10:39,409 --> 00:10:43,159
+Course ID ascending breaks
+ties between those courses.
+
+169
+00:10:43,234 --> 00:10:46,994
+Limit two then returns C eleven
+followed by C thirty-two.
+
+170
+00:10:48,194 --> 00:10:53,619
+C forty-one also has four credits, but
+its identifier sorts after those two.
+
+171
+00:10:53,694 --> 00:10:56,094
+Limiting before specifying a useful order
+
+172
+00:10:56,144 --> 00:10:59,294
+would not answer the same request reliably.
+
+173
+00:10:59,344 --> 00:11:04,069
+The result contains at most two rows;
+no course is removed from storage.
+
+174
+00:11:05,944 --> 00:11:08,544
+Pause and complete task nineteen.
+
+175
+00:11:08,644 --> 00:11:11,074
+Show the three-credit
+IT courses, with course
+
+176
+00:11:11,149 --> 00:11:14,474
+ID, a readable title heading, and credits.
+
+177
+00:11:14,574 --> 00:11:16,539
+Sort by course ID.
+
+178
+00:11:16,624 --> 00:11:21,754
+Translate the requested output, row
+conditions, and order into separate clauses.
+
+179
+00:11:21,829 --> 00:11:24,021
+Resume for the complete code answer.
+
+180
+00:11:26,034 --> 00:11:30,484
+Pause here, then resume when you are ready.
+
+181
+00:11:30,903 --> 00:11:36,233
+The selected output names course ID,
+course title as title, and credits.
+
+182
+00:11:36,308 --> 00:11:38,063
+From names courses.
+
+183
+00:11:38,133 --> 00:11:42,158
+Where requires department D
+one and credits equal to three.
+
+184
+00:11:42,233 --> 00:11:44,936
+Order by course ID finishes the query.
+
+185
+00:11:46,136 --> 00:11:51,481
+The exact result is C ten, Database
+Foundations; C twenty, Web Foundations; and
+
+186
+00:11:51,556 --> 00:11:54,201
+C twenty-one, Computer Networks.
+
+187
+00:11:54,276 --> 00:11:55,676
+Each has three credits.
+
+188
+00:11:56,276 --> 00:11:58,901
+The alias labels the result heading.
+
+189
+00:11:58,976 --> 00:12:01,001
+If another department appears, correct the
+
+190
+00:12:01,076 --> 00:12:03,750
+filter rather than
+changing the stored course.
+
+191
+00:12:05,674 --> 00:12:10,074
+For task twenty, keep the same query
+structure and change only the credit
+
+192
+00:12:10,124 --> 00:12:11,874
+condition to two.
+
+193
+00:12:11,949 --> 00:12:15,083
+Predict the matching IT
+course before running it.
+
+194
+00:12:16,283 --> 00:12:21,408
+The result is one row: C twelve,
+Digital Literacy, with two credits.
+
+195
+00:12:21,458 --> 00:12:24,058
+Compare it with the three-credit result.
+
+196
+00:12:24,133 --> 00:12:26,583
+You changed the question
+in your saved query.
+
+197
+00:12:26,840 --> 00:12:31,065
+For task twenty-one, ask
+for five-credit IT courses.
+
+198
+00:12:31,140 --> 00:12:36,274
+No course in this dataset satisfies both
+requirements, so the result is empty.
+
+199
+00:12:37,474 --> 00:12:41,074
+An empty result does not
+automatically mean an error.
+
+200
+00:12:41,149 --> 00:12:46,083
+Check the source and condition, then
+decide whether no match is a valid answer.
+
+201
+00:12:46,344 --> 00:12:48,819
+Write these clauses in their SQL order:
+
+202
+00:12:48,894 --> 00:12:52,164
+select, from, where, order by, and limit.
+
+203
+00:12:52,239 --> 00:12:56,279
+In this simple query, the useful
+interpretation is to find rows, test
+
+204
+00:12:56,329 --> 00:13:00,875
+conditions, form the selected output,
+and then order and limit the result.
+
+205
+00:13:02,075 --> 00:13:06,425
+Do not use a result alias in where
+as though it were a stored column.
+
+206
+00:13:06,500 --> 00:13:09,350
+Use the original column reference there.
+
+207
+00:13:09,425 --> 00:13:14,225
+Keep commas between output expressions,
+single quotes around text literals, and
+
+208
+00:13:14,250 --> 00:13:16,563
+a semicolon at the end of the statement.
+
+209
+00:13:18,444 --> 00:13:23,214
+You can now choose result columns, write
+conditions, handle missing values, and
+
+210
+00:13:23,289 --> 00:13:25,614
+sort before limiting a result.
+
+211
+00:13:25,689 --> 00:13:30,083
+Explain why each row qualifies and
+what the displayed row count means.

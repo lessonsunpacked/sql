@@ -1,0 +1,5 @@
+student_id,student_name,email,crn,course_id,course_title,credits,department_id,department_name,term,section_number,instructor_id,instructor_name,grade
+101,Maya Patel,maya@example.test,10501,C10,Database Foundations,3,D1,IT,Fall 2026,01,I7,Alex Chen,A
+101,Maya Patel,maya@example.test,10503,C20,Web Foundations,3,D1,IT,Fall 2026,01,I8,Sam Rivera,B
+102,Leo Ortiz,leo@example.test,10501,C10,Database Foundations,3,D1,IT,Fall 2026,01,I7,Alex Chen,NULL
+104,Owen Brooks,NULL,10502,C10,Database Foundations,3,D1,IT,Fall 2026,02,I8,Sam Rivera,C

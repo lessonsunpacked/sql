@@ -1,0 +1,694 @@
+1
+00:00:03,344 --> 00:00:07,169
+In this video, we'll use transactions
+to inspect related changes before
+
+2
+00:00:07,219 --> 00:00:09,644
+accepting or canceling them.
+
+3
+00:00:09,694 --> 00:00:12,019
+We'll first practice
+COMMIT and ROLLBACK, then
+
+4
+00:00:12,069 --> 00:00:15,469
+move one registration
+as a complete operation.
+
+5
+00:00:16,000 --> 00:00:20,619
+We will target Owen's registration
+and leave unrelated records unchanged.
+
+6
+00:00:22,174 --> 00:00:25,664
+Task one checks Owen,
+student one hundred four.
+
+7
+00:00:25,714 --> 00:00:31,250
+The result must be exactly one
+row: section 10502, grade C.
+
+8
+00:00:31,505 --> 00:00:35,255
+Stop before changing anything
+if your result differs.
+
+9
+00:00:35,330 --> 00:00:39,530
+A starting check protects us from
+applying a lesson to the wrong state.
+
+10
+00:00:39,605 --> 00:00:44,830
+Save the working file as chapter ten dot
+SQL and keep this same connection for
+
+11
+00:00:44,855 --> 00:00:46,918
+the following transaction steps.
+
+12
+00:00:48,819 --> 00:00:50,744
+Before changing a record, let's learn the
+
+13
+00:00:50,844 --> 00:00:53,819
+three commands that control a transaction.
+
+14
+00:00:53,894 --> 00:00:58,019
+Start transaction begins a group of
+changes in the current connection.
+
+15
+00:00:58,094 --> 00:01:01,459
+Rollback cancels its
+uncommitted row changes.
+
+16
+00:01:01,544 --> 00:01:03,419
+Commit accepts them.
+
+17
+00:01:03,469 --> 00:01:06,944
+The spelling tells us the choice, but
+the result check tells us whether the
+
+18
+00:01:06,994 --> 00:01:08,507
+choice is justified.
+
+19
+00:01:09,707 --> 00:01:14,922
+Keep table creation, alteration, deletion,
+setup imports, and account commands
+
+20
+00:01:14,972 --> 00:01:17,172
+outside this exercise.
+
+21
+00:01:17,222 --> 00:01:21,142
+Between these boundaries, use
+the demonstrated row changes.
+
+22
+00:01:21,217 --> 00:01:25,717
+If a step fails or its result differs,
+use rollback in this connection and stop
+
+23
+00:01:25,767 --> 00:01:26,866
+to inspect it.
+
+24
+00:01:28,761 --> 00:01:35,436
+Task two begins a transaction, then
+changes only Owen's 10502 grade to A.
+
+25
+00:01:35,486 --> 00:01:38,211
+The where condition uses both student ID and
+
+26
+00:01:38,311 --> 00:01:41,988
+CRN, just as we targeted
+a specific row earlier.
+
+27
+00:01:43,188 --> 00:01:46,163
+The select in this connection now shows A.
+
+28
+00:01:46,238 --> 00:01:50,373
+This is our proposed change, and
+the transaction is still open.
+
+29
+00:01:50,423 --> 00:01:52,873
+We have not accepted it with commit.
+
+30
+00:01:52,948 --> 00:01:56,302
+Keep this connection active
+while choosing what to do next.
+
+31
+00:01:58,219 --> 00:02:00,469
+Task three runs rollback in that same
+
+32
+00:02:00,519 --> 00:02:03,904
+connection, then selects
+the registration again.
+
+33
+00:02:03,994 --> 00:02:05,794
+The grade is C.
+
+34
+00:02:05,844 --> 00:02:08,690
+The proposed A was canceled
+rather than accepted.
+
+35
+00:02:09,890 --> 00:02:14,525
+We can explain the two observations:
+inside the open transaction, our connection
+
+36
+00:02:14,600 --> 00:02:16,375
+saw the proposed A.
+
+37
+00:02:16,450 --> 00:02:19,895
+After rollback, it sees
+the original C again.
+
+38
+00:02:19,945 --> 00:02:22,465
+The row and table still exist.
+
+39
+00:02:22,545 --> 00:02:25,118
+We canceled the data change, not the table.
+
+40
+00:02:27,028 --> 00:02:29,578
+Pause and complete task four.
+
+41
+00:02:29,653 --> 00:02:32,053
+Begin a new transaction, set only Owen's
+
+42
+00:02:32,128 --> 00:02:36,853
+10502 grade to B, then
+read his registration.
+
+43
+00:02:36,903 --> 00:02:38,428
+Do not commit.
+
+44
+00:02:38,503 --> 00:02:41,856
+Predict the visible grade and
+resume for the code answer.
+
+45
+00:02:43,867 --> 00:02:48,317
+Pause here, then resume when you are ready.
+
+46
+00:02:48,782 --> 00:02:51,907
+Start transaction comes before the update.
+
+47
+00:02:51,957 --> 00:02:56,757
+The two-key condition targets only
+Owen's specified registration.
+
+48
+00:02:56,807 --> 00:03:01,301
+The select returns B in our connection,
+while the transaction remains open.
+
+49
+00:03:02,501 --> 00:03:05,651
+Compare your code and
+result with this answer.
+
+50
+00:03:05,726 --> 00:03:08,151
+If your block already succeeded, do not run
+
+51
+00:03:08,176 --> 00:03:11,476
+it again just because
+the answer is displayed.
+
+52
+00:03:11,526 --> 00:03:14,867
+The next task will deliberately
+cancel this proposal.
+
+53
+00:03:16,761 --> 00:03:19,811
+Task five cancels the proposed B.
+
+54
+00:03:19,886 --> 00:03:22,761
+After rollback, the grade is C again.
+
+55
+00:03:22,836 --> 00:03:27,286
+Both proposed-grade exercises have now
+finished explicitly, and neither has left
+
+56
+00:03:27,311 --> 00:03:29,649
+an accepted grade change behind.
+
+57
+00:03:30,849 --> 00:03:34,574
+Before starting the next
+transaction, check the record again.
+
+58
+00:03:34,649 --> 00:03:39,824
+It is still student one
+hundred four, 10502, C.
+
+59
+00:03:39,874 --> 00:03:41,849
+We will use that known state for a move that
+
+60
+00:03:41,874 --> 00:03:44,836
+involves more than one
+data-changing statement.
+
+61
+00:03:46,761 --> 00:03:51,261
+Task six reuses the section-to-course
+join from the joining lesson.
+
+62
+00:03:51,336 --> 00:03:55,486
+10502 is Database Foundations.
+
+63
+00:03:55,561 --> 00:03:58,875
+10504 is Data Ethics.
+
+64
+00:03:59,107 --> 00:04:03,032
+Our fictional requested change is to
+move Owen from the first section to the
+
+65
+00:04:03,107 --> 00:04:05,832
+second, with the new grade pending.
+
+66
+00:04:05,882 --> 00:04:09,307
+The preview confirms what
+those identifiers mean.
+
+67
+00:04:09,382 --> 00:04:13,315
+A correct transaction still
+needs a correct requested change.
+
+68
+00:04:15,216 --> 00:04:18,091
+This move has two parts: remove Owen's old
+
+69
+00:04:18,141 --> 00:04:21,841
+registration, then add the new registration.
+
+70
+00:04:21,941 --> 00:04:25,866
+Accepting only the deletion would
+leave him in neither section.
+
+71
+00:04:25,916 --> 00:04:29,327
+We want to inspect the complete
+proposal before committing it.
+
+72
+00:04:30,527 --> 00:04:34,477
+The transaction gives those
+related statements a boundary.
+
+73
+00:04:34,552 --> 00:04:39,677
+If we abandon the uncommitted move,
+rollback can cancel both parts together.
+
+74
+00:04:39,752 --> 00:04:42,818
+Keep using the same connection
+between the two steps.
+
+75
+00:04:44,720 --> 00:04:47,420
+Task seven starts the
+transaction and deletes
+
+76
+00:04:47,470 --> 00:04:52,020
+only student one hundred four in 10502.
+
+77
+00:04:52,070 --> 00:04:56,432
+The check temporarily returns zero
+rows for Owen in this connection.
+
+78
+00:04:57,632 --> 00:05:00,982
+That empty result is not
+the finished request.
+
+79
+00:05:01,032 --> 00:05:03,207
+The transaction remains open, and the new
+
+80
+00:05:03,257 --> 00:05:06,157
+registration has not been inserted yet.
+
+81
+00:05:06,232 --> 00:05:08,982
+Keep going within the same transaction.
+
+82
+00:05:09,057 --> 00:05:11,457
+If this step fails, roll back and stop
+
+83
+00:05:11,507 --> 00:05:14,278
+rather than continuing
+with an unknown state.
+
+84
+00:05:16,153 --> 00:05:21,103
+Pause and complete task eight inside
+the transaction that is already open.
+
+85
+00:05:21,178 --> 00:05:25,078
+Insert student one hundred
+four into 10504 with
+
+86
+00:05:25,103 --> 00:05:28,653
+a null grade, then inspect his registration.
+
+87
+00:05:28,728 --> 00:05:32,728
+Do not begin a second transaction
+and do not commit yet.
+
+88
+00:05:32,778 --> 00:05:35,415
+Predict one row and resume for the answer.
+
+89
+00:05:37,451 --> 00:05:41,901
+Pause here, then resume when you are ready.
+
+90
+00:05:42,341 --> 00:05:48,516
+Insert the three column values:
+one hundred four, 10504, and null.
+
+91
+00:05:48,566 --> 00:05:52,516
+The select now shows exactly
+that one new registration.
+
+92
+00:05:52,566 --> 00:05:54,668
+The transaction is still open.
+
+93
+00:05:55,868 --> 00:05:59,343
+Compare the values and row
+count before proceeding.
+
+94
+00:05:59,418 --> 00:06:03,218
+If your insert already
+succeeded, do not run it twice.
+
+95
+00:06:03,293 --> 00:06:05,618
+A duplicate-key error is not an instruction
+
+96
+00:06:05,668 --> 00:06:08,843
+to alter the model or delete another row.
+
+97
+00:06:08,918 --> 00:06:13,508
+If anything differs or fails, roll
+back and stop to inspect the problem.
+
+98
+00:06:15,399 --> 00:06:21,824
+The correct proposed result is exactly
+student one hundred four, section 10504,
+
+99
+00:06:21,874 --> 00:06:23,674
+and a pending grade.
+
+100
+00:06:23,749 --> 00:06:28,051
+Only when that complete result is correct
+should we accept the move with commit.
+
+101
+00:06:29,251 --> 00:06:33,226
+If the result differs, use
+rollback instead and stop.
+
+102
+00:06:33,301 --> 00:06:37,576
+After committing, an ordinary later
+rollback cannot return the registration to
+
+103
+00:06:37,601 --> 00:06:39,451
+its previous section.
+
+104
+00:06:39,526 --> 00:06:43,926
+Correcting an accepted change
+requires another deliberate change.
+
+105
+00:06:44,001 --> 00:06:46,543
+A transaction does not replace a backup.
+
+106
+00:06:48,445 --> 00:06:52,495
+Pause and complete task nine only if
+your current proposal is exactly one
+
+107
+00:06:52,545 --> 00:06:56,520
+hundred four, 10504, null.
+
+108
+00:06:56,595 --> 00:07:00,445
+Run commit in that connection,
+then read the registration again.
+
+109
+00:07:00,520 --> 00:07:04,470
+If the proposal is wrong, use
+rollback instead and stop.
+
+110
+00:07:04,545 --> 00:07:07,184
+Resume for the expected successful answer.
+
+111
+00:07:09,201 --> 00:07:13,651
+Pause here, then resume when you are ready.
+
+112
+00:07:14,091 --> 00:07:16,666
+Commit accepts the complete move.
+
+113
+00:07:16,716 --> 00:07:22,541
+The next select still returns
+one hundred four, 10504, null.
+
+114
+00:07:22,616 --> 00:07:26,755
+This is now the accepted registration
+rather than an open proposal.
+
+115
+00:07:27,955 --> 00:07:32,805
+A separate connection also sees this
+committed result in our verification.
+
+116
+00:07:32,855 --> 00:07:40,583
+The old 10502 registration is gone,
+and the new 10504 registration remains.
+
+117
+00:07:40,844 --> 00:07:45,344
+Task ten adds the descriptive
+fields using the familiar joins.
+
+118
+00:07:45,419 --> 00:07:51,209
+Owen Brooks is now in 10504, Data
+Ethics, with a pending grade.
+
+119
+00:07:52,409 --> 00:07:56,959
+This is a useful final check of the
+meaning, not just the identifier.
+
+120
+00:07:57,009 --> 00:08:00,784
+The requested fictional move
+changed one registration.
+
+121
+00:08:00,859 --> 00:08:04,689
+It did not create a new
+student, course, or section.
+
+122
+00:08:04,764 --> 00:08:07,516
+All other registration
+records are preserved.
+
+123
+00:08:09,403 --> 00:08:12,053
+Pause and complete task eleven.
+
+124
+00:08:12,128 --> 00:08:16,003
+Reuse the summary from the grouping
+lesson: count all enrollments, count
+
+125
+00:08:16,053 --> 00:08:19,928
+recorded grades, and subtract
+to count pending grades.
+
+126
+00:08:20,003 --> 00:08:24,628
+Predict whether a one-row removal followed
+by a one-row insert changes the total
+
+127
+00:08:24,678 --> 00:08:26,703
+number of registrations.
+
+128
+00:08:26,778 --> 00:08:28,451
+Then resume for the answer.
+
+129
+00:08:30,492 --> 00:08:34,942
+Pause here, then resume when you are ready.
+
+130
+00:08:35,361 --> 00:08:39,886
+There are still one thousand seven
+hundred twenty-seven enrollment rows.
+
+131
+00:08:39,961 --> 00:08:42,561
+Recorded grades are now
+one thousand six hundred
+
+132
+00:08:42,636 --> 00:08:45,623
+thirty, and pending grades are ninety-seven.
+
+133
+00:08:46,823 --> 00:08:51,323
+One old registration was removed and one
+new registration was added, so the row
+
+134
+00:08:51,398 --> 00:08:53,348
+count stayed the same.
+
+135
+00:08:53,423 --> 00:08:58,323
+Owen's recorded C became a pending grade,
+so the recorded count decreased by one
+
+136
+00:08:58,423 --> 00:09:01,198
+and the pending count increased by one.
+
+137
+00:09:01,273 --> 00:09:03,914
+These totals explain the accepted change.
+
+138
+00:09:05,844 --> 00:09:10,669
+Let's finish by naming the four
+ideas behind reliable transactions.
+
+139
+00:09:10,719 --> 00:09:14,944
+The abbreviation A C I D
+names four related ideas.
+
+140
+00:09:15,019 --> 00:09:20,069
+Atomicity means accepting or canceling
+the related changes as one unit.
+
+141
+00:09:20,144 --> 00:09:25,217
+Consistency means preserving valid
+references and the complete intended change.
+
+142
+00:09:26,417 --> 00:09:31,542
+Isolation separates an open transaction's
+intermediate work from other work.
+
+143
+00:09:31,617 --> 00:09:36,092
+Durability means keeping accepted
+changes after the transaction finishes.
+
+144
+00:09:36,667 --> 00:09:40,692
+At this level, connect the words
+to these concrete purposes.
+
+145
+00:09:40,767 --> 00:09:45,117
+Detailed concurrency and server
+configuration are beyond this lesson.
+
+146
+00:09:47,011 --> 00:09:51,761
+Task twelve confirms the ending record
+once more: student one hundred four,
+
+147
+00:09:51,836 --> 00:09:55,024
+10504, pending grade.
+
+148
+00:09:56,224 --> 00:09:59,024
+You can now begin a
+transaction, inspect proposed
+
+149
+00:09:59,074 --> 00:10:02,674
+changes, and explicitly COMMIT or ROLLBACK.
+
+150
+00:10:02,749 --> 00:10:08,149
+Owen's accepted registration is in
+10504 with a pending grade, and the full
+
+151
+00:10:08,199 --> 00:10:10,458
+registration count is preserved.

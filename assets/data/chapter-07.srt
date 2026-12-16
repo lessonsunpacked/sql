@@ -1,0 +1,921 @@
+1
+00:00:03,344 --> 00:00:07,144
+In this video, we'll summarize records
+with aggregate functions and produce
+
+2
+00:00:07,219 --> 00:00:09,419
+separate results for groups.
+
+3
+00:00:09,469 --> 00:00:11,544
+We'll distinguish counting
+rows from counting
+
+4
+00:00:11,594 --> 00:00:14,644
+known values, then
+compare WHERE with HAVING.
+
+5
+00:00:16,069 --> 00:00:19,794
+This query returns one row
+for the twelve course records.
+
+6
+00:00:19,844 --> 00:00:21,719
+Their credits total thirty-six.
+
+7
+00:00:22,319 --> 00:00:23,944
+The average is three credits.
+
+8
+00:00:24,544 --> 00:00:28,254
+The smallest credit value is
+two, and the largest is four.
+
+9
+00:00:29,454 --> 00:00:32,029
+Without an explicit group by, the aggregate
+
+10
+00:00:32,079 --> 00:00:35,504
+query summarizes its input as one group.
+
+11
+00:00:35,554 --> 00:00:39,329
+The total describes catalog
+credits across courses.
+
+12
+00:00:39,404 --> 00:00:42,879
+It does not describe credits
+taken by every student.
+
+13
+00:00:42,954 --> 00:00:46,504
+What each input row represents
+tells us what the measure means.
+
+14
+00:00:48,428 --> 00:00:52,178
+Let's first distinguish the
+summary measures available to us.
+
+15
+00:00:52,253 --> 00:00:54,828
+Count star counts input rows.
+
+16
+00:00:54,903 --> 00:00:58,853
+Count of a column counts rows
+with a known value in that column.
+
+17
+00:00:58,953 --> 00:01:03,528
+Sum adds known numeric values, and
+average uses the known numeric values.
+
+18
+00:01:04,103 --> 00:01:08,012
+Minimum and maximum return the
+lowest and highest known values.
+
+19
+00:01:09,212 --> 00:01:11,687
+Course credits are a numeric measure.
+
+20
+00:01:11,762 --> 00:01:16,437
+Letter grades such as A, B,
+and C are not numeric scores.
+
+21
+00:01:16,487 --> 00:01:20,437
+Do not average those letters without
+first defining a numeric measure or an
+
+22
+00:01:20,487 --> 00:01:22,762
+explicit grading policy.
+
+23
+00:01:22,837 --> 00:01:27,002
+This lesson summarizes credits and
+counts registrations and grades.
+
+24
+00:01:28,928 --> 00:01:32,453
+Use the full enrollments table
+from the previous lesson.
+
+25
+00:01:32,528 --> 00:01:37,403
+Count star returns one thousand seven
+hundred twenty-seven registrations.
+
+26
+00:01:37,478 --> 00:01:42,203
+Count of grade returns one thousand
+six hundred thirty-one recorded grades.
+
+27
+00:01:42,278 --> 00:01:46,821
+Subtracting the second count from the
+first gives ninety-six pending grades.
+
+28
+00:01:48,021 --> 00:01:52,696
+Count distinct student ID returns
+ninety-five registered students.
+
+29
+00:01:52,771 --> 00:01:57,296
+These are different measures: registration
+rows, known grades, missing grades,
+
+30
+00:01:57,376 --> 00:01:58,951
+and different people.
+
+31
+00:01:59,026 --> 00:02:02,976
+A student can have many registrations,
+so count different student IDs when the
+
+32
+00:02:03,026 --> 00:02:05,614
+question asks how many people registered.
+
+33
+00:02:07,511 --> 00:02:11,111
+You already know how to select
+pending grades with is null.
+
+34
+00:02:11,186 --> 00:02:14,286
+Put count star over that filtered input.
+
+35
+00:02:14,361 --> 00:02:18,803
+It returns ninety-six, agreeing with
+the subtraction on the previous screen.
+
+36
+00:02:20,003 --> 00:02:22,303
+This is a useful cross-check.
+
+37
+00:02:22,378 --> 00:02:25,728
+One query counts all rows and known grades.
+
+38
+00:02:25,778 --> 00:02:29,503
+The other first keeps only
+pending rows and counts them.
+
+39
+00:02:29,603 --> 00:02:33,678
+Both answer the same pending-grade question
+while leaving the one thousand seven
+
+40
+00:02:33,728 --> 00:02:36,875
+hundred twenty-seven source
+registrations intact.
+
+41
+00:02:38,799 --> 00:02:42,999
+For a summary we can trace by hand,
+reuse between to select student IDs one
+
+42
+00:02:43,049 --> 00:02:45,724
+hundred one through one hundred four.
+
+43
+00:02:45,774 --> 00:02:48,999
+The query returns these four registrations.
+
+44
+00:02:49,074 --> 00:02:53,380
+Maya has two, Leo has one with a
+pending grade, and Owen has one.
+
+45
+00:02:54,580 --> 00:02:59,205
+Nora is student one hundred three,
+but she has no registration row.
+
+46
+00:02:59,255 --> 00:03:02,167
+The filter has not created
+a smaller database.
+
+47
+00:03:02,422 --> 00:03:04,997
+We are choosing four input
+rows from the same full
+
+48
+00:03:05,072 --> 00:03:07,942
+table, then using them
+to understand grouping.
+
+49
+00:03:09,841 --> 00:03:13,941
+Apply the same four summary
+measures to that selected input.
+
+50
+00:03:13,991 --> 00:03:18,641
+There are four registrations, three
+recorded grades, one pending grade, and
+
+51
+00:03:18,766 --> 00:03:20,836
+three different registered students.
+
+52
+00:03:22,036 --> 00:03:26,376
+Maya appears twice, so four
+rows do not mean four people.
+
+53
+00:03:26,451 --> 00:03:29,251
+Count of grade skips
+Leo's unknown grade, while
+
+54
+00:03:29,326 --> 00:03:32,601
+count star still includes his registration.
+
+55
+00:03:32,676 --> 00:03:34,926
+Keep the input filter visible whenever you
+
+56
+00:03:34,976 --> 00:03:38,000
+compare a small result
+with a full-table total.
+
+57
+00:03:39,953 --> 00:03:43,428
+Now let's produce a separate
+summary for each section.
+
+58
+00:03:43,503 --> 00:03:47,428
+Each source row represents one
+student-section registration.
+
+59
+00:03:47,478 --> 00:03:50,478
+We now want one result row per section.
+
+60
+00:03:50,553 --> 00:03:54,893
+Group by places input rows
+with the same CRN together.
+
+61
+00:03:54,953 --> 00:03:57,749
+The aggregate expressions
+describe each group.
+
+62
+00:03:58,949 --> 00:04:05,049
+10501 has two selected registrations,
+but only one recorded grade.
+
+63
+00:04:05,124 --> 00:04:12,599
+10502 and 10503 each have one
+registration and one recorded grade.
+
+64
+00:04:12,649 --> 00:04:16,074
+The query result summarizes
+the selected rows.
+
+65
+00:04:16,149 --> 00:04:18,851
+It does not replace the
+stored registrations.
+
+66
+00:04:20,736 --> 00:04:23,291
+Pause and complete task six.
+
+67
+00:04:23,361 --> 00:04:26,286
+Keep the student range
+from the previous query.
+
+68
+00:04:26,361 --> 00:04:28,846
+Return the CRN, the enrollment count, and
+
+69
+00:04:28,871 --> 00:04:31,696
+the recorded-grade count for each section.
+
+70
+00:04:31,771 --> 00:04:35,116
+Predict the three groups, then
+resume for the code answer.
+
+71
+00:04:37,117 --> 00:04:41,567
+Pause here, then resume when you are ready.
+
+72
+00:04:41,986 --> 00:04:45,786
+Group by CRN defines
+the three output groups.
+
+73
+00:04:45,861 --> 00:04:50,811
+10501 has two enrollment
+rows and one known grade.
+
+74
+00:04:50,861 --> 00:04:53,736
+The other two groups each have one of both.
+
+75
+00:04:53,811 --> 00:04:57,604
+Compare your query and result with
+this answer before continuing.
+
+76
+00:04:58,804 --> 00:05:03,029
+Add the enrollment counts: two
+plus one plus one equals four.
+
+77
+00:05:03,104 --> 00:05:07,654
+Add the recorded-grade counts: one
+plus one plus one equals three.
+
+78
+00:05:07,729 --> 00:05:12,154
+Those totals agree with the selected
+input, not with the full-table count of one
+
+79
+00:05:12,204 --> 00:05:14,231
+thousand seven hundred twenty-seven.
+
+80
+00:05:16,158 --> 00:05:19,033
+Now add grade is not null to where.
+
+81
+00:05:19,083 --> 00:05:23,358
+That removes Leo's pending record
+from the input before grouping.
+
+82
+00:05:23,433 --> 00:05:26,813
+Count star now returns one
+for each listed section.
+
+83
+00:05:28,013 --> 00:05:30,013
+Compare this question with counting every
+
+84
+00:05:30,063 --> 00:05:33,613
+registration and separately
+counting known grades.
+
+85
+00:05:33,688 --> 00:05:38,688
+Previously, the 10501
+group contained two rows.
+
+86
+00:05:38,763 --> 00:05:42,463
+Now only its recorded-grade
+row reaches the group.
+
+87
+00:05:42,513 --> 00:05:46,447
+Where filters source rows before
+their summary measures are calculated.
+
+88
+00:05:48,320 --> 00:05:50,870
+Pause and complete task eight.
+
+89
+00:05:50,920 --> 00:05:55,490
+Use all four selected registrations
+again, including the pending grade.
+
+90
+00:05:55,565 --> 00:05:58,135
+Group by section, count registrations, and
+
+91
+00:05:58,185 --> 00:06:01,060
+keep only groups with more than one row.
+
+92
+00:06:01,135 --> 00:06:04,531
+Use having for the group condition,
+then resume for the answer.
+
+93
+00:06:06,534 --> 00:06:10,984
+Pause here, then resume when you are ready.
+
+94
+00:06:11,403 --> 00:06:15,278
+Where chooses students one hundred
+one through one hundred four.
+
+95
+00:06:15,378 --> 00:06:18,153
+Group by forms the section groups.
+
+96
+00:06:18,203 --> 00:06:20,178
+Having count star greater than one then
+
+97
+00:06:20,253 --> 00:06:24,362
+keeps only 10501, with two registrations.
+
+98
+00:06:25,562 --> 00:06:30,037
+An individual source row does not
+yet have its group's final count.
+
+99
+00:06:30,112 --> 00:06:33,987
+That is why putting this aggregate
+condition into where would not express the
+
+100
+00:06:34,062 --> 00:06:35,812
+same row test.
+
+101
+00:06:35,887 --> 00:06:40,527
+Keep source-row conditions in where
+and summary-group conditions in having.
+
+102
+00:06:42,403 --> 00:06:47,203
+Keep the same four input rows and
+change the grouping key to student ID.
+
+103
+00:06:47,278 --> 00:06:52,378
+Now each output row represents one
+registered student in the selected range.
+
+104
+00:06:52,453 --> 00:06:54,803
+Maya has two registrations.
+
+105
+00:06:54,903 --> 00:06:57,071
+Leo and Owen have one each.
+
+106
+00:06:58,271 --> 00:07:02,421
+Nora still has no source
+registration row to form a group.
+
+107
+00:07:02,471 --> 00:07:06,396
+The query does not yet add
+names from the students table.
+
+108
+00:07:06,446 --> 00:07:10,896
+We can answer the registration-count
+question with identifiers first, then learn
+
+109
+00:07:10,946 --> 00:07:13,175
+to connect names in the next lesson.
+
+110
+00:07:15,070 --> 00:07:17,595
+Pause and complete task ten.
+
+111
+00:07:17,670 --> 00:07:21,920
+Among student IDs one hundred one through
+one hundred four, which IDs have more
+
+112
+00:07:21,945 --> 00:07:23,870
+than one registration?
+
+113
+00:07:23,920 --> 00:07:27,610
+Return each qualifying student ID and count.
+
+114
+00:07:27,695 --> 00:07:31,995
+State what one result row should represent
+before writing the query, then resume
+
+115
+00:07:32,045 --> 00:07:33,333
+for the code answer.
+
+116
+00:07:35,367 --> 00:07:39,817
+Pause here, then resume when you are ready.
+
+117
+00:07:40,236 --> 00:07:44,836
+Group by student ID, then apply
+having count star greater than one.
+
+118
+00:07:44,911 --> 00:07:49,536
+Only student one hundred one
+remains, with two registrations.
+
+119
+00:07:49,611 --> 00:07:53,427
+Trace Maya's two different CRNs
+in the source to check that count.
+
+120
+00:07:54,627 --> 00:07:59,182
+The filter, grouping key, and
+group condition have separate jobs.
+
+121
+00:07:59,232 --> 00:08:04,182
+You could keep the same input range
+but group by sections or by students.
+
+122
+00:08:04,257 --> 00:08:06,832
+Each grouping answers a
+different question because
+
+123
+00:08:06,907 --> 00:08:09,665
+one result row represents a different thing.
+
+124
+00:08:11,620 --> 00:08:14,500
+Now remove the small student-range filter.
+
+125
+00:08:14,728 --> 00:08:18,118
+This query returns one
+hundred eleven section groups.
+
+126
+00:08:18,228 --> 00:08:19,994
+The panel previews four.
+
+127
+00:08:21,194 --> 00:08:23,194
+The group counts together total one thousand
+
+128
+00:08:23,269 --> 00:08:26,344
+seven hundred twenty-seven registrations.
+
+129
+00:08:26,394 --> 00:08:29,644
+Compare this with the
+earlier four-row example.
+
+130
+00:08:29,719 --> 00:08:34,169
+Changing the input changes the summary,
+while group by still gives one output
+
+131
+00:08:34,244 --> 00:08:36,955
+row per section that appears in the input.
+
+132
+00:08:38,882 --> 00:08:43,932
+10504 did not appear in
+the small grouped result.
+
+133
+00:08:44,007 --> 00:08:47,357
+Check the full enrollments
+table for that section.
+
+134
+00:08:47,432 --> 00:08:50,498
+It has nineteen registrations
+from other students.
+
+135
+00:08:51,698 --> 00:08:55,823
+The absence of a group in a filtered
+result does not prove that the section is
+
+136
+00:08:55,923 --> 00:08:58,198
+empty in the database.
+
+137
+00:08:58,273 --> 00:09:02,023
+Look at the chosen input before
+interpreting a missing group.
+
+138
+00:09:02,098 --> 00:09:05,173
+This query still reads
+the original full table.
+
+139
+00:09:07,094 --> 00:09:12,919
+Use both conditions: the small
+student range and section 10504.
+
+140
+00:09:12,994 --> 00:09:15,144
+No source row matches.
+
+141
+00:09:15,219 --> 00:09:20,069
+This count query has no explicit group
+by, so it returns one aggregate row with
+
+142
+00:09:20,094 --> 00:09:21,415
+a count of zero.
+
+143
+00:09:22,615 --> 00:09:28,990
+The earlier grouped query could not invent
+a 10504 group from no selected rows.
+
+144
+00:09:29,065 --> 00:09:31,440
+These are different result shapes.
+
+145
+00:09:31,490 --> 00:09:33,865
+Including every section with zero selected
+
+146
+00:09:33,890 --> 00:09:36,915
+enrollments requires another approach.
+
+147
+00:09:36,965 --> 00:09:40,434
+The next lesson introduces an
+outer join for that purpose.
+
+148
+00:09:42,369 --> 00:09:46,474
+Next, let's see what an aggregate
+returns when no rows match.
+
+149
+00:09:46,549 --> 00:09:51,599
+Reuse the five-credit condition that
+returned no courses in the previous lesson.
+
+150
+00:09:51,674 --> 00:09:56,524
+An aggregate query over that empty
+input still gives one result row.
+
+151
+00:09:56,599 --> 00:09:58,149
+Count star is zero.
+
+152
+00:09:58,724 --> 00:10:00,444
+Sum and average are null.
+
+153
+00:10:01,644 --> 00:10:06,019
+There are no known credit values
+to total or average in this input.
+
+154
+00:10:06,069 --> 00:10:10,169
+Do not treat the missing result
+as an invented average of zero.
+
+155
+00:10:10,269 --> 00:10:15,619
+More generally, replacing an unknown
+value with zero changes the question.
+
+156
+00:10:15,694 --> 00:10:19,217
+A pending mark and a recorded
+zero are different facts.
+
+157
+00:10:21,111 --> 00:10:23,636
+Before adding a column to a grouped result,
+
+158
+00:10:23,711 --> 00:10:27,111
+ask whether it has one
+defined value per group.
+
+159
+00:10:27,186 --> 00:10:29,986
+A section can have several
+student identifiers.
+
+160
+00:10:30,561 --> 00:10:35,186
+Selecting one plain student ID alongside
+that section count would not say which
+
+161
+00:10:35,236 --> 00:10:36,648
+student to display.
+
+162
+00:10:37,848 --> 00:10:42,598
+Use the grouping key and meaningful
+aggregate expressions for this result.
+
+163
+00:10:42,673 --> 00:10:47,298
+If you need one row per student,
+group by student ID instead.
+
+164
+00:10:47,373 --> 00:10:51,230
+Check what one result row should
+represent before adding a column.
+
+165
+00:10:53,136 --> 00:10:55,036
+Let's apply grouping to
+a different reporting
+
+166
+00:10:55,086 --> 00:10:58,011
+question: courses in each department.
+
+167
+00:10:58,086 --> 00:11:00,611
+Apply the same method to courses.
+
+168
+00:11:00,686 --> 00:11:05,391
+Group by department ID, then count
+courses and sum catalog credits.
+
+169
+00:11:05,461 --> 00:11:10,006
+The IT department, D one, has
+five courses and fifteen credits.
+
+170
+00:11:10,091 --> 00:11:12,311
+D two has four and eleven.
+
+171
+00:11:12,416 --> 00:11:14,353
+D three has three and ten.
+
+172
+00:11:15,553 --> 00:11:20,328
+The course counts total twelve, and
+the credit totals add to thirty-six.
+
+173
+00:11:20,403 --> 00:11:23,208
+This agrees with the
+initial catalog summary.
+
+174
+00:11:23,444 --> 00:11:26,219
+Pause and complete task sixteen.
+
+175
+00:11:26,294 --> 00:11:28,369
+Adapt the department summary to keep only
+
+176
+00:11:28,419 --> 00:11:31,194
+departments with at least four courses.
+
+177
+00:11:31,244 --> 00:11:35,454
+Keep each department ID,
+course count, and credit total.
+
+178
+00:11:35,529 --> 00:11:38,819
+Use a group condition, then
+resume for the code answer.
+
+179
+00:11:40,825 --> 00:11:45,275
+Pause here, then resume when you are ready.
+
+180
+00:11:45,719 --> 00:11:50,869
+Having count star greater than or
+equal to four keeps D one and D two.
+
+181
+00:11:50,919 --> 00:11:53,469
+Their summaries remain
+five courses with fifteen
+
+182
+00:11:53,519 --> 00:11:56,994
+credits, and four courses
+with eleven credits.
+
+183
+00:11:57,094 --> 00:11:59,617
+D three fails the group-count condition.
+
+184
+00:12:00,817 --> 00:12:03,467
+Having filters the result groups.
+
+185
+00:12:03,542 --> 00:12:07,317
+It does not delete the third
+department or its courses.
+
+186
+00:12:07,392 --> 00:12:11,567
+Check your query against this answer and
+keep your saved file as a record of the
+
+187
+00:12:11,617 --> 00:12:13,623
+reports you can now produce.
+
+188
+00:12:15,549 --> 00:12:17,824
+Write a grouped query in this order: select,
+
+189
+00:12:17,894 --> 00:12:21,219
+from, where, group by, having, and order by.
+
+190
+00:12:21,319 --> 00:12:24,494
+Select names the group
+values you want to display.
+
+191
+00:12:24,569 --> 00:12:26,649
+From names the source table.
+
+192
+00:12:26,719 --> 00:12:28,694
+Where chooses the input rows.
+
+193
+00:12:29,894 --> 00:12:33,494
+Group by identifies which
+rows belong together.
+
+194
+00:12:33,569 --> 00:12:35,544
+Having keeps groups that meet the summary
+
+195
+00:12:35,594 --> 00:12:39,269
+condition, and order by arranges the result.
+
+196
+00:12:39,344 --> 00:12:42,675
+Compare each clause with the
+question you are trying to answer.
+
+197
+00:12:44,594 --> 00:12:48,419
+You can now choose a summary measure,
+define what one grouped result row
+
+198
+00:12:48,469 --> 00:12:52,644
+represents, and separate row
+filters from group filters.
+
+199
+00:12:52,719 --> 00:12:55,294
+Check how NULL affects each calculation and
+
+200
+00:12:55,344 --> 00:12:58,208
+verify totals against the original records.

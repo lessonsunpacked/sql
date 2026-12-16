@@ -1,0 +1,854 @@
+1
+00:00:03,323 --> 00:00:08,558
+In this video, we'll create and manage
+a small advisor table using SQL.
+
+2
+00:00:08,608 --> 00:00:13,158
+We'll define its columns, add records,
+change selected values, and compare
+
+3
+00:00:13,208 --> 00:00:16,008
+removing a row with removing a table.
+
+4
+00:00:17,577 --> 00:00:20,877
+One row will represent one academic advisor.
+
+5
+00:00:20,952 --> 00:00:23,477
+Create table names the new table.
+
+6
+00:00:23,552 --> 00:00:25,977
+Inside the parentheses, each column has a
+
+7
+00:00:26,027 --> 00:00:29,452
+name, a type, and any required constraints.
+
+8
+00:00:29,527 --> 00:00:31,277
+Commas separate definitions.
+
+9
+00:00:31,877 --> 00:00:34,477
+There is no comma after the final column.
+
+10
+00:00:35,677 --> 00:00:38,577
+Advisor ID is the primary key.
+
+11
+00:00:38,652 --> 00:00:40,942
+Advisor name is required.
+
+12
+00:00:41,027 --> 00:00:43,777
+Email and appointment date are nullable.
+
+13
+00:00:43,852 --> 00:00:47,327
+Run this complete statement,
+then inspect the table.
+
+14
+00:00:47,402 --> 00:00:50,699
+Creating the definition does
+not insert any advisors.
+
+15
+00:00:52,619 --> 00:00:55,969
+Let's look more closely at
+the types used in this table.
+
+16
+00:00:56,019 --> 00:00:58,794
+This table uses three data types.
+
+17
+00:00:58,869 --> 00:01:02,719
+Advisor ID is an integer, written INT.
+
+18
+00:01:02,794 --> 00:01:05,444
+Advisor name and email use VARCHAR, which
+
+19
+00:01:05,494 --> 00:01:08,594
+stores text up to the length in parentheses.
+
+20
+00:01:08,644 --> 00:01:10,619
+The name can have up to eighty characters,
+
+21
+00:01:10,669 --> 00:01:12,811
+and the email can have up to one hundred.
+
+22
+00:01:14,011 --> 00:01:16,211
+Appointment date uses DATE.
+
+23
+00:01:16,261 --> 00:01:21,331
+The inserted example will use year,
+month, and day in a quoted value.
+
+24
+00:01:21,406 --> 00:01:25,373
+Match each column type to the kind
+of information that belongs there.
+
+25
+00:01:27,327 --> 00:01:31,497
+Next, let's examine the rules
+each new record must satisfy.
+
+26
+00:01:31,572 --> 00:01:34,922
+Primary key identifies each advisor row.
+
+27
+00:01:34,997 --> 00:01:40,397
+Every advisor ID must have a value,
+and two rows cannot share the same ID.
+
+28
+00:01:40,472 --> 00:01:43,619
+Not null requires a value
+for the advisor name.
+
+29
+00:01:44,819 --> 00:01:49,169
+Email and appointment date do not have
+not null in this definition, so they can
+
+30
+00:01:49,219 --> 00:01:51,169
+hold a missing value.
+
+31
+00:01:51,219 --> 00:01:53,219
+We will show that with Ben.
+
+32
+00:01:53,319 --> 00:01:56,068
+Focus on these rules
+when writing this table.
+
+33
+00:01:57,940 --> 00:02:00,565
+The count query returns zero.
+
+34
+00:02:00,640 --> 00:02:03,890
+This is the expected result after creation.
+
+35
+00:02:03,940 --> 00:02:07,685
+The table exists, but we
+have not inserted records.
+
+36
+00:02:07,735 --> 00:02:10,085
+The column definitions
+and constraints already
+
+37
+00:02:10,135 --> 00:02:13,013
+exist even though no advisors are stored.
+
+38
+00:02:14,213 --> 00:02:18,963
+If MySQL says the table already
+exists, stop and inspect it.
+
+39
+00:02:19,013 --> 00:02:21,343
+You may be returning to earlier work.
+
+40
+00:02:21,413 --> 00:02:25,263
+Do not add a drop command
+merely to silence the message.
+
+41
+00:02:25,363 --> 00:02:30,321
+Finish or deliberately remove only this
+known practice table before restarting.
+
+42
+00:02:32,244 --> 00:02:35,119
+Now let's add records to the empty table.
+
+43
+00:02:35,194 --> 00:02:37,894
+Insert into names the target table.
+
+44
+00:02:37,944 --> 00:02:41,819
+The explicit column list tells
+us how to match each value.
+
+45
+00:02:41,869 --> 00:02:46,944
+The first value belongs to advisor ID,
+the second to advisor name, the third to
+
+46
+00:02:46,994 --> 00:02:49,565
+email, and the fourth to appointment date.
+
+47
+00:02:50,765 --> 00:02:54,365
+Here we add Rina Shah and
+Ben Wells in one statement.
+
+48
+00:02:54,415 --> 00:02:57,615
+Their identifiers are
+numbers without quotes.
+
+49
+00:02:57,715 --> 00:03:01,715
+Names, email addresses, and
+the date are in single quotes.
+
+50
+00:03:01,790 --> 00:03:06,015
+Ben has no known email or appointment
+date in this example, so those positions
+
+51
+00:03:06,065 --> 00:03:09,740
+contain the SQL marker null, without quotes.
+
+52
+00:03:09,790 --> 00:03:13,094
+The two parenthesized value
+lists create two records.
+
+53
+00:03:15,011 --> 00:03:18,436
+Read the inserted records
+in advisor ID order.
+
+54
+00:03:18,536 --> 00:03:20,961
+Rina has an email and a date.
+
+55
+00:03:21,036 --> 00:03:23,536
+Ben has null in those positions.
+
+56
+00:03:23,636 --> 00:03:27,061
+Null represents a missing or unknown value.
+
+57
+00:03:27,136 --> 00:03:30,711
+It is different from an empty string and
+different from the text containing the
+
+58
+00:03:30,761 --> 00:03:32,433
+letters N U L L.
+
+59
+00:03:33,633 --> 00:03:37,458
+Compare the actual result
+with both intended records.
+
+60
+00:03:37,533 --> 00:03:40,433
+A statement completing
+successfully does not prove
+
+61
+00:03:40,483 --> 00:03:43,758
+that each value went
+into the intended column.
+
+62
+00:03:43,808 --> 00:03:47,879
+The explicit column list and this
+read-back make the mapping visible.
+
+63
+00:03:49,777 --> 00:03:54,127
+Pause the video and complete the create
+and insert steps in your starter.
+
+64
+00:03:54,202 --> 00:03:59,602
+Verify an empty table before inserting,
+then verify the two records afterward.
+
+65
+00:03:59,677 --> 00:04:04,502
+Explain why creating the table and
+adding records are separate operations.
+
+66
+00:04:04,577 --> 00:04:08,136
+Resume for the answer check,
+even if you need help finishing.
+
+67
+00:04:10,158 --> 00:04:14,608
+Pause here, then resume when you are ready.
+
+68
+00:04:15,027 --> 00:04:18,177
+Compare your table
+definition with this answer.
+
+69
+00:04:18,227 --> 00:04:19,627
+There are four columns.
+
+70
+00:04:20,202 --> 00:04:25,302
+Advisor ID is the primary key,
+and advisor name requires a value.
+
+71
+00:04:25,377 --> 00:04:28,227
+Email and appointment date allow null.
+
+72
+00:04:28,302 --> 00:04:31,714
+Run create only if you have
+not already created this table.
+
+73
+00:04:32,914 --> 00:04:36,599
+Before inserting, the count
+query should return zero.
+
+74
+00:04:36,674 --> 00:04:40,949
+If your table already contains Rina and
+Ben, keep those records and check them
+
+75
+00:04:40,999 --> 00:04:42,599
+on the next screen.
+
+76
+00:04:42,674 --> 00:04:45,554
+Creating the table defines its columns.
+
+77
+00:04:45,649 --> 00:04:47,692
+Inserting supplies the records.
+
+78
+00:04:49,594 --> 00:04:52,894
+Here is the insert answer
+and the query to check it.
+
+79
+00:04:52,969 --> 00:04:56,294
+Match each value to the
+explicit column list.
+
+80
+00:04:56,369 --> 00:05:00,644
+Your result should contain exactly these
+two records: Rina with her email and
+
+81
+00:05:00,669 --> 00:05:04,495
+appointment date, and Ben with
+null for both optional values.
+
+82
+00:05:05,695 --> 00:05:09,870
+If both records already match,
+run only the select query.
+
+83
+00:05:09,920 --> 00:05:13,970
+Repeating the insert would try
+to reuse the same primary keys.
+
+84
+00:05:14,045 --> 00:05:19,220
+If your result differs, pause and correct
+the incomplete step before continuing.
+
+85
+00:05:19,295 --> 00:05:22,699
+You are ready for the email update
+when these two records match.
+
+86
+00:05:24,569 --> 00:05:27,294
+We want to change only Rina's email.
+
+87
+00:05:27,369 --> 00:05:32,119
+Begin with select and the same condition
+we intend to use for the update.
+
+88
+00:05:32,169 --> 00:05:37,472
+Where advisor ID equals one should return
+Rina, not Ben and not both records.
+
+89
+00:05:38,672 --> 00:05:40,652
+This is the preview step.
+
+90
+00:05:40,722 --> 00:05:45,172
+A primary-key condition is useful
+when you intend to change one record.
+
+91
+00:05:45,247 --> 00:05:49,647
+If the preview returns the wrong record,
+or no records, repair the condition
+
+92
+00:05:49,697 --> 00:05:52,022
+before changing stored data.
+
+93
+00:05:52,097 --> 00:05:56,312
+Do not proceed simply because
+the SQL is syntactically valid.
+
+94
+00:05:58,194 --> 00:05:59,619
+Update names the table.
+
+95
+00:06:00,194 --> 00:06:03,494
+Set identifies the column and its new value.
+
+96
+00:06:03,544 --> 00:06:07,219
+Where restricts the
+operation to advisor ID one.
+
+97
+00:06:07,294 --> 00:06:11,781
+Run the update, then select the ID
+and email for that same advisor.
+
+98
+00:06:12,981 --> 00:06:14,706
+The result should show Rina's revised
+
+99
+00:06:14,756 --> 00:06:18,506
+address, rina dot shah at example dot test.
+
+100
+00:06:18,556 --> 00:06:20,911
+The number of advisors stays two.
+
+101
+00:06:20,981 --> 00:06:23,656
+We changed a value, not the row count.
+
+102
+00:06:23,706 --> 00:06:28,296
+Without a where condition, this update
+would change the email in every row.
+
+103
+00:06:28,346 --> 00:06:32,293
+We are explaining that risk here,
+not running that incorrect statement.
+
+104
+00:06:34,265 --> 00:06:37,415
+Now we want to remove Ben's practice record.
+
+105
+00:06:37,490 --> 00:06:41,365
+Preview advisor ID two
+with a select statement.
+
+106
+00:06:41,415 --> 00:06:43,825
+The result should identify Ben Wells.
+
+107
+00:06:45,025 --> 00:06:47,875
+Use the same where condition for delete.
+
+108
+00:06:47,925 --> 00:06:52,025
+The word from introduces the
+table whose rows will be removed.
+
+109
+00:06:52,100 --> 00:06:57,075
+A condition without any matching row
+can execute without removing anything.
+
+110
+00:06:57,175 --> 00:07:01,660
+As with an update, establish the
+intended target and inspect the outcome.
+
+111
+00:07:03,640 --> 00:07:07,090
+Select all remaining advisor IDs and names.
+
+112
+00:07:07,165 --> 00:07:09,190
+Only Rina should remain.
+
+113
+00:07:09,290 --> 00:07:14,580
+Ben's row is gone, but the table and
+all four column definitions still exist.
+
+114
+00:07:15,780 --> 00:07:20,030
+Deleting rows and removing a
+table are different operations.
+
+115
+00:07:20,105 --> 00:07:24,155
+Delete without a where condition would
+remove every row from this table while
+
+116
+00:07:24,205 --> 00:07:26,180
+leaving its definition.
+
+117
+00:07:26,255 --> 00:07:31,103
+Preview the intended rows and inspect
+the remaining rows after every deletion.
+
+118
+00:07:33,011 --> 00:07:36,161
+An advisor now needs an office location.
+
+119
+00:07:36,236 --> 00:07:38,561
+This is a change to structure.
+
+120
+00:07:38,636 --> 00:07:41,136
+Alter table names the existing object, and
+
+121
+00:07:41,211 --> 00:07:44,836
+add column defines a new
+column called office.
+
+122
+00:07:44,911 --> 00:07:48,276
+It stores variable-length
+text up to twenty characters.
+
+123
+00:07:49,476 --> 00:07:54,201
+We have not required an office value, so
+existing records initially receive null
+
+124
+00:07:54,276 --> 00:07:55,926
+in the new column.
+
+125
+00:07:56,001 --> 00:08:00,051
+Inspect that intermediate
+result before assigning a value.
+
+126
+00:08:00,126 --> 00:08:03,801
+Adding a column creates a
+place to store the information.
+
+127
+00:08:03,876 --> 00:08:06,345
+It does not know what
+Rina's office should be.
+
+128
+00:08:08,307 --> 00:08:14,232
+Now use update to assign office R
+one zero four to advisor ID one.
+
+129
+00:08:14,282 --> 00:08:18,224
+The column must already exist
+before this update can refer to it.
+
+130
+00:08:19,424 --> 00:08:22,919
+Read back the ID, advisor name, and office.
+
+131
+00:08:22,969 --> 00:08:27,374
+The expected row is one,
+Rina Shah, R one zero four.
+
+132
+00:08:27,424 --> 00:08:32,074
+There is still one advisor, but the
+definition now contains five columns.
+
+133
+00:08:32,149 --> 00:08:35,949
+Keep these two questions separate: did
+the table structure change, and did a
+
+134
+00:08:35,999 --> 00:08:37,521
+stored value change?
+
+135
+00:08:39,402 --> 00:08:43,332
+Pause here and complete the
+update, delete, and office steps.
+
+136
+00:08:43,407 --> 00:08:45,647
+Preview each target first.
+
+137
+00:08:45,732 --> 00:08:49,782
+Check Rina's email, confirm that Ben
+is removed, and inspect the new office
+
+138
+00:08:49,832 --> 00:08:53,457
+column before and after
+assigning R one zero four.
+
+139
+00:08:53,532 --> 00:08:55,432
+Keep the practice table.
+
+140
+00:08:55,507 --> 00:08:57,879
+Resume for the answer check before cleanup.
+
+141
+00:08:59,908 --> 00:09:04,358
+Pause here, then resume when you are ready.
+
+142
+00:09:04,777 --> 00:09:07,602
+Compare the commands you
+wrote with this answer.
+
+143
+00:09:07,677 --> 00:09:12,452
+Rina receives the revised email
+address using advisor ID one.
+
+144
+00:09:12,502 --> 00:09:15,277
+The email update keeps two records.
+
+145
+00:09:15,352 --> 00:09:19,520
+Deleting advisor ID two removes
+Ben and leaves one record.
+
+146
+00:09:20,720 --> 00:09:23,020
+If you have already made
+these changes, run the
+
+147
+00:09:23,095 --> 00:09:26,270
+select queries to inspect
+your current state.
+
+148
+00:09:26,320 --> 00:09:30,495
+The final result should show
+only Rina with the revised email.
+
+149
+00:09:30,570 --> 00:09:34,145
+If Ben is still present,
+check the delete condition.
+
+150
+00:09:34,220 --> 00:09:36,701
+Keep the practice table
+for the office check.
+
+151
+00:09:38,611 --> 00:09:41,461
+Compare your office steps with this answer.
+
+152
+00:09:41,536 --> 00:09:44,561
+Add the office column only if it is missing.
+
+153
+00:09:44,636 --> 00:09:49,361
+Immediately after adding this nullable
+column, Rina's office is null.
+
+154
+00:09:49,411 --> 00:09:53,474
+Then update advisor ID one
+to office R one zero four.
+
+155
+00:09:54,674 --> 00:09:59,574
+If the column and value already exist,
+run only the final select query.
+
+156
+00:09:59,649 --> 00:10:04,019
+Your result should match the row shown
+here: Rina, the revised email, and office
+
+157
+00:10:04,094 --> 00:10:06,119
+R one zero four.
+
+158
+00:10:06,169 --> 00:10:09,644
+The table now has five
+columns and one record.
+
+159
+00:10:09,719 --> 00:10:13,867
+Correct any difference before the final
+cleanup removes this practice table.
+
+160
+00:10:15,802 --> 00:10:17,917
+Review the complete sequence.
+
+161
+00:10:18,002 --> 00:10:21,677
+After create, there are
+zero rows and four columns.
+
+162
+00:10:21,752 --> 00:10:24,007
+After insert, two rows.
+
+163
+00:10:24,077 --> 00:10:26,502
+The email update keeps the same row count.
+
+164
+00:10:27,077 --> 00:10:29,267
+Deleting Ben leaves one row.
+
+165
+00:10:29,352 --> 00:10:32,752
+Adding office changes the
+number of columns to five.
+
+166
+00:10:32,827 --> 00:10:35,267
+Assigning Rina's office changes a value.
+
+167
+00:10:36,467 --> 00:10:39,942
+These checkpoints explain
+the effect of each command.
+
+168
+00:10:40,017 --> 00:10:42,417
+If your result differs, return to the first
+
+169
+00:10:42,467 --> 00:10:45,250
+step where the state changed unexpectedly.
+
+170
+00:10:45,507 --> 00:10:50,907
+After you finish inspecting the results,
+run drop table academic advisors.
+
+171
+00:10:50,982 --> 00:10:55,532
+This removes the practice table
+definition and its remaining record.
+
+172
+00:10:55,607 --> 00:11:00,237
+Deleting a row leaves the table
+available; dropping the table removes it.
+
+173
+00:11:01,437 --> 00:11:05,012
+Name only academic advisors in this cleanup.
+
+174
+00:11:05,087 --> 00:11:06,875
+Then check the table list.
+
+175
+00:11:07,135 --> 00:11:11,685
+A missing comma in a definition, unquoted
+text, or a mismatch between the column
+
+176
+00:11:11,710 --> 00:11:14,210
+and value lists can cause an error.
+
+177
+00:11:14,260 --> 00:11:17,835
+The final column definition
+has no trailing comma.
+
+178
+00:11:17,910 --> 00:11:22,160
+Text and date values use single quotes,
+while column references and the marker
+
+179
+00:11:22,210 --> 00:11:23,312
+null do not.
+
+180
+00:11:24,512 --> 00:11:28,137
+A missing where condition can be more
+serious because the statement may succeed
+
+181
+00:11:28,162 --> 00:11:30,012
+on too many rows.
+
+182
+00:11:30,087 --> 00:11:34,937
+A condition matching no records can also
+succeed while accomplishing nothing.
+
+183
+00:11:35,012 --> 00:11:38,437
+Check both the intended
+target and the result.
+
+184
+00:11:38,512 --> 00:11:42,662
+Error messages and completion messages
+are evidence to interpret, not
+
+185
+00:11:42,737 --> 00:11:44,987
+substitutes for inspecting your data.
+
+186
+00:11:46,885 --> 00:11:50,910
+You have defined a table, inserted
+records, checked targeted updates and
+
+187
+00:11:50,935 --> 00:11:56,083
+deletions, changed a column structure,
+and removed only the demonstration table.

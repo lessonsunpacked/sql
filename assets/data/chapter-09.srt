@@ -1,0 +1,790 @@
+1
+00:00:03,344 --> 00:00:07,694
+In this video, we'll answer questions
+that depend on another query's result.
+
+2
+00:00:07,744 --> 00:00:13,034
+We'll use scalar subqueries, IN, and
+EXISTS, then compare UNION with UNION ALL.
+
+3
+00:00:14,594 --> 00:00:18,569
+Task one uses the average
+function from the grouping lesson.
+
+4
+00:00:18,669 --> 00:00:21,244
+Run it on all twelve courses.
+
+5
+00:00:21,294 --> 00:00:26,120
+The query returns one value, three
+credits, displayed with decimal places.
+
+6
+00:00:27,320 --> 00:00:31,620
+Our next question is which courses
+have more credits than that average.
+
+7
+00:00:31,670 --> 00:00:35,620
+Before comparing each course,
+we need the average itself.
+
+8
+00:00:35,695 --> 00:00:39,645
+Running the supporting query separately
+lets us check both the value and the
+
+9
+00:00:39,695 --> 00:00:41,567
+number of rows it returns.
+
+10
+00:00:43,469 --> 00:00:46,494
+Task two is a familiar where comparison.
+
+11
+00:00:46,569 --> 00:00:49,694
+Keep courses whose credits
+are greater than three.
+
+12
+00:00:49,744 --> 00:00:54,314
+The three results are C eleven,
+C thirty-two, and C forty-one.
+
+13
+00:00:54,409 --> 00:00:56,076
+Each has four credits.
+
+14
+00:00:57,276 --> 00:01:01,351
+This query uses the value we just
+observed as a written number.
+
+15
+00:01:01,426 --> 00:01:05,626
+If the catalog changes, that
+written number will stay three.
+
+16
+00:01:05,676 --> 00:01:08,226
+We can instead put the
+average query directly
+
+17
+00:01:08,326 --> 00:01:10,602
+where the comparison needs its value.
+
+18
+00:01:12,536 --> 00:01:16,211
+Now let's put the supporting
+answer inside the main query.
+
+19
+00:01:16,286 --> 00:01:20,336
+A subquery is a query placed
+inside another statement.
+
+20
+00:01:20,436 --> 00:01:25,161
+Here, the parentheses contain
+select average credits from courses.
+
+21
+00:01:25,211 --> 00:01:29,508
+That inner query supplies one value
+for the outer greater-than comparison.
+
+22
+00:01:30,708 --> 00:01:33,983
+Read the inner question first:
+what is the catalog average?
+
+23
+00:01:34,558 --> 00:01:39,258
+Then read the outer question: which
+courses have more credits than that value?
+
+24
+00:01:39,308 --> 00:01:42,133
+The result is the same three courses.
+
+25
+00:01:42,208 --> 00:01:46,088
+This one-value form is also
+called a scalar subquery.
+
+26
+00:01:46,183 --> 00:01:50,196
+Keep its supporting result to one value
+rather than a list of course records.
+
+27
+00:01:52,119 --> 00:01:56,049
+Next, let's ask which students
+appear in a list of registrations.
+
+28
+00:01:56,124 --> 00:02:00,999
+Task four returns the student IDs
+in our four selected registrations.
+
+29
+00:02:01,049 --> 00:02:03,349
+The values are one hundred
+one, one hundred one
+
+30
+00:02:03,399 --> 00:02:06,699
+again, one hundred two,
+and one hundred four.
+
+31
+00:02:06,774 --> 00:02:10,879
+Maya has two registrations, so
+her identifier occurs twice.
+
+32
+00:02:12,079 --> 00:02:16,079
+The next question asks which
+students have any registration.
+
+33
+00:02:16,154 --> 00:02:21,254
+It asks for people once each, rather
+than a row for every registration.
+
+34
+00:02:21,329 --> 00:02:23,754
+A list of registered
+identifiers can serve as
+
+35
+00:02:23,779 --> 00:02:26,553
+a membership condition
+on the students table.
+
+36
+00:02:28,469 --> 00:02:32,144
+You used in with written
+values in the filtering lesson.
+
+37
+00:02:32,219 --> 00:02:36,094
+Task five supplies a
+one-column query instead.
+
+38
+00:02:36,144 --> 00:02:38,744
+For each selected student,
+in asks whether the
+
+39
+00:02:38,794 --> 00:02:41,770
+student ID appears among the enrollment IDs.
+
+40
+00:02:42,970 --> 00:02:45,885
+Maya, Leo, and Owen each appear once.
+
+41
+00:02:45,995 --> 00:02:47,820
+Nora does not appear.
+
+42
+00:02:47,895 --> 00:02:52,970
+Maya's repeated identifier inside the
+list does not duplicate her student row.
+
+43
+00:02:53,070 --> 00:02:56,820
+Membership is a yes-or-no
+condition for that outer row.
+
+44
+00:02:56,895 --> 00:03:01,472
+Compare this with an inner join, which
+returned both of Maya's registrations.
+
+45
+00:03:03,361 --> 00:03:05,936
+Pause and complete task six.
+
+46
+00:03:06,011 --> 00:03:09,911
+Adapt the membership query to
+consider the full students table.
+
+47
+00:03:09,986 --> 00:03:14,336
+Remove the small student-range condition,
+keep the one-column subquery, and
+
+48
+00:03:14,361 --> 00:03:16,911
+return ID and name in order.
+
+49
+00:03:16,986 --> 00:03:20,788
+Predict ninety-five students,
+then resume for the code answer.
+
+50
+00:03:22,825 --> 00:03:27,275
+Pause here, then resume when you are ready.
+
+51
+00:03:27,694 --> 00:03:31,969
+The full query returns
+ninety-five registered students.
+
+52
+00:03:32,019 --> 00:03:35,394
+The preview shows the
+first four result rows.
+
+53
+00:03:35,444 --> 00:03:39,494
+Their enrollment histories still contain
+one thousand seven hundred twenty-seven
+
+54
+00:03:39,544 --> 00:03:41,432
+registrations in total.
+
+55
+00:03:42,632 --> 00:03:47,232
+The outer table has one row per student,
+and membership keeps a student only
+
+56
+00:03:47,282 --> 00:03:50,807
+when their ID occurs in
+the registration list.
+
+57
+00:03:50,907 --> 00:03:55,432
+No grouping or distinct operation
+is required to remove repeated inner
+
+58
+00:03:55,507 --> 00:03:57,929
+identifiers from the student result.
+
+59
+00:03:59,844 --> 00:04:04,269
+Let's try another way to ask whether
+a matching registration exists.
+
+60
+00:04:04,344 --> 00:04:08,669
+Exists asks whether a supporting
+query finds at least one row.
+
+61
+00:04:08,744 --> 00:04:12,694
+Task seven starts with the four students
+and looks for an enrollment whose
+
+62
+00:04:12,744 --> 00:04:16,085
+student ID matches the
+current outer student ID.
+
+63
+00:04:17,285 --> 00:04:22,310
+The subquery uses e dot student
+ID equals s dot student ID.
+
+64
+00:04:22,360 --> 00:04:24,785
+That connection is essential.
+
+65
+00:04:24,885 --> 00:04:29,235
+Select one inside the subquery is a
+conventional way to say that only the
+
+66
+00:04:29,285 --> 00:04:31,760
+existence of a row matters.
+
+67
+00:04:31,810 --> 00:04:35,505
+We do not need to display an
+enrollment value from that inner query.
+
+68
+00:04:37,452 --> 00:04:40,352
+Maya, Leo, and Owen qualify again.
+
+69
+00:04:40,427 --> 00:04:43,277
+Each has at least one matching enrollment.
+
+70
+00:04:43,377 --> 00:04:45,017
+Nora has none.
+
+71
+00:04:45,077 --> 00:04:49,602
+The inner query refers to s dot
+student ID from the outer query.
+
+72
+00:04:49,677 --> 00:04:54,042
+This is called a correlated subquery
+because the two questions are connected.
+
+73
+00:04:55,242 --> 00:04:58,142
+Read the condition for
+one student at a time.
+
+74
+00:04:58,192 --> 00:05:02,157
+For Maya, does an enrollment
+with ID one hundred one exist?
+
+75
+00:05:02,262 --> 00:05:03,277
+Yes.
+
+76
+00:05:03,387 --> 00:05:06,422
+For Nora, does one with ID
+one hundred three exist?
+
+77
+00:05:06,972 --> 00:05:07,522
+No.
+
+78
+00:05:08,097 --> 00:05:11,672
+Forgetting that matching condition
+would ask whether any enrollment exists
+
+79
+00:05:11,722 --> 00:05:13,906
+anywhere, which is a different question.
+
+80
+00:05:15,777 --> 00:05:18,277
+Pause and complete task eight.
+
+81
+00:05:18,352 --> 00:05:21,852
+Keep the student range and
+the connected inner condition.
+
+82
+00:05:21,927 --> 00:05:23,902
+Change exists to not exists.
+
+83
+00:05:24,477 --> 00:05:27,057
+Return the student ID and name.
+
+84
+00:05:27,127 --> 00:05:30,137
+Predict Nora, then resume
+for the code answer.
+
+85
+00:05:32,158 --> 00:05:36,608
+Pause here, then resume when you are ready.
+
+86
+00:05:37,077 --> 00:05:38,827
+Not exists keeps a student when the
+
+87
+00:05:38,877 --> 00:05:42,377
+supporting query finds
+no related enrollment.
+
+88
+00:05:42,477 --> 00:05:46,177
+Nora is the one selected
+student who qualifies.
+
+89
+00:05:46,252 --> 00:05:50,516
+This asks about the absence of a
+registration, not a missing grade.
+
+90
+00:05:51,716 --> 00:05:56,216
+Leo still has a registration
+even though its grade is null.
+
+91
+00:05:56,266 --> 00:06:00,816
+The query correctly leaves him out
+of this missing-registration report.
+
+92
+00:06:00,866 --> 00:06:05,017
+The matching identifier defines
+which relationship we are testing.
+
+93
+00:06:06,924 --> 00:06:11,274
+The verified result is student
+one hundred three, Nora Kim.
+
+94
+00:06:11,324 --> 00:06:15,374
+Compare your output with this
+row before expanding the report.
+
+95
+00:06:15,424 --> 00:06:18,927
+The stored students and enrollments
+tables have not changed.
+
+96
+00:06:20,127 --> 00:06:24,952
+A useful check is to return to the selected
+enrollment rows and confirm that no
+
+97
+00:06:25,027 --> 00:06:28,002
+row contains Nora's identifier.
+
+98
+00:06:28,052 --> 00:06:32,206
+The supporting question and the source
+records should tell the same story.
+
+99
+00:06:34,136 --> 00:06:37,561
+Task nine removes the small range condition.
+
+100
+00:06:37,636 --> 00:06:40,886
+Not exists now checks every stored student.
+
+101
+00:06:40,961 --> 00:06:46,284
+Five qualify: Nora and student IDs one
+hundred ninety-seven through two hundred.
+
+102
+00:06:47,484 --> 00:06:50,464
+The full result contains five rows.
+
+103
+00:06:50,534 --> 00:06:52,959
+The panel previews the first four.
+
+104
+00:06:53,034 --> 00:06:55,759
+Together with the ninety-five
+registered students,
+
+105
+00:06:55,809 --> 00:06:58,584
+they account for all one hundred students.
+
+106
+00:06:58,659 --> 00:07:03,212
+This checks that we did not mistake a
+filtered report for the complete database.
+
+107
+00:07:05,132 --> 00:07:09,282
+Task ten uses the Chapter Eight
+method for the same question.
+
+108
+00:07:09,357 --> 00:07:14,332
+Left join keeps each student, and where
+e dot student ID is null keeps those
+
+109
+00:07:14,382 --> 00:07:16,119
+without a matched enrollment.
+
+110
+00:07:17,319 --> 00:07:20,894
+It returns the same five
+identifiers and names.
+
+111
+00:07:20,944 --> 00:07:24,369
+The left join tests a
+missing match in its result.
+
+112
+00:07:24,444 --> 00:07:28,769
+Not exists directly asks
+whether no related row is found.
+
+113
+00:07:28,844 --> 00:07:32,944
+Choose a form whose question and result
+you can explain, and use the other as a
+
+114
+00:07:32,994 --> 00:07:34,213
+check when learning.
+
+115
+00:07:36,161 --> 00:07:40,286
+Now let's turn to combining rows
+from separate query results.
+
+116
+00:07:40,361 --> 00:07:43,816
+Union combines rows from
+separate query results.
+
+117
+00:07:43,886 --> 00:07:46,911
+Before using it, inspect both inputs.
+
+118
+00:07:46,986 --> 00:07:52,311
+Task eleven lists selected
+student IDs registered in 10501.
+
+119
+00:07:52,411 --> 00:07:57,092
+Maya and Leo qualify, so the values are
+one hundred one and one hundred two.
+
+120
+00:07:58,292 --> 00:08:00,792
+This is a one-column result.
+
+121
+00:08:00,842 --> 00:08:05,167
+The next input must supply a matching
+column with the same meaning.
+
+122
+00:08:05,217 --> 00:08:09,567
+We will combine student identifiers with
+student identifiers, rather than mix
+
+123
+00:08:09,667 --> 00:08:11,664
+unrelated report fields.
+
+124
+00:08:13,594 --> 00:08:18,044
+Task twelve lists student IDs in registrations
+with a recorded grade, within the
+
+125
+00:08:18,119 --> 00:08:19,994
+same student range.
+
+126
+00:08:20,094 --> 00:08:23,594
+Maya has two recorded
+grades and Owen has one.
+
+127
+00:08:23,644 --> 00:08:28,171
+The three values are one hundred one,
+one hundred one, and one hundred four.
+
+128
+00:08:29,371 --> 00:08:33,591
+Across both inputs, Maya
+occurs three times in total.
+
+129
+00:08:33,666 --> 00:08:38,166
+Leo occurs once in the first
+input, and Owen once in the second.
+
+130
+00:08:38,241 --> 00:08:42,566
+Keep those five input occurrences in
+mind before choosing whether repeated
+
+131
+00:08:42,616 --> 00:08:44,395
+result rows should remain.
+
+132
+00:08:46,299 --> 00:08:51,074
+Task thirteen places union between
+the two compatible select statements.
+
+133
+00:08:51,149 --> 00:08:53,974
+Each side returns student ID.
+
+134
+00:08:54,049 --> 00:08:58,209
+Union combines their rows and
+removes repeated result rows.
+
+135
+00:08:59,409 --> 00:09:03,059
+The final order by arranges
+the combined result.
+
+136
+00:09:03,134 --> 00:09:07,209
+It is not a promise that the first
+query's rows will always appear before the
+
+137
+00:09:07,284 --> 00:09:09,284
+second query's rows.
+
+138
+00:09:09,334 --> 00:09:13,929
+Predict three different identifiers and
+compare the result on the next page.
+
+139
+00:09:15,819 --> 00:09:20,569
+The result is one hundred one, one
+hundred two, and one hundred four.
+
+140
+00:09:20,669 --> 00:09:23,344
+Maya's identifier appears once, even though
+
+141
+00:09:23,369 --> 00:09:26,120
+it was present three
+times across the inputs.
+
+142
+00:09:27,320 --> 00:09:32,695
+A join matched related rows to add
+columns such as names and course titles.
+
+143
+00:09:32,770 --> 00:09:35,845
+Union stacks compatible result rows.
+
+144
+00:09:35,920 --> 00:09:38,170
+It does not connect the tables by a key
+
+145
+00:09:38,270 --> 00:09:40,834
+and does not change stored registrations.
+
+146
+00:09:42,736 --> 00:09:45,486
+Pause and complete task fourteen.
+
+147
+00:09:45,561 --> 00:09:48,986
+Change union to union all
+and keep the final sort.
+
+148
+00:09:49,061 --> 00:09:52,276
+Count Maya's input
+occurrences before running.
+
+149
+00:09:52,336 --> 00:09:55,685
+Predict five rows, then
+resume for the code answer.
+
+150
+00:09:57,700 --> 00:10:02,150
+Pause here, then resume when you are ready.
+
+151
+00:10:02,619 --> 00:10:06,044
+Union all retains all input occurrences.
+
+152
+00:10:06,094 --> 00:10:10,719
+The sorted output has one hundred one
+three times, followed by one hundred two
+
+153
+00:10:10,819 --> 00:10:12,594
+and one hundred four.
+
+154
+00:10:12,669 --> 00:10:16,727
+These repeated result rows do not
+create extra stored enrollments.
+
+155
+00:10:17,927 --> 00:10:21,802
+Use union when the report
+needs repeated rows removed.
+
+156
+00:10:21,877 --> 00:10:26,327
+Use union all when each input
+occurrence belongs in the output.
+
+157
+00:10:26,377 --> 00:10:30,227
+The choice changes the report, so check
+it against the question rather than
+
+158
+00:10:30,277 --> 00:10:32,440
+removing repeats automatically.
+
+159
+00:10:34,319 --> 00:10:37,719
+These five rows match
+the two original inputs.
+
+160
+00:10:37,794 --> 00:10:41,244
+Maya contributes one occurrence from 10501
+
+161
+00:10:41,294 --> 00:10:44,194
+and two from the recorded-grade input.
+
+162
+00:10:44,294 --> 00:10:46,869
+Leo and Owen each contribute one.
+
+163
+00:10:48,069 --> 00:10:51,469
+Count the inputs before
+interpreting duplicates.
+
+164
+00:10:51,544 --> 00:10:55,719
+Repeated identifiers may describe
+different source registrations, while a
+
+165
+00:10:55,769 --> 00:10:59,394
+membership question still
+returns one student row.
+
+166
+00:10:59,494 --> 00:11:02,685
+State what one result
+row represents each time.
+
+167
+00:11:04,594 --> 00:11:08,869
+You can now inspect a supporting query,
+use its value or matching rows in
+
+168
+00:11:08,894 --> 00:11:12,619
+another query, and combine
+compatible results.
+
+169
+00:11:12,694 --> 00:11:16,875
+Choose UNION or UNION ALL according
+to whether repeats should remain.

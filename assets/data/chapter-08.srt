@@ -1,0 +1,1282 @@
+1
+00:00:03,323 --> 00:00:05,773
+In this video, we'll join
+related tables to add
+
+2
+00:00:05,823 --> 00:00:09,523
+names and course titles
+to registration reports.
+
+3
+00:00:09,573 --> 00:00:13,773
+We'll explain matching conditions,
+compare which rows each join retains, and
+
+4
+00:00:13,848 --> 00:00:17,648
+count real matches without
+losing zero-match records.
+
+5
+00:00:19,219 --> 00:00:23,269
+Task one selects students one
+hundred one through one hundred four.
+
+6
+00:00:23,344 --> 00:00:27,559
+Read the four names:
+Maya, Leo, Nora, and Owen.
+
+7
+00:00:27,634 --> 00:00:30,784
+Each row in students describes one person.
+
+8
+00:00:30,859 --> 00:00:34,456
+These records are part of the
+full one-hundred-student table.
+
+9
+00:00:35,656 --> 00:00:40,406
+The earlier lesson counted
+registrations using student identifiers.
+
+10
+00:00:40,456 --> 00:00:43,506
+The name is stored here, in students.
+
+11
+00:00:43,581 --> 00:00:47,806
+To show a name beside a registration,
+we need to match the identifier in this
+
+12
+00:00:47,856 --> 00:00:50,522
+table with the identifier in enrollments.
+
+13
+00:00:52,427 --> 00:00:56,452
+Task two selects registrations
+for the same student range.
+
+14
+00:00:56,527 --> 00:01:00,577
+Maya has two rows, Leo
+has one, and Owen has one.
+
+15
+00:01:00,677 --> 00:01:02,802
+Nora has no registration row.
+
+16
+00:01:03,377 --> 00:01:06,746
+Leo has a registration even
+though its grade is null.
+
+17
+00:01:07,946 --> 00:01:12,746
+Match student ID one hundred one
+to both of Maya's registrations.
+
+18
+00:01:12,821 --> 00:01:17,846
+Match one hundred two to Leo's row
+and one hundred four to Owen's row.
+
+19
+00:01:17,921 --> 00:01:21,371
+This is the relationship from the
+model: one student can have several
+
+20
+00:01:21,421 --> 00:01:25,489
+registrations, and each
+registration identifies one student.
+
+21
+00:01:27,410 --> 00:01:31,060
+Now let's combine related
+facts from these two tables.
+
+22
+00:01:31,135 --> 00:01:35,535
+A join brings values from related
+table rows into one result.
+
+23
+00:01:35,610 --> 00:01:38,040
+Students supplies a person's name.
+
+24
+00:01:38,135 --> 00:01:41,635
+Enrollments supplies that person's CRNs.
+
+25
+00:01:41,710 --> 00:01:45,181
+Match their student identifiers
+to show both facts together.
+
+26
+00:01:46,381 --> 00:01:51,281
+An inner join includes only row pairs
+that satisfy the matching condition.
+
+27
+00:01:51,331 --> 00:01:56,076
+Our question is: show each selected
+registration with the student's name.
+
+28
+00:01:56,151 --> 00:01:58,451
+Maya has two matching registrations.
+
+29
+00:01:59,026 --> 00:02:00,576
+Nora has none.
+
+30
+00:02:00,676 --> 00:02:04,801
+Before running that query, we will
+read its table names and condition.
+
+31
+00:02:06,672 --> 00:02:11,722
+Before writing the join, let's give the
+table references short, readable names.
+
+32
+00:02:11,772 --> 00:02:16,597
+The keyword AS gives a table a temporary
+short name called a table alias.
+
+33
+00:02:16,647 --> 00:02:20,872
+FROM students AS s means read
+students and call it s in this query.
+
+34
+00:02:20,947 --> 00:02:24,172
+Enrollments AS e uses e for enrollments.
+
+35
+00:02:24,247 --> 00:02:27,508
+These labels do not create
+or rename stored tables.
+
+36
+00:02:28,708 --> 00:02:33,008
+Read s dot student name as the
+student name column from students.
+
+37
+00:02:33,108 --> 00:02:37,858
+Read e dot CRN as the CRN
+column from enrollments.
+
+38
+00:02:37,908 --> 00:02:41,558
+The dot identifies which
+table supplies a column.
+
+39
+00:02:41,608 --> 00:02:45,129
+We will use these two short names
+in the matching condition next.
+
+40
+00:02:47,077 --> 00:02:50,317
+Next, let's specify which rows should match.
+
+41
+00:02:50,367 --> 00:02:53,892
+ON introduces the condition
+connecting the two tables.
+
+42
+00:02:53,967 --> 00:02:58,942
+In ON e dot student ID equals s dot
+student ID, the first value comes from
+
+43
+00:02:58,967 --> 00:03:02,217
+enrollments and the second
+comes from students.
+
+44
+00:03:02,292 --> 00:03:06,728
+An enrollment belongs beside a student
+only when their identifiers are equal.
+
+45
+00:03:07,928 --> 00:03:10,828
+Maya's student ID is one hundred one.
+
+46
+00:03:10,903 --> 00:03:13,078
+Both of her enrollment rows have that same
+
+47
+00:03:13,128 --> 00:03:16,228
+value, so both match her student record.
+
+48
+00:03:16,278 --> 00:03:19,903
+They do not match Leo's
+identifier, one hundred two.
+
+49
+00:03:19,978 --> 00:03:22,253
+A foreign key enforces the reference, but
+
+50
+00:03:22,278 --> 00:03:24,889
+the query still needs
+its matching condition.
+
+51
+00:03:26,802 --> 00:03:32,052
+Task three now uses the two table aliases
+and the ON condition we just read.
+
+52
+00:03:32,152 --> 00:03:36,677
+SELECT chooses the student
+ID, student name, and CRN.
+
+53
+00:03:36,727 --> 00:03:40,427
+WHERE selects students one hundred
+one through one hundred four.
+
+54
+00:03:40,502 --> 00:03:43,731
+ORDER BY makes their
+registrations easy to compare.
+
+55
+00:03:44,931 --> 00:03:47,426
+There are four registration rows.
+
+56
+00:03:47,531 --> 00:03:51,256
+Maya appears twice, Leo once, and Owen once.
+
+57
+00:03:51,356 --> 00:03:55,531
+Nora is absent because there is
+no enrollment with her identifier.
+
+58
+00:03:55,631 --> 00:03:59,531
+Four rows happens to equal the number
+of selected students, but this result
+
+59
+00:03:59,581 --> 00:04:03,009
+represents registrations,
+not one row per student.
+
+60
+00:04:04,927 --> 00:04:07,502
+Now change the question: show every selected
+
+61
+00:04:07,552 --> 00:04:11,252
+student, including anyone
+who has not registered.
+
+62
+00:04:11,302 --> 00:04:16,002
+The inner join cannot do that because
+Nora has no matching enrollment.
+
+63
+00:04:16,077 --> 00:04:19,273
+An outer join can retain
+a row with no match.
+
+64
+00:04:20,473 --> 00:04:25,688
+The three forms are LEFT OUTER JOIN,
+RIGHT OUTER JOIN, and FULL OUTER JOIN.
+
+65
+00:04:25,788 --> 00:04:29,063
+Left and right refer to
+table order in the query.
+
+66
+00:04:29,138 --> 00:04:32,788
+Here students is on the left
+and enrollments is on the right.
+
+67
+00:04:32,863 --> 00:04:35,838
+LEFT JOIN keeps every left-side student.
+
+68
+00:04:35,913 --> 00:04:39,077
+OUTER is optional in
+LEFT JOIN and RIGHT JOIN.
+
+69
+00:04:41,010 --> 00:04:44,185
+Task four changes INNER JOIN to LEFT JOIN.
+
+70
+00:04:44,260 --> 00:04:48,910
+Maya still has two result rows,
+while Leo and Owen each have one.
+
+71
+00:04:49,010 --> 00:04:51,585
+Nora now appears with a null CRN.
+
+72
+00:04:52,160 --> 00:04:54,510
+Four selected students produce five result
+
+73
+00:04:54,560 --> 00:04:57,296
+rows because Maya has two registrations.
+
+74
+00:04:58,496 --> 00:05:02,821
+Nora's null section means that no
+enrollment matched her student row.
+
+75
+00:05:02,871 --> 00:05:05,746
+The query has not inserted an enrollment.
+
+76
+00:05:05,846 --> 00:05:10,471
+Leo is different: his enrollment exists
+and its CRN is present, although his
+
+77
+00:05:10,546 --> 00:05:12,596
+optional grade is null.
+
+78
+00:05:12,671 --> 00:05:15,717
+Keep this distinction when
+testing for a missing match.
+
+79
+00:05:17,635 --> 00:05:21,685
+Let's also see how to retain every
+row from the right-hand table.
+
+80
+00:05:21,760 --> 00:05:26,035
+Task five keeps the same table
+order but uses RIGHT JOIN.
+
+81
+00:05:26,110 --> 00:05:30,485
+Enrollments is the right table, so the
+question is now: show every selected
+
+82
+00:05:30,510 --> 00:05:32,610
+enrollment and its student.
+
+83
+00:05:32,685 --> 00:05:37,530
+Filter e dot student ID because the
+selected rows to keep come from enrollments.
+
+84
+00:05:38,730 --> 00:05:43,305
+Every enrollment in Lakeview references
+exactly one existing student.
+
+85
+00:05:43,380 --> 00:05:48,380
+All four selected enrollments therefore
+match, and the result has four rows.
+
+86
+00:05:48,480 --> 00:05:52,080
+Nora does not appear because
+she has no enrollment to keep.
+
+87
+00:05:52,155 --> 00:05:56,380
+This result equals the inner join for
+this relationship; right joins do not
+
+88
+00:05:56,430 --> 00:05:58,297
+always equal inner joins.
+
+89
+00:06:00,219 --> 00:06:04,844
+Now consider a report that would
+retain unmatched rows from both sides.
+
+90
+00:06:04,919 --> 00:06:10,119
+A full outer join keeps matching pairs
+and unmatched rows from both tables.
+
+91
+00:06:10,194 --> 00:06:14,444
+Here it would keep every selected
+student and every selected enrollment.
+
+92
+00:06:14,544 --> 00:06:18,644
+Lakeview requires each enrollment to
+reference an existing student, so there are
+
+93
+00:06:18,719 --> 00:06:21,095
+no enrollment-only rows to add.
+
+94
+00:06:22,295 --> 00:06:26,720
+Its expected result is therefore the
+same five rows as our left join: four
+
+95
+00:06:26,770 --> 00:06:28,620
+matches plus Nora.
+
+96
+00:06:28,670 --> 00:06:32,445
+This equivalence depends on
+this relationship and condition.
+
+97
+00:06:32,495 --> 00:06:37,170
+MySQL eight point four has no
+direct FULL OUTER JOIN syntax.
+
+98
+00:06:37,220 --> 00:06:41,745
+The table illustrates the expected result;
+run the supported LEFT JOIN from task
+
+99
+00:06:41,820 --> 00:06:43,740
+four for the all-students question.
+
+100
+00:06:45,635 --> 00:06:48,935
+Use the table that must
+remain as a starting point.
+
+101
+00:06:48,985 --> 00:06:53,410
+The four selected students produce five
+left-join rows because Maya matches
+
+102
+00:06:53,485 --> 00:06:57,235
+twice and Nora is kept once without a match.
+
+103
+00:06:57,285 --> 00:07:01,560
+The four selected enrollments produce
+four right-join rows because each has
+
+104
+00:07:01,610 --> 00:07:03,185
+exactly one student.
+
+105
+00:07:04,385 --> 00:07:08,485
+The expected full-join result
+also has five rows here.
+
+106
+00:07:08,560 --> 00:07:12,910
+More generally, an outer join can return
+more rows than the table it keeps when
+
+107
+00:07:12,960 --> 00:07:15,460
+one row has several matches.
+
+108
+00:07:15,535 --> 00:07:17,960
+These expectations describe the join before
+
+109
+00:07:18,010 --> 00:07:21,210
+additional result filtering or grouping.
+
+110
+00:07:21,260 --> 00:07:24,778
+WHERE can remove a row that an
+outer join originally retained.
+
+111
+00:07:26,652 --> 00:07:29,142
+Pause and complete task six.
+
+112
+00:07:29,227 --> 00:07:31,102
+Start with the left join and keep students
+
+113
+00:07:31,152 --> 00:07:33,702
+one hundred one through one hundred four.
+
+114
+00:07:33,777 --> 00:07:36,577
+Add e dot student ID is null.
+
+115
+00:07:36,652 --> 00:07:39,552
+Return only student ID and name.
+
+116
+00:07:39,627 --> 00:07:43,274
+Predict which person remains,
+then resume for the code answer.
+
+117
+00:07:45,283 --> 00:07:49,733
+Pause here, then resume when you are ready.
+
+118
+00:07:50,152 --> 00:07:53,977
+The result contains Nora,
+student one hundred three.
+
+119
+00:07:54,052 --> 00:07:58,652
+Every stored enrollment must have a student
+ID, so the null supplied by the left
+
+120
+00:07:58,702 --> 00:08:01,139
+join identifies a missing match.
+
+121
+00:08:02,339 --> 00:08:05,039
+Do not test grade for this question.
+
+122
+00:08:05,114 --> 00:08:09,139
+Leo's grade is null, but
+his registration exists.
+
+123
+00:08:09,189 --> 00:08:13,564
+The column you test must distinguish no
+matching row from a matching row whose
+
+124
+00:08:13,664 --> 00:08:15,708
+optional value is unknown.
+
+125
+00:08:17,660 --> 00:08:21,840
+Next, let's follow each
+registration to its scheduled class.
+
+126
+00:08:21,915 --> 00:08:24,940
+Each registration stores a CRN.
+
+127
+00:08:24,990 --> 00:08:28,890
+The sections table stores the
+course ID for that section.
+
+128
+00:08:28,965 --> 00:08:31,640
+Task seven joins those
+tables using their shared
+
+129
+00:08:31,740 --> 00:08:34,862
+CRN, while keeping the same student range.
+
+130
+00:08:36,062 --> 00:08:40,812
+Maya's 10501 registration
+points to course C ten.
+
+131
+00:08:40,862 --> 00:08:45,187
+Her 10503 registration points to C twenty.
+
+132
+00:08:45,262 --> 00:08:48,287
+Leo shares 10501.
+
+133
+00:08:48,362 --> 00:08:53,087
+Owen takes 10502, another section of C ten.
+
+134
+00:08:53,137 --> 00:08:56,055
+The result still has one
+row per registration.
+
+135
+00:08:57,969 --> 00:09:01,719
+To add names and titles,
+follow three connections.
+
+136
+00:09:01,794 --> 00:09:05,369
+Students joins to enrollments
+through student ID.
+
+137
+00:09:05,444 --> 00:09:08,869
+Enrollments joins to sections through CRN.
+
+138
+00:09:08,969 --> 00:09:12,125
+Sections joins to courses through course ID.
+
+139
+00:09:13,325 --> 00:09:17,125
+Use the modeled keys rather
+than names or titles.
+
+140
+00:09:17,200 --> 00:09:19,600
+Two sections can have the same course title
+
+141
+00:09:19,675 --> 00:09:22,800
+because they are sections
+of the same course.
+
+142
+00:09:22,875 --> 00:09:27,400
+Check the related identifiers at each
+step, then add the descriptive columns you
+
+143
+00:09:27,450 --> 00:09:28,606
+want to display.
+
+144
+00:09:30,485 --> 00:09:32,915
+Pause and complete task eight.
+
+145
+00:09:33,010 --> 00:09:35,985
+Start with the student
+and registration join.
+
+146
+00:09:36,060 --> 00:09:39,685
+Add sections for the CRN
+and courses for the title.
+
+147
+00:09:39,735 --> 00:09:44,490
+Return student name, CRN, course title,
+and grade for students one hundred one
+
+148
+00:09:44,540 --> 00:09:46,315
+through one hundred four.
+
+149
+00:09:46,365 --> 00:09:49,461
+Predict four rows, then
+resume for the code answer.
+
+150
+00:09:51,491 --> 00:09:55,941
+Pause here, then resume when you are ready.
+
+151
+00:09:56,410 --> 00:09:59,460
+Read each inner join with its on condition.
+
+152
+00:09:59,535 --> 00:10:04,785
+Student ID connects the person, CRN
+connects the scheduled class, and course ID
+
+153
+00:10:04,835 --> 00:10:06,635
+supplies the title.
+
+154
+00:10:06,685 --> 00:10:09,686
+The result still contains
+four registrations.
+
+155
+00:10:10,886 --> 00:10:14,761
+Maya takes Database Foundations
+and Web Foundations.
+
+156
+00:10:14,836 --> 00:10:20,186
+Leo shares Maya's Database Foundations
+section and still has a null grade.
+
+157
+00:10:20,236 --> 00:10:24,936
+That missing grade does not prevent a
+match because we joined on identifiers.
+
+158
+00:10:25,011 --> 00:10:28,032
+Owen takes the other
+Database Foundations section.
+
+159
+00:10:29,952 --> 00:10:34,327
+Now let's examine where a grade
+condition belongs in an outer join.
+
+160
+00:10:34,402 --> 00:10:37,002
+Task nine asks for every selected student
+
+161
+00:10:37,077 --> 00:10:40,052
+and any A-grade registrations they have.
+
+162
+00:10:40,102 --> 00:10:44,002
+The student ID and the
+A-grade test are both in on.
+
+163
+00:10:44,077 --> 00:10:48,097
+A registration must satisfy both
+conditions to count as a match.
+
+164
+00:10:49,297 --> 00:10:53,297
+Maya matches 10501 with grade A.
+
+165
+00:10:53,347 --> 00:10:56,972
+The other three students remain
+because this is a left join, but their
+
+166
+00:10:57,022 --> 00:10:59,397
+enrollment columns are null.
+
+167
+00:10:59,472 --> 00:11:02,622
+Owen has a registration with grade C.
+
+168
+00:11:02,697 --> 00:11:06,525
+It simply does not qualify as
+an A-grade match in this report.
+
+169
+00:11:08,427 --> 00:11:11,602
+Task ten moves the grade test into where.
+
+170
+00:11:11,652 --> 00:11:16,352
+The join still matches registrations by
+student ID, but where keeps only rows
+
+171
+00:11:16,402 --> 00:11:18,402
+whose grade equals A.
+
+172
+00:11:18,477 --> 00:11:22,133
+Now Maya's A-grade registration
+is the only result.
+
+173
+00:11:23,333 --> 00:11:26,808
+A condition in on defines which rows match.
+
+174
+00:11:26,883 --> 00:11:30,808
+A condition in where chooses
+which result rows remain.
+
+175
+00:11:30,883 --> 00:11:35,583
+Ask whether you need every student or
+only A-grade registrations before choosing
+
+176
+00:11:35,633 --> 00:11:37,334
+between these two reports.
+
+177
+00:11:39,260 --> 00:11:45,910
+In the grouping lesson, 10504 was absent
+from the selected four registrations.
+
+178
+00:11:45,985 --> 00:11:49,410
+Task eleven checks it
+in the full table again.
+
+179
+00:11:49,485 --> 00:11:52,472
+It has nineteen registrations
+from other students.
+
+180
+00:11:53,672 --> 00:12:00,572
+We want a report listing 10501 through
+10504, but counting only registrations
+
+181
+00:12:00,622 --> 00:12:04,272
+from students one hundred
+one through one hundred four.
+
+182
+00:12:04,347 --> 00:12:10,222
+The report must include 10504 with zero
+selected matches, even though its full
+
+183
+00:12:10,272 --> 00:12:11,977
+enrollment is nineteen.
+
+184
+00:12:13,910 --> 00:12:18,350
+Next, let's count registrations while
+keeping students who have no match.
+
+185
+00:12:18,400 --> 00:12:20,725
+You already know that
+count star counts result
+
+186
+00:12:20,800 --> 00:12:24,375
+rows and count of a
+column skips null values.
+
+187
+00:12:24,450 --> 00:12:27,300
+After a left join, a
+section with no match still
+
+188
+00:12:27,350 --> 00:12:30,711
+has a result row, with
+null enrollment columns.
+
+189
+00:12:31,911 --> 00:12:36,561
+Count e dot student ID to count
+actual matched registrations.
+
+190
+00:12:36,636 --> 00:12:40,061
+It gives zero when that
+supplied value is null.
+
+191
+00:12:40,136 --> 00:12:44,561
+Count star would count the retained
+row and incorrectly report one selected
+
+192
+00:12:44,586 --> 00:12:47,490
+enrollment for 10504.
+
+193
+00:12:49,385 --> 00:12:54,085
+Task twelve begins with sections
+so the listed sections can remain.
+
+194
+00:12:54,135 --> 00:12:59,610
+On matches CRNs and limits eligible
+registrations to our four students.
+
+195
+00:12:59,660 --> 00:13:02,651
+Where chooses the four CRNs for the report.
+
+196
+00:13:03,851 --> 00:13:07,851
+Group by CRN produces one
+result row per section.
+
+197
+00:13:07,926 --> 00:13:13,126
+Count e dot student ID returns
+two, one, one, and zero.
+
+198
+00:13:13,176 --> 00:13:17,701
+These counts total four, agreeing
+with the selected registrations.
+
+199
+00:13:17,776 --> 00:13:23,177
+This report does not change the
+nineteen registrations stored for 10504.
+
+200
+00:13:25,065 --> 00:13:31,165
+The four section rows show two, one,
+one, and zero selected registrations.
+
+201
+00:13:31,240 --> 00:13:35,140
+Add them to check the four
+registration rows we started with.
+
+202
+00:13:35,215 --> 00:13:40,289
+10504 remains visible because
+sections is the left table.
+
+203
+00:13:41,489 --> 00:13:44,964
+The zero belongs to the
+selected student range.
+
+204
+00:13:45,039 --> 00:13:49,039
+It is not a count of all
+registrations for that section.
+
+205
+00:13:49,114 --> 00:13:51,289
+Keep the question and the matching condition
+
+206
+00:13:51,339 --> 00:13:53,787
+together when you explain a summary.
+
+207
+00:13:55,694 --> 00:13:58,369
+Pause and complete task thirteen.
+
+208
+00:13:58,419 --> 00:14:02,684
+Begin with students, left join enrollments,
+and keep student IDs one hundred one
+
+209
+00:14:02,759 --> 00:14:04,584
+through one hundred four.
+
+210
+00:14:04,659 --> 00:14:08,059
+Return each ID, name,
+and registration count.
+
+211
+00:14:08,134 --> 00:14:12,989
+Group by the student ID and name, and
+count the matched enrollment identifier.
+
+212
+00:14:13,064 --> 00:14:16,308
+Include Nora with zero, then
+resume for the code answer.
+
+213
+00:14:18,325 --> 00:14:22,775
+Pause here, then resume when you are ready.
+
+214
+00:14:23,219 --> 00:14:28,964
+Maya has two registrations, Leo has
+one, Nora has zero, and Owen has one.
+
+215
+00:14:29,014 --> 00:14:32,564
+The four student counts
+total four registrations.
+
+216
+00:14:32,639 --> 00:14:37,329
+Both the student ID and name describe
+the group, so both appear in group by.
+
+217
+00:14:38,529 --> 00:14:42,904
+Compare this with the earlier grouping
+summary from enrollments alone.
+
+218
+00:14:42,954 --> 00:14:45,929
+That summary had no Nora row to group.
+
+219
+00:14:46,004 --> 00:14:48,429
+Starting from students
+and retaining unmatched
+
+220
+00:14:48,479 --> 00:14:51,790
+rows lets us include her
+with an accurate zero.
+
+221
+00:14:53,715 --> 00:14:58,190
+Task fourteen removes only the
+small student-range filter.
+
+222
+00:14:58,240 --> 00:15:03,690
+The same report now returns one row for
+each of the one hundred stored students.
+
+223
+00:15:03,740 --> 00:15:05,935
+The panel previews the first four.
+
+224
+00:15:07,135 --> 00:15:10,260
+Five students have zero registrations.
+
+225
+00:15:10,310 --> 00:15:14,110
+The one hundred counts together total
+one thousand seven hundred twenty-seven,
+
+226
+00:15:14,160 --> 00:15:16,500
+matching the full enrollments table.
+
+227
+00:15:16,756 --> 00:15:20,531
+The grouping lesson grouped
+courses by department ID.
+
+228
+00:15:20,606 --> 00:15:25,781
+Task fifteen adds the matching departments
+table to show each department name.
+
+229
+00:15:25,831 --> 00:15:28,610
+The on condition matches department IDs.
+
+230
+00:15:29,810 --> 00:15:32,310
+Group by department ID and name, then count
+
+231
+00:15:32,335 --> 00:15:35,060
+the course rows and sum their credits.
+
+232
+00:15:35,110 --> 00:15:38,195
+The counts remain five, four, and three.
+
+233
+00:15:38,245 --> 00:15:41,895
+The credit totals remain
+fifteen, eleven, and ten.
+
+234
+00:15:41,970 --> 00:15:44,045
+Each course matches one department, so
+
+235
+00:15:44,120 --> 00:15:46,871
+adding its name has not
+changed those totals.
+
+236
+00:15:48,777 --> 00:15:51,602
+Pause and complete task sixteen.
+
+237
+00:15:51,677 --> 00:15:53,727
+Adapt the named department report to keep
+
+238
+00:15:53,777 --> 00:15:56,527
+departments with at least four courses.
+
+239
+00:15:56,602 --> 00:15:59,802
+Reuse the having condition
+from the previous lesson.
+
+240
+00:15:59,877 --> 00:16:02,912
+Keep the department ID,
+name, count, and total
+
+241
+00:16:02,962 --> 00:16:05,578
+credits, then resume for the code answer.
+
+242
+00:16:07,616 --> 00:16:12,066
+Pause here, then resume when you are ready.
+
+243
+00:16:12,510 --> 00:16:17,635
+Having count star greater than or
+equal to four keeps D one and D two.
+
+244
+00:16:17,685 --> 00:16:22,735
+Their counts and credit totals remain
+five and fifteen, and four and eleven.
+
+245
+00:16:22,785 --> 00:16:26,710
+The join supplies the names while
+having chooses the qualifying groups.
+
+246
+00:16:27,910 --> 00:16:31,460
+Compare these values with
+your saved grouping result.
+
+247
+00:16:31,510 --> 00:16:33,810
+The new report answers the same course-count
+
+248
+00:16:33,860 --> 00:16:37,710
+question and adds context
+from the related table.
+
+249
+00:16:37,785 --> 00:16:41,663
+A useful join preserves the meaning
+of the records you are counting.
+
+250
+00:16:43,568 --> 00:16:46,343
+Pause and complete task seventeen.
+
+251
+00:16:46,418 --> 00:16:50,568
+Extend the named schedule through
+sections dot instructor ID.
+
+252
+00:16:50,643 --> 00:16:54,968
+Give instructors the alias i, match its
+instructor ID, and return the student
+
+253
+00:16:54,993 --> 00:16:58,598
+name, course title, section,
+and instructor name.
+
+254
+00:16:58,673 --> 00:17:01,808
+Predict four rows, then
+resume for the code answer.
+
+255
+00:17:03,824 --> 00:17:08,274
+Pause here, then resume when you are ready.
+
+256
+00:17:08,693 --> 00:17:14,043
+The answer adds INNER JOIN instructors
+AS i with ON i dot instructor ID equals o
+
+257
+00:17:14,093 --> 00:17:16,218
+dot instructor ID.
+
+258
+00:17:16,293 --> 00:17:18,743
+Keep the three earlier modeled relationships
+
+259
+00:17:18,843 --> 00:17:21,493
+and the same four selected students.
+
+260
+00:17:21,593 --> 00:17:24,018
+SELECT now shows the
+instructor name alongside
+
+261
+00:17:24,043 --> 00:17:26,744
+the student, course title, and section.
+
+262
+00:17:27,944 --> 00:17:31,694
+The result still describes
+one registration per row.
+
+263
+00:17:31,769 --> 00:17:36,044
+Each section identifies one instructor,
+so adding that connection should keep
+
+264
+00:17:36,069 --> 00:17:38,944
+our four existing registrations.
+
+265
+00:17:39,019 --> 00:17:43,012
+Compare the matching identifiers
+before reading the named result next.
+
+266
+00:17:44,952 --> 00:17:48,802
+Maya's Database Foundations
+section has Alex Chen.
+
+267
+00:17:48,852 --> 00:17:52,077
+Her Web Foundations section has Sam Rivera.
+
+268
+00:17:52,152 --> 00:17:54,727
+Leo shares Maya's first section, while Owen
+
+269
+00:17:54,777 --> 00:17:57,840
+takes Database Foundations with Sam Rivera.
+
+270
+00:17:59,040 --> 00:18:03,565
+A shared course title does not mean
+a shared section or instructor.
+
+271
+00:18:03,615 --> 00:18:06,065
+The keys preserve that difference.
+
+272
+00:18:06,140 --> 00:18:10,940
+If an added join unexpectedly changes the
+number of registration rows, check the
+
+273
+00:18:10,990 --> 00:18:13,603
+on condition before adding more tables.
+
+274
+00:18:15,510 --> 00:18:19,560
+You can now read aliases and matching
+conditions, follow several table
+
+275
+00:18:19,610 --> 00:18:23,635
+relationships, and choose
+which unmatched rows to retain.
+
+276
+00:18:23,710 --> 00:18:28,585
+Interpret repeated names as result rows,
+not duplicate people, and count matched
+
+277
+00:18:28,635 --> 00:18:30,958
+identifiers when zero matters.
