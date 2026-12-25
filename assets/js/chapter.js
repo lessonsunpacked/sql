@@ -123,3 +123,89 @@ viewer.addEventListener('click', function (event) {
         if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) viewer.close();
     }
 });
+
+// Enhance existing textbook links. Without JavaScript the original links still work.
+function installVideoCards() {
+    // Durations follow the published recordings in the instructor guide.
+    const videos = new Map([
+        ["1M4Kqr2reKM", ["Part 1", "VS Code & Extensions (macOS)", "9:28"]],
+        ["DuLfHsZeRUA", ["Part 2", "MySQL Server & SQLTools (macOS)", "19:42"]],
+        ["PDLy0G4B-9s", ["Part 3", "Lakeview Database Setup (macOS)", "18:50"]],
+        ["a4U-25ThPYI", ["Lecture", "Introduction to Relational Databases", "14:53"]],
+        ["TkJ2nvsv6Zw", ["Lecture", "Database Design", "38:04"]],
+        ["chapter-04.mp4", ["Lecture", "Exploring the Lakeview Database", "23:00"]],
+        ["oB5JRs4cqbk", ["Lecture", "Creating and Managing Tables", "11:58"]],
+        ["aHQNG-YLwFo", ["Lecture", "Retrieving, Filtering, and Sorting Data", "13:32"]],
+        ["YCp3SpbEe3I", ["Lecture", "Aggregate Functions and Grouping", "13:00"]],
+        ["n666OhKzLt0", ["Lecture", "Joining Related Tables", "18:33"]],
+        ["yl-QgH10d7g", ["Lecture", "Subqueries and Set Operations", "11:19"]],
+        ["G6YwxlnKQBw", ["Lecture", "Transactions and Data Integrity", "10:13"]],
+        ["PKZ6CViXU_M", ["Lecture", "Views, Indexes, and Database Objects", "9:50"]],
+        ["8l-5CIH_nu0", ["Lecture", "Database Security and User Permissions", "10:26"]],
+        ["6NtAwB5J5rU", ["Lecture", "SQL Functions, Stored Procedures, and Triggers", "13:48"]],
+        ["2_uhOHtisEY", ["Lab video", "Inside the Chinook Database", "2:57"]],
+        ["9puV9hHWb4E", ["Supplement", "Database Systems", "9:53"]],
+        ["MySQL_Data_Types.mp4", ["Supplement", "MySQL Data Types", "16:37"]],
+        ["37GuVKKFAqE", ["Project video", "Inside the Sakila Database", "4:18"]],
+    ]);
+    let active;
+    for (const link of document.querySelectorAll('.lesson-content a[href]')) {
+        const url = new URL(link.href);
+        const id = url.searchParams.get('v') || url.pathname.split('/').pop();
+        if (!videos.has(id)) continue;
+        const [kind, title, duration] = videos.get(id);
+        const local = id.endsWith('.mp4');
+        const item = link.closest('.chapter-resources li');
+        const paragraph = link.closest('p');
+        if (!item && !paragraph) continue;
+        const card = document.createElement('details');
+        card.className = 'video-card';
+        card.innerHTML = '<summary><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="13" fill="currentColor"/><path fill="white" d="M11 8.5v11l9-5.5z"/></svg><span></span><b></b><small></small></summary><div class="video-view"></div>';
+        card.querySelector('span').textContent = kind;
+        card.querySelector('b').textContent = title;
+        card.querySelector('small').textContent = duration;
+        const view = card.querySelector('.video-view');
+        if (item) {
+            item.classList.add('video-item');
+            item.replaceChildren(card);
+            item.parentElement.parentElement.classList.add('video-group');
+        } else {
+            // Keep lesson and lab instructions readable with the player closed.
+            if (kind === 'Lab video' || kind === 'Project video') {
+                link.replaceWith('the video below');
+            } else {
+                link.replaceWith('Watch the video below');
+            }
+            paragraph.after(card);
+        }
+        link.textContent = local ? 'Open video file' : 'Watch on YouTube';
+        link.setAttribute('aria-label', link.textContent + ' — ' + title);
+        link.target = '_blank';
+        link.rel = 'noopener';
+        view.append(link);
+        card.addEventListener('toggle', () => {
+            if (!card.open) {
+                view.querySelector('iframe,video')?.remove();
+                if (active === card) active = null;
+                return;
+            }
+            if (active && active !== card) active.open = false;
+            active = card;
+            const player = document.createElement(local ? 'video' : 'iframe');
+            player.title = title;
+            if (local) {
+                player.controls = true;
+                player.playsInline = true;
+                player.preload = 'metadata';
+                player.src = link.href;
+            } else {
+                player.allowFullscreen = true;
+                player.allow = 'encrypted-media; picture-in-picture';
+                player.referrerPolicy = 'strict-origin-when-cross-origin';
+                player.src = 'https://www.youtube-nocookie.com/embed/' + id;
+            }
+            view.prepend(player);
+        });
+    }
+}
+installVideoCards();
