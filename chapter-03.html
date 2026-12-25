@@ -19,12 +19,14 @@
 <h3>Videos</h3>
 <ul>
 <li><a href="https://youtu.be/TkJ2nvsv6Zw">Database Design (38 minutes)</a></li>
-<li><a href="assets/data/MySQL_Data_Types.mp4">MySQL Data Types (supplement)</a></li>
+<li><a href="https://lessonsunpacked.github.io/sql/assets/data/MySQL_Data_Types.mp4">MySQL Data Types (supplement)</a></li>
 </ul>
 </div>
 </div>
 </aside>
 
+<p><strong>Lesson · Lakeview</strong> — Follow this chapter with the files in <code>lessons</code>. Follow one Lakeview registration from the worksheet to the final design. Use the supplied records for the design decisions. In Lab 3, apply the same reasoning to Chinook.</p>
+<p><strong>Lab · Chinook</strong> — Open <code>labs/README.md</code> after the lesson. Use the supplied checks and answer the lab questions independently.</p>
 <h2>What you will learn</h2>
 <ul>
 <li>Recognize update, insertion, and deletion problems in a registration worksheet.</li>
@@ -182,7 +184,7 @@
 <p><a id="fields-types-and-rules" style="display:block; scroll-margin-top:5rem"></a></p>
 <h2>3.3 Define fields, types, and allowed values</h2>
 <p>A <strong>data type</strong> tells the database what kind of value a field holds and how it can be used. Three common families are text, numbers, and dates or times. Staff can add numeric credits, sort dates chronologically, and preserve the leading zero in the text label <code>01</code>. In the worksheet, <em>Fall 2026</em> is a term label, so Lakeview stores it as text.</p>
-<p>The following types cover the fields you will encounter as you design Lakeview’s tables. <a href="assets/data/MySQL_Data_Types.mp4">Watch MySQL Data Types</a> for a fuller treatment.</p>
+<p>The following types cover the fields you will encounter as you design Lakeview’s tables. <a href="https://lessonsunpacked.github.io/sql/assets/data/MySQL_Data_Types.mp4">Watch MySQL Data Types</a> for a fuller treatment.</p>
 <div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
 <thead>
 <tr>
@@ -362,6 +364,7 @@
 <p>A <strong>foreign key (FK)</strong> stores a reference to an identified record in a related table. In Lakeview, each FK refers to that table’s PK. The referenced table is the <strong>parent</strong>; the table holding the reference is the <strong>child</strong>.</p>
 <p>For example, <code>enrollments.student_id</code> refers to <code>students.student_id</code>, and <code>enrollments.crn</code> refers to <code>sections.crn</code>. Find 101 in the Enrollment table above. It appears twice because Maya registered for two sections. In Student, the primary key value 101 appears once. <strong>Primary key values must be unique. Foreign key values can repeat</strong>, allowing many child rows to refer to one parent. In Enrollment, the complete primary key is the pair (student ID, CRN). Each component also serves as a foreign key.</p>
 <h2>3.5 Check the proposed design</h2>
+<p>Use this checklist as a preview. Start with the problems you can already spot. Sections 3.6–3.9 explain the normal forms. Then return here and justify each choice using one registration.</p>
 <p>We now have six related tables. Before accepting the design, we will check what one row describes and whether every fact belongs there. This process is called <strong>normalization</strong>. A check might uncover a reason to split a table and add another to the model. The number of tables by itself tells us little about the quality of the design.</p>
 <div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
 <thead>

@@ -13,6 +13,7 @@
 <li><strong>Chapters 5–13</strong> build SQL skills, beginning with tables and data changes, then queries, transactions, database objects, permissions, and stored routines.</li>
 </ul>
 <h2>Which database goes with each activity?</h2>
+<p><strong>The textbook chapter is your lesson.</strong> The video and starter guide you through that same work in Lakeview. After the lesson, switch to Chinook for a separate lab. For example, count registrations at Lakeview with the chapter open. Then decide on your own how to count purchases in the music store.</p>
 <table>
 <thead>
 <tr>
@@ -24,12 +25,12 @@
 <tbody><tr>
 <td><strong>Lakeview College</strong></td>
 <td>A fictional college with students, instructors, course sections, and enrollments</td>
-<td>Follow the textbook examples and video walkthroughs here. Return to Lakeview for the independent labs.</td>
+<td>Use Lakeview for every lesson. The chapter, video, and lesson starter follow the same example.</td>
 </tr>
 <tr>
 <td><strong>Chinook</strong></td>
 <td>A digital music store with artists, albums, tracks, customers, and invoices</td>
-<td>Beginning in Chapter 5, use Chinook for the guided lessons. You’ll practice the chapter’s skill with a different set of records.</td>
+<td>Use Chinook for every independent lab. Set it up once in Lab 1.</td>
 </tr>
 <tr>
 <td><strong>Sakila</strong></td>
@@ -39,12 +40,14 @@
 </tbody></table>
 <h2>Using the chapter files</h2>
 <p>Chapter 1 sets up Lakeview. Keep that database as you move through the book. Some illustrations show just the columns or records needed to explain an example.</p>
-<p>Starting in Chapter 5, download <strong>Lesson and lab files</strong> from the chapter’s resource panel and work through the activities in this order, unless your instructor gives you a different sequence.</p>
+<p>Download <strong>Lesson and lab files</strong> from the chapter resources and extract the ZIP before opening either folder.</p>
 <ol>
-<li><strong>Follow the walkthrough in Lakeview.</strong> Read the example or watch the video. Use the walkthrough starter to try the SQL at each practice pause, then compare your result with the one shown.</li>
-<li><strong>Practice with the lesson files in Chinook.</strong> Open the lesson starter and use the same skill to answer a question about the music store.</li>
-<li><strong>Apply the skill with the lab files in Lakeview.</strong> Open the lab starter and work through the college’s task independently. Follow your instructor’s directions for what to submit.</li>
+<li><strong>Lesson • Lakeview.</strong> The textbook chapter is the lesson. Open <code>lessons/README.md</code> and work through the examples. Pause the video to predict a result, try the step, and compare. When you switch between the book and video, continue where you left off. Repeating a change can create a duplicate row or remove a table twice.</li>
+<li><strong>Lab • Chinook.</strong> Open <code>labs/README.md</code> and solve a different problem independently. Install Chinook once in Lab 1. Labs 2–4 use the supplied record cards. For Labs 5–13, keep the task markers in the supplied SQL file and submit that file. Use a separate scratch file for extra checks.</li>
 </ol>
+<p><strong>Chapter quizzes and lab quizzes.</strong> A five-question Chapter Quiz checks the lesson. The Chapter 4 check uses Lakeview. Each of the separate Chinook Quiz Labs 1–4 has ten questions. Follow your course schedule to see which activities count toward your grade.</p>
+<p><strong>After Chapter 10.</strong> Keep both databases. In the lesson, Owen moves to section 10504 with a pending grade. In the lab, note 1 moves to playlist 8. Chapters 11–13 use those saved changes. Reimporting the original data would undo your progress.</p>
+<p>Before switching activities, check the database in the active connection with <code>SELECT DATABASE();</code>. Run <code>USE lakeview;</code> for the lesson or <code>USE Chinook;</code> for the lab after installation. A saved file name does not select a database. In Chapter 12, follow the connection instructions for each role.</p>
 <p>Keep the book&#39;s SQL files in one local folder named <code>sql-scripts</code>. The folder stores your saved commands. MySQL stores the database separately. Chapter 1 explains how these parts work together.</p>
 <h2>Notation used in this book</h2>
 <p>The notation below distinguishes interface labels, model elements, and stored values. Chapter 2 introduces the database terms in context.</p>
@@ -66,7 +69,7 @@
 <li><strong>Compare and explain.</strong> Check the values and row count, then explain why the query produced them.</li>
 <li><strong>Save your script.</strong> Keep the statements so you can reopen, review, and adapt them later.</li>
 </ol>
-<p>Each query’s output appears directly below its code. Result tables display all their rows as part of the page.</p>
+<p>Each query’s output appears directly below its code. For a long result, choose <strong>Show remaining rows</strong> to inspect the rest of the same result.</p>
 <p>A difference between an expected and observed result calls for checking the selected database, starting data, query conditions, and ordering. Successful execution confirms that a statement was accepted, whereas comparison with the question establishes whether it produced the intended result. Correct source records should be preserved while a query error is investigated.</p>
 <h2>Checks, answers, and illustrations</h2>
 <p>Try each self-check before opening its answer. Select the question or answer control to reveal the explanation. Compare the answer with your reasoning, then revisit the relevant table or example if needed.</p>

@@ -10,7 +10,8 @@
 </div>
 </aside>
 
-<p>The reading and video walk through the same Lakeview example. Use the <strong>Video-walkthrough</strong> folder when following the recording. Then open <strong>Lesson</strong> to try the skill in Chinook and <strong>Lab</strong> for the assessed Lakeview task. Department chairs need credit summaries and counts of recorded grades.</p>
+<p><strong>Lesson · Lakeview</strong> — Follow this chapter with the files in <code>lessons</code>. Count registrations and recorded grades. In Lab 7, decide what a row represents before you summarize store records.</p>
+<p><strong>Lab · Chinook</strong> — Open <code>labs/README.md</code> after the lesson. Complete <code>lab-07.sql</code> independently and keep every task marker.</p>
 <h2>What you will learn</h2>
 <ul>
 <li>Use <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, and <code>MAX</code>.</li>
@@ -103,6 +104,7 @@ FROM enrollments;</code></pre></div><div class="query-result" data-query-result=
 <p>Most aggregates ignore <code>NULL</code> input values. <code>COUNT(*)</code> still counts a row whose grade is missing. For an empty input, <code>COUNT(*)</code> returns zero; <code>SUM</code> and <code>AVG</code> return <code>NULL</code> rather than a total or average. Consider this difference when deciding what a report should display.</p>
 <p>A missing value and a recorded zero contribute differently to a calculation. Replacing pending marks with zero changes an average of recorded marks into a different measure that includes those assumed zeros.</p>
 <h2>7.3 Understand one row of a grouped result</h2>
+<p>Before running the next query, finish this sentence — “One output row represents one ___.” If a section has no registrations among the selected students, can it form a group? Save your prediction for the outer join in Section 8.5.</p>
 <p>You have calculated totals for a whole input table. Next, calculate totals separately for each section. <code>GROUP BY crn</code> gathers registrations with the same CRN; <code>COUNT</code> then summarizes each group.</p>
 <p>The remaining examples focus on students <em>101</em> through <em>104</em>. The condition <code>WHERE student_id BETWEEN 101 AND 104</code> selects their four registrations while leaving the full set of students and enrollments stored in the database.</p>
 <p class="task-action">Run the summary for each section.</p>

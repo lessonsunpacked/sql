@@ -2,4 +2,6 @@
 
 [Read the textbook](https://lessonsunpacked.github.io/sql/) · [Chapter files and datasets](assets/data/) · [Sakila project](https://lessonsunpacked.github.io/sql/appendix-a.html)
 
-Each chapter links to its own lesson and lab downloads. See [Copyright and Licensing](https://lessonsunpacked.github.io/sql/copyright-and-licensing.html) for use permissions.
+The textbook is your lesson. Follow the chapter with Lakeview using the `lessons` folder. Then work independently in the `labs` folder with Chinook. Labs 1–4 are quizzes and Labs 5–13 are SQL assignments. Use Sakila for the term project.
+
+See [Copyright and Licensing](https://lessonsunpacked.github.io/sql/copyright-and-licensing.html) for use permissions.

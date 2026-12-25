@@ -11,7 +11,8 @@
 </div>
 </aside>
 
-<p>The reading and video walk through the same Lakeview example. Use the <strong>Video-walkthrough</strong> folder when following the recording. Then open <strong>Lesson</strong> to try the skill in Chinook and <strong>Lab</strong> for the assessed Lakeview task. The registrar wants to see instructors even when they have no assigned section.</p>
+<p><strong>Lesson · Lakeview</strong> — Follow this chapter with the files in <code>lessons</code>. Follow the key from a student to a registration. In Lab 8, trace the matching keys in the music store and decide which unmatched rows to retain.</p>
+<p><strong>Lab · Chinook</strong> — Open <code>labs/README.md</code> after the lesson. Complete <code>lab-08.sql</code> independently and keep every task marker.</p>
 <h2>What you will learn</h2>
 <ul>
 <li>Explain why a query joins related tables.</li>
@@ -154,7 +155,8 @@ RIGHT JOIN enrollments AS e
 WHERE e.student_id BETWEEN 101 AND 104
 ORDER BY e.student_id, e.crn;</code></pre></div><div class="query-result" data-query-result="44888d214868d26b33af944e087285eb93fa94444cd014c06168ba4ee86aef45-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:344px"><colgroup><col style="width:31.976744%"><col style="width:36.046512%"><col style="width:31.976744%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>student_name</code></th><th scope="col"><code>crn</code></th></tr></thead><tbody><tr><td>101</td><td>Maya Patel</td><td>10501</td></tr><tr><td>101</td><td>Maya Patel</td><td>10503</td></tr><tr><td>102</td><td>Leo Ortiz</td><td>10501</td></tr><tr><td>104</td><td>Owen Brooks</td><td>10502</td></tr></tbody></table></div></div><p>Each enrollment in Lakeview refers to exactly one existing student, so each selected enrollment produces one result row. The four selected enrollment rows produce four result rows. <em>Nora</em> does not appear because she has no enrollment.</p>
 <p>In this relationship, the RIGHT JOIN result has one row per right-table row. Every enrollment matches exactly one student, so its result also equals the inner-join result. More generally, a right join retains each right-side row at least once; a condition allowing several left-side matches can produce additional result rows.</p>
-<h3>Keep both tables&#39; rows with FULL OUTER JOIN</h3>
+<h3>FULL OUTER JOIN — conceptual example only</h3>
+<p><strong>MySQL 8.4 compatibility.</strong> MySQL does not support FULL OUTER JOIN directly. Read the illustration without running that syntax.</p>
 <p>A <strong>full outer join</strong> keeps matches and unmatched rows from both tables. In this example, it would keep every selected student and every selected enrollment.</p>
 <p>Lakeview requires <code>enrollments.student_id</code> to contain a value that references an existing <code>students.student_id</code>. The database rejects an enrollment whose student ID does not exist. A student can have no enrollment, but an enrollment cannot exist without its student.</p>
 <p>For this <code>student_id</code> match, there are no enrollment-only rows for a full outer join to add. Its result would be the same as LEFT JOIN: the four matching rows plus <em>Nora</em>. This equivalence follows from this relationship and join condition; other pairs of tables can have unmatched rows on both sides.</p>
@@ -277,6 +279,7 @@ ORDER BY s.student_id, o.crn;</code></pre></div><div class="query-result" data-q
 <details><summary>4. Does DISTINCT fix every unexpected duplicate?</summary><p>No. Inspect the join relationship and meaning of each result row first. DISTINCT can conceal symptoms while other aggregates remain wrong.</p></details>
 
 <h2>Chapter Summary</h2>
+<p>If you are working on the <a href="appendix-a.html">Sakila project</a>, begin Query Design now. Explain what one output row will mean before choosing the joins. Check one prototype value against its source records.</p>
 <p>Joins can retrieve facts stored in related tables by matching their identifiers (Beaulieu, 2020, Chapters 5 and 10). The join type determines which matches and unmatched rows are retained, while additional conditions determine which rows match and which result rows remain. Count expressions must distinguish actual registrations from rows retained without a match. Chapter 9 introduces queries that use another query&#39;s result as an input.</p>
 <p>Oracle (2026) documents <a href="https://dev.mysql.com/doc/refman/8.4/en/join.html">JOIN Clause</a> and <a href="https://dev.mysql.com/doc/refman/8.4/en/aggregate-functions.html">Aggregate Function Descriptions</a>.</p>
 <h2 id="additional-resources"><span id="additional-reading">Additional Resources</span></h2>

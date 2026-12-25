@@ -22,6 +22,8 @@
 </div>
 </aside>
 
+<p><strong>Lesson · Lakeview</strong> — Follow this chapter with the files in <code>lessons</code>. Use the supplied Lakeview queries to read records. Pick one row and explain what it represents. In Lab 2, use the Chinook records to distinguish a row, a column, and a value.</p>
+<p><strong>Lab · Chinook</strong> — Open <code>labs/README.md</code> after the lesson. Use the supplied checks and answer the lab questions independently.</p>
 <h2>The setting: Lakeview College</h2>
 <p>Lakeview College is a fictional college used throughout this book. Its registration office keeps student contact details, a catalog of courses, and records of the classes students take. Staff need these records to answer everyday questions: Which classes is <em>Maya</em> taking? Who teaches them? Has a grade been recorded? Can a new student be recorded before choosing a class?</p>
 <p><a class="figure-reference" href="chapter-02.html#figure-2-1">Figure 2-1</a> illustrates the first three questions during Maya’s visit to the registration counter. Her student ID lets the officer find the related class and grade records.</p>
@@ -290,6 +292,7 @@
 <p>Section <em>10501</em> has two selected enrollment records, one for <em>Maya</em> and one for <em>Leo</em>. <em>Leo</em>&#39;s <code>NULL</code> grade does not remove him from the class. <em>Nora</em> appears in <code>students</code> but has no enrollment in the selected dataset. The rules allow recording a student before the student registers.</p>
 <p>No SQL is needed for this exercise. Your task is to read the records, name what each row represents, and follow the identifiers.</p>
 <h2>Check your understanding</h2>
+<p>Imagine Maya changes her email. Which row should change? If the same address appeared on every registration, how many places might need correction? Carry that question into the design exercise.</p>
 <details><summary>1. What is the difference between a database and a DBMS?</summary><p>A database is an organized collection of related data. A DBMS, such as MySQL, is the software that manages databases.</p></details>
 
 <details><summary>2. What do entity, instance, and record mean for <em>Maya</em>?</summary><p>Student is the entity. <em>Maya</em> is one individual instance. Her row in <code>students</code> is the record storing information about her.</p></details>

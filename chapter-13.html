@@ -11,7 +11,8 @@
 </div>
 </aside>
 
-<p>The reading and video walk through the same Lakeview example. Use the <strong>Video-walkthrough</strong> folder when following the recording. Then open <strong>Lesson</strong> to try the skill in Chinook and <strong>Lab</strong> for the assessed Lakeview task. Registration staff want readable contact labels, a course lookup and clean text in a practice table.</p>
+<p><strong>Lesson · Lakeview</strong> — Follow this chapter with the files in <code>lessons</code>. Compare a calculated label, a saved operation, and an automatic change. In Lab 13, use these techniques with customers and invoices.</p>
+<p><strong>Lab · Chinook</strong> — Open <code>labs/README.md</code> after the lesson. Complete <code>lab-13.sql</code> independently and keep every task marker.</p>
 <h2>What you will learn</h2>
 <ul>
 <li>Use a few functions to transform displayed values.</li>
@@ -51,6 +52,7 @@ FROM enrollments
 WHERE student_id BETWEEN 101 AND 104
 ORDER BY student_id, crn;</code></pre></div><div class="query-result" data-query-result="95b6be2bec713e97ad6c6244094ed74283e5b91dbdeb451adbaa37290995c496-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:330px"><colgroup><col style="width:33.333333%"><col style="width:33.333333%"><col style="width:33.333333%"></colgroup><thead><tr><th scope="col"><code>student_id</code></th><th scope="col"><code>crn</code></th><th scope="col"><code>status</code></th></tr></thead><tbody><tr><td>101</td><td>10501</td><td>Recorded</td></tr><tr><td>101</td><td>10503</td><td>Recorded</td></tr><tr><td>102</td><td>10501</td><td>Pending</td></tr><tr><td>104</td><td>10504</td><td>Pending</td></tr></tbody></table></div></div><p>Maya&#39;s two registrations receive the label Recorded; Leo&#39;s and Owen&#39;s receive Pending. Owen&#39;s registration remains 10504 with NULL, as committed in Chapter 10. The labels describe the presence of a grade in the result while preserving its stored value.</p>
 <h2>13.3 Save the label as a small function</h2>
+<p>Predict the return value for a missing grade and for an A. Which expression will call the function, and will that expression change a stored grade?</p>
 <p>A stored function accepts an input and returns a value. Giving the grade-label calculation a name makes the same CASE expression available wherever this returned value is needed:</p>
 <p>A <strong>parameter</strong> is a named place for a supplied input value. Read the parts of the function definition before running it:</p>
 <ul>
@@ -83,6 +85,7 @@ ORDER BY student_id, crn;</code></pre></div><div class="query-result" data-query
 FROM enrollments
 WHERE grade_status(grade) = 'Pending';</code></pre></div><div class="query-result" data-query-result="485261e5f9bbcb51a9217c7d0dc5d17fb64123f5dec1597a0ecb473f19fc26ce-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:140px"><colgroup><col style="width:100.000000%"></colgroup><thead><tr><th scope="col"><code>pending_grades</code></th></tr></thead><tbody><tr><td>97</td></tr></tbody></table></div></div><p>Applying the function across the full dataset yields the same <strong>97</strong> pending grades. The calculation classifies existing values without modifying them.</p>
 <h2>13.4 Save a schedule operation as a procedure</h2>
+<p>What will you pass to CALL? Predict how many schedule rows Maya and Owen will each receive.</p>
 <p>A stored procedure defines an operation invoked through <code>CALL</code>. The schedule procedure accepts a student identifier and uses the previously developed joins to retrieve that student&#39;s registrations:</p>
 <p>The procedure uses an input parameter, just as the stored function did. The parameter’s <code>IN</code> designation identifies an input. Its name, <code>p_student_id</code>, distinguishes the supplied value from the stored <code>e.student_id</code> column. That input determines whose schedule the procedure retrieves.</p>
 <p class="task-action">Create the schedule procedure.</p>
@@ -102,6 +105,7 @@ ORDER BY e.crn;</code></pre></div><p class="task-action">Call the procedure for 
 
 <p>A function is used where an expression requires a value. This procedure is invoked with CALL and returns the rows of a schedule query. Use the function when you need a calculated value inside a query. Use this procedure when you want to request the saved schedule query with an input.</p>
 <h2>13.5 Prepare a small automatic insert action</h2>
+<p>Check that the disposable advisor table from Chapter 5 is gone. If it still exists, inspect it before proceeding. Which event should clean a name, and how can you tell whether the stored value changed?</p>
 <p><code>TRIM</code> removes the outer spaces in this name while keeping the inner space:</p>
 <p class="task-action">Run TRIM and compare the input with the cleaned name.</p>
 <div class="code-block" data-query-key="8199b8fbeb8f4d96518c410bad070fbb30d10a8f175a94d8505b1a53c00d1460" data-query-segment="0" data-result-count="1"><button type="button" class="copy-code" aria-label="Copy code">Copy</button><pre tabindex="0"><code class="language-sql">SELECT CHAR_LENGTH('  Rina Shah  ') AS input_length,

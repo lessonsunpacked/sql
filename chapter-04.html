@@ -17,12 +17,14 @@
 <div>
 <h3>Videos</h3>
 <ul>
-<li><a href="assets/data/chapter-04.mp4">Exploring the Lakeview Database</a></li>
+<li><a href="https://lessonsunpacked.github.io/sql/assets/data/chapter-04.mp4">Exploring the Lakeview Database</a></li>
 </ul>
 </div>
 </div>
 </aside>
 
+<p><strong>Lesson · Lakeview</strong> — Follow this chapter with the files in <code>lessons</code>. Use the Lakeview quiz script as supplied. Read each result and explain how the records connect. The separate Chinook lab asks you to trace relationships in a music store.</p>
+<p><strong>Lab · Chinook</strong> — Open <code>labs/README.md</code> after the lesson. Use the supplied checks and answer the lab questions independently.</p>
 <h2>Check your Lakeview installation</h2>
 <p>Open the <a href="assets/data/chapter-04-quiz-check.sql">Chapter 4 quiz SQL file</a> in VS Code. Connect to your existing Lakeview database in SQLTools. Highlight one complete statement, including its semicolon, and choose <strong>SQLTools: Run Selected Query</strong>. Keep the same connection open as you work through the file.</p>
 <p>First, <code>USE lakeview</code> selects the database and <code>SELECT DATABASE()</code> displays its name. Next, <code>SHOW TABLES</code> lists its tables. Each <code>COUNT(*)</code> returns a single number, the number of rows in the named table. The last query uses <code>WHERE</code> to select Maya’s registrations and <code>ORDER BY crn</code> to display them in class-number order. Use the results on your own screen to answer the five chapter quiz questions. If a result looks unexpected, check which connection and database you selected before changing any data.</p>
@@ -661,6 +663,7 @@ Section alternate key = (course_id, term, section_number)</code></pre></div><p>B
 <details><summary>Worked answer</summary><p>Email permits NULL; student name is required. The field catalog documents these rules, and the installed schema defines them. Missing email does not remove the student record.</p></details>
 
 <h2>Chapter Summary</h2>
+<p>If your course includes the team project, begin <a href="appendix-a.html">Sakila Discovery</a> after this lesson. Trace one rental through the related records using the supplied checks. Query design comes after Chapter 8.</p>
 <p>The <a href="assets/data/lakeview-schema.sql">Lakeview schema</a> defines six related tables, and the <a href="assets/data/lakeview-data.sql">sample records</a> populate them (Akarapunchai, 2026). Their field definitions, primary and foreign keys, and relationship limits explain what can be stored and how records connect. The full dataset has more rows than the small examples, while the table structure remains the same. Use the ERD, field catalog, and exact qualified names to locate facts and interpret results. Chapter 5 applies this understanding to SQL statements that define tables and change data.</p>
 <p>Oracle (2026) documents <a href="https://dev.mysql.com/doc/refman/8.4/en/getting-information.html">Getting Information About Databases and Tables</a>.</p>
 <h2 id="additional-resources"><span id="additional-reading">Additional Resources</span></h2>
