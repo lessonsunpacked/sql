@@ -349,40 +349,38 @@ input[type=checkbox] { accent-color:#ea580c; }
 .permission-request p { margin:1.25rem 0 .75rem; }
 .permission-request button { padding:.65rem 1.1rem; border:0; border-radius:5px; background:var(--link); color:white; font:inherit; font-weight:600; cursor:pointer; }
 
-/* Video disclosures share the Unpacked layout, with a play icon and runtime. */
-.resource-groups:has(.video-group) { grid-template-columns:100%; }
-.chapter-resources .video-item { list-style:none; margin:.5rem 0; }
-.chapter-resources .video-group :is(ul,ol) { padding:0; }
-.video-group li:not(.video-item) { list-style:none; font-size:.9rem; }
-.lesson-content details.video-card {
-  margin:1rem 0 1.5rem; padding:0; border:1px solid #96c3c5;
-  border-radius:10px; background:white; break-inside:avoid;
+
+/* Inside Chapter resources the panel itself provides the only frame. */
+.lesson-content .chapter-resources h2 { margin-bottom:.45rem; }
+.chapter-resources .resource-groups { display:block; }
+.chapter-resources .resource-groups h3,
+.video-card > summary span {
+  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;
 }
-.lesson-content .video-item .video-card { margin:0; }
+.chapter-resources .resource-groups :is(ul,ol) { margin:0; padding:0; list-style:none; }
+.chapter-resources .resource-groups li { margin:0; font-size:1rem; }
+.chapter-resources .resource-groups li > a,
 .lesson-content .video-card > summary {
-  display:grid; grid-template-columns:auto auto minmax(0,1fr) auto auto;
-  align-items:center; gap:12px; padding:14px 18px; border-radius:9px;
-  background:#eaf7f6; color:#086461; line-height:1.4;
+  display:flex; align-items:center; gap:.65rem; width:fit-content; max-width:100%; min-height:2.25rem;
+  padding:.25rem 0; font:inherit; line-height:1.4; background:transparent; color:#175676;
 }
-.lesson-content .video-card > summary::before { display:none; }
-.video-card > summary span { font-size:.77rem; letter-spacing:.09em; text-transform:uppercase; font-weight:750; }
-.video-card > summary b { color:#123b43; border-left:1px solid #9dcac6; padding-left:14px; }
-.video-card > summary small { font-size:.875rem; font-weight:650; font-variant-numeric:tabular-nums; }
-.lesson-content .video-card > summary:hover { background:#d8f0ee; }
-.video-card > summary::after {
-  content:''; width:8px; height:8px; border-right:2px solid; border-bottom:2px solid;
-  transform:rotate(45deg); margin:-4px 2px 0 3px;
+.chapter-resources li > a::before {
+  content:""; flex:none; width:20px; height:20px; background:currentColor;
+  mask:center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM13 2v7h7M12 11v7m-3-3 3 3 3-3'/%3E%3C/svg%3E");
 }
-.lesson-content .video-card[open] > summary { border-radius:9px 9px 0 0; }
-.video-card[open] > summary::after { transform:rotate(225deg); margin-top:4px; }
-.video-view { padding:12px; font-size:.9rem; }
-.video-view :is(iframe,video) { display:block; width:100%; aspect-ratio:16/9; border:0; margin-bottom:10px; background:#101b22; border-radius:5px; }
-@media(max-width:700px) {
-  .lesson-content .video-card > summary { grid-template-columns:auto minmax(0,1fr) auto auto; gap:4px 9px; padding:12px; }
-  .video-card > summary svg { grid-row:1/3; }
-  .video-card > summary b { grid-column:2/5; grid-row:2; border:0; padding:0; overflow-wrap:anywhere; }
-  .video-card > summary::after { grid-row:1; grid-column:4; }
+.chapter-resources li > a[href$=".srt"]::before {
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='1.5' y='4.5' width='21' height='15' rx='3'/%3E%3Cpath d='M10 9H8a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2M18 9h-2a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h2'/%3E%3C/svg%3E");
 }
-@media print {
-  .video-view :is(video,iframe), .video-card > summary::after { display:none; }
+.lesson-content details.video-card { margin:.65rem 0 1rem; background:none; border:0; padding:0; break-inside:avoid; }
+.lesson-content .chapter-resources details.video-card { margin:0; }
+.lesson-content details.video-card > summary::before { display:none; }
+.lesson-content details.video-card > summary:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+.video-card > summary svg { width:20px; height:20px; flex:none; color:#086461; }
+.video-card > summary b {
+  border:0; padding:0; font-weight:400; color:inherit; text-decoration:underline; text-underline-offset:3px;
 }
+.video-card > summary small { color:#476470; font-size:.9rem; font-weight:500; }
+.video-card > summary:hover b, .chapter-resources .resource-groups li > a:hover { color:#073d55; text-decoration-thickness:2px; }
+.video-view { padding:.5rem 0; }
+.video-view :is(iframe,video) { display:block; width:100%; aspect-ratio:16/9; border:0; margin-bottom:10px; background:#101b22; }
+@media print { .video-view :is(video,iframe) { display:none; } }
