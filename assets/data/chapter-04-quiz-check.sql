@@ -1,6 +1,6 @@
--- Chapter 4 quiz: check your installed Lakeview database.
+-- Chapter 4 Readiness Check: check your installed Lakeview database.
 -- Use the same SQLTools connection. Run each statement separately, in order.
--- Read your results before selecting an answer in the quiz.
+-- Read your results before checking each statement.
 
 -- 1. Select the database and confirm its name.
 USE lakeview;
