@@ -178,6 +178,8 @@ function installVideoCards() {
             }
             paragraph.after(card);
         }
+        const transcript = document.getElementById('transcript-' + id);
+        if (transcript) card.after(transcript.content.cloneNode(true));
         if (local) {
             link.textContent = 'Open video file';
             link.setAttribute('aria-label', link.textContent + ' — ' + title);

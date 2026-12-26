@@ -316,11 +316,9 @@ input[type=checkbox] { accent-color:#ea580c; }
 /* Chapter downloads and walkthroughs share one resource panel. */
 .chapter-resources {
   margin: 1.5rem 0;
-  padding: 1rem 1.25rem;
-  border: 1px solid #e6d4bf;
-  border-inline-start: 4px solid #a16a3e;
-  border-radius: 6px;
-  background: var(--resource-bg);
+  padding: 0;
+  border: 0;
+  background: none;
   break-inside: avoid;
 }
 .lesson-content .chapter-resources h2 {
@@ -389,3 +387,19 @@ input[type=checkbox] { accent-color:#ea580c; }
 .video-view { padding:.5rem 0; }
 .video-view :is(iframe,video) { display:block; width:100%; aspect-ratio:16/9; border:0; margin-bottom:10px; background:#101b22; }
 @media print { .video-view :is(video,iframe) { display:none; } }
+
+.lesson-content details.transcript {
+  margin:0; padding:0; border:0; background:none; color:inherit;
+}
+.lesson-content details.transcript > summary {
+  display:flex; align-items:center; gap:.6rem; min-height:42px; padding:0;
+  width:fit-content; max-width:100%; color:#794420; font-weight:600; cursor:pointer;
+}
+.lesson-content details.transcript > summary::before { display:none; }
+.lesson-content details.transcript > summary:hover { color:#533723; }
+.lesson-content details.transcript > summary:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+.transcript-text { max-width:72ch; margin:.15rem 0 1.5rem; overflow-wrap:anywhere; }
+.lesson-content .transcript-text a { display:block; width:fit-content; margin:0 0 .8rem auto; font-size:.9rem; font-weight:600; color:#794420; text-decoration:none; }
+.lesson-content .transcript-text p { margin:0 0 1em; font-size:1rem; line-height:1.65; }
+.transcript-text strong { display:block; color:#794420; }
+@media print { details.transcript { display:none; } }
