@@ -133,7 +133,7 @@ function installVideoCards() {
         ["PDLy0G4B-9s", ["Part 3", "Lakeview Database Setup (macOS)", "18:50"]],
         ["a4U-25ThPYI", ["Lecture", "Introduction to Relational Databases", "14:53"]],
         ["EjgSS14mV54", ["Lecture", "Database Design", "41:48"]],
-        ["chapter-04.mp4", ["Lecture", "Exploring the Lakeview Database", "23:00"]],
+        ["T4g04m0BKDg", ["Lecture", "Exploring the Lakeview Database", "23:00"]],
         ["oB5JRs4cqbk", ["Lecture", "Creating and Managing Tables", "11:58"]],
         ["aHQNG-YLwFo", ["Lecture", "Retrieving, Filtering, and Sorting Data", "13:32"]],
         ["YCp3SpbEe3I", ["Lecture", "Aggregate Functions and Grouping", "13:00"]],
