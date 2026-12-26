@@ -178,11 +178,13 @@ function installVideoCards() {
             }
             paragraph.after(card);
         }
-        link.textContent = local ? 'Open video file' : 'Watch on YouTube';
-        link.setAttribute('aria-label', link.textContent + ' — ' + title);
-        link.target = '_blank';
-        link.rel = 'noopener';
-        view.append(link);
+        if (local) {
+            link.textContent = 'Open video file';
+            link.setAttribute('aria-label', link.textContent + ' — ' + title);
+            link.target = '_blank';
+            link.rel = 'noopener';
+            view.append(link);
+        }
         card.addEventListener('toggle', () => {
             if (!card.open) {
                 view.querySelector('iframe,video')?.remove();
