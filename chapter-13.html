@@ -104,6 +104,11 @@ ORDER BY e.crn;</code></pre></div><p class="task-action">Call the procedure for 
 </details>
 
 <p>A function is used where an expression requires a value. This procedure is invoked with CALL and returns the rows of a schedule query. Use the function when you need a calculated value inside a query. Use this procedure when you want to request the saved schedule query with an input.</p>
+<h3>What are loops and cursors?</h3>
+<p>One <code>SELECT</code> gives us Maya’s entire schedule. Now imagine preparing a separate reminder for each class.</p>
+<p>A <strong>loop</strong> repeats a set of steps. A <strong>cursor</strong> keeps track of the position in a query result so a procedure can read one row at a time.</p>
+<p>Picture the loop asking the cursor for the next row. The first row gives us Database Foundations, so we prepare one reminder. The next row gives us Web Foundations, so we prepare another. When there are no more rows, the loop stops.</p>
+<p>For the schedule itself, the original query is enough. You only need to recognize these ideas here.</p>
 <h2>13.5 Prepare a small automatic insert action</h2>
 <p>Check that the disposable advisor table from Chapter 5 is gone. If it still exists, inspect it before proceeding. Which event should clean a name, and how can you tell whether the stored value changed?</p>
 <p><code>TRIM</code> removes the outer spaces in this name while keeping the inner space:</p>
