@@ -145,7 +145,7 @@ function installVideoCards() {
         ["6NtAwB5J5rU", ["Lecture", "SQL Functions, Stored Procedures, and Triggers", "13:48"]],
         ["2_uhOHtisEY", ["Lab video", "Inside the Chinook Database", "2:57"]],
         ["9puV9hHWb4E", ["Supplement", "Database Systems", "9:53"]],
-        ["MySQL_Data_Types.mp4", ["Supplement", "MySQL Data Types", "16:37"]],
+        ["_yja3nX6m9c", ["Supplement", "MySQL Data Types", "16:37"]],
         ["37GuVKKFAqE", ["Project video", "Inside the Sakila Database", "4:18"]],
     ]);
     let active;
