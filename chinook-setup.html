@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Chinook Database • Setup and Verification</title><style>body{font:1.08rem/1.6 system-ui;color:#182b44;max-width:46rem;margin:3rem auto;padding:0 1rem}h1,h2,a{color:#07579c;line-height:1.25}pre{overflow:auto;background:#edf5fe;padding:1rem}li{margin:.5rem 0}</style><main><h1>Chinook Database • Setup and Verification</h1><p>Use Lakeview for lessons and Chinook for SQL labs. Set up Chinook once on the same MySQL server after you can connect to Lakeview in VS Code. If you already have Chinook, skip to Step 3.</p>
+<h2>1. Download the Chapter 1 files</h2>
+<p><a href="https://lessonsunpacked.github.io/sql/assets/data/chapter-01-student-files.zip">Download Chapter 1 lesson and lab files (ZIP)</a>. Extract the ZIP. Open the extracted folder in VS Code and expand <strong>labs</strong>. Find <code>chinook-lab-setup.sql</code> and <code>README.md</code>. Keep the license file with the script.</p>
+<p>Need help connecting? Follow <a href="https://lessonsunpacked.github.io/sql/chapter-01.html">Chapter 1</a> to connect SQLTools to your MySQL server first.</p>
+<h2>2. Create Chinook once</h2>
+<ol><li>In VS Code, connect to the same MySQL server you used for Lakeview. Open a new SQL file and run <code>SHOW DATABASES;</code></li>
+<li><strong>If Chinook is listed, skip the import.</strong> Go to Step 3. If you are unsure whether an existing copy is complete, ask your instructor before importing.</li>
+<li>If Chinook is missing, open <code>labs/chinook-lab-setup.sql</code>. Select all the SQL with Ctrl+A on Windows or Command+A on Mac. Open the Command Palette with Ctrl+Shift+P or Command+Shift+P and choose <strong>SQLTools Connection: Run Current Query</strong>. Wait for the script to finish and check the Console for errors.</li></ol>
+<h2>3. Verify your database</h2>
+<p>In a separate SQL file, select and run one statement at a time on the same connection.</p>
+<pre>USE Chinook;
+SELECT DATABASE();
+SHOW TABLES;
+SELECT TrackId, Name, AlbumId FROM Track ORDER BY TrackId LIMIT 5;</pre>
+<ul><li>The active database should be <strong>Chinook</strong>.</li><li>You should see <strong>11 original tables</strong>. Later labs may add temporary tables.</li><li>The first five TrackIds should be <strong>1, 2, 3, 4, 5</strong>, with AlbumIds <strong>1, 2, 3, 3, 3</strong>.</li></ul>
+<p>If the results differ, check your connection and selected database. Save any error message and ask your instructor for help. Do not delete Chinook or rerun the setup script.</p>
+<h2>4. Continue your work</h2>
+<p>For Chapter 1, run <code>USE Lakeview;</code> and <code>SELECT DATABASE();</code> separately. Confirm Lakeview, then complete Readiness Check 1. There is no separate setup submission.</p>
+<p>For Labs 5–13, run <code>USE Chinook;</code> on your connection and return to your lab file. Keep verification queries separate from your submission.</p>
+</main></html>
