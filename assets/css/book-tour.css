@@ -26,7 +26,7 @@
 .tour .note{position:relative;counter-increment:notes;font-size:14px}
 .tour .note strong{display:block;font-size:17px;margin-bottom:5px;color:var(--resource-heading)}
 .tour .note:before{content:counter(notes);position:absolute;left:-34px;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;font-weight:bold;background:var(--link);color:white}
-.tour .note:after{content:'';position:absolute;top:12px;right:calc(100% + 34px);width:calc(25% - 33px);border-top:1px solid var(--link)}
+.tour .note:not(.no-pointer):after{content:'';position:absolute;top:12px;right:calc(100% + 34px);width:calc(25% - 33px);border-top:1px solid var(--link)}
 .tour .note code{overflow-wrap:anywhere;color:var(--code-ink)}
 .tour .turn{margin-top:14px;font-size:14px}
 .tour .flow,.tour .scenes{display:grid;gap:clamp(14px,2.6vw,36px);list-style:none;padding:0;margin:32px 0 0}
@@ -63,7 +63,7 @@
 @container(max-width:610px){
  .tour .spread{display:block}
  .tour .notes{padding:22px 0 8px 36px}
- .tour .note:after{display:none}
+ .tour .note:not(.no-pointer):after{display:none}
  .tour .note{font-size:15px}
 }
 @container(max-width:500px){.tour .grid{grid-template-columns:1fr}}
