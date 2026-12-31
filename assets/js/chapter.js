@@ -48,6 +48,7 @@ document.querySelectorAll('.copy-code').forEach(function (button) {
     });
 });
 const viewer = document.querySelector('#image-viewer');
+if (viewer) {
 const largeImage = viewer.querySelector('img');
 const closeImage = viewer.querySelector('.close-image');
 const originalImage = viewer.querySelector('.open-original');
@@ -124,6 +125,8 @@ viewer.addEventListener('click', function (event) {
     }
 });
 
+}
+
 // Enhance existing textbook links. Without JavaScript the original links still work.
 function installVideoCards() {
     // Durations follow the published recordings in the instructor guide.
@@ -165,7 +168,9 @@ function installVideoCards() {
         card.className = 'video-card';
         card.innerHTML = '<summary><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="13" fill="currentColor"/><path fill="white" d="M11 8.5v11l9-5.5z"/></svg><span></span><b></b><small></small></summary><div class="video-view"></div>';
         card.querySelector('span').textContent = kind;
-        card.querySelector('b').textContent = title;
+        const platform = title.match(/\((macOS|Windows)\)$/);
+        card.querySelector('b').textContent = platform && item?.closest('.setup-step') ? platform[1] : title;
+        card.querySelector('summary').setAttribute('aria-label', title + ' · ' + duration);
         card.querySelector('small').textContent = duration;
         const view = card.querySelector('.video-view');
         if (item) {

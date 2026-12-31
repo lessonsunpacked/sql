@@ -403,3 +403,18 @@ input[type=checkbox] { accent-color:#ea580c; }
 .lesson-content .transcript-text p { margin:0 0 1em; font-size:1rem; line-height:1.65; }
 .transcript-text strong { display:block; color:#794420; }
 @media print { details.transcript { display:none; } }
+
+/* Files and recordings use their own icons. Keep markers on instructional lists. */
+.lesson-content .chapter-resources .resource-groups li,
+.lesson-content .chapter-resources .resource-groups ul,
+.lesson-content details:is(.video-card,.transcript) > summary { list-style:none; }
+.lesson-content .chapter-resources .resource-groups li::marker,
+.lesson-content details:is(.video-card,.transcript) > summary::marker { content:""; }
+.lesson-content .chapter-resources .resource-groups li::before,
+.lesson-content details:is(.video-card,.transcript) > summary::-webkit-details-marker { display:none; }
+.lesson-content .chapter-resources .resource-groups li::before { content:none; }
+.lesson-content .chapter-resources.media-block { border-left:3px solid #e45b00; padding:.25rem 0 .25rem 1rem; }
+.lesson-content .media-block > .media-title { font-weight:700; font-size:1.06rem; color:#533723; margin:0 0 .35rem; }
+.lesson-content .media-block > p { margin:0 0 .4rem; }
+.lesson-content .media-block .video-item + .video-item { margin-top:.4rem; }
+.lesson-content .media-block .video-card > summary small { white-space:nowrap; }
