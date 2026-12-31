@@ -1,0 +1,20 @@
+.method{border-top:3px solid var(--header-orange);background:var(--check);padding:18px 22px;border-radius:6px;margin:20px 0 24px}
+.method h3{margin:0 0 7px}.method ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;gap:12px;padding:0;margin:18px 0}
+.method li{padding:0 12px 0 0;border-right:1px solid #ecd2bc;margin:0;font-size:14px;line-height:1.45}
+.method li:last-child{border:0}.method li strong{display:block;color:var(--link);margin-bottom:4px;font-size:17px}
+.method .jump{margin:0;font-size:15px}
+.worked{margin:22px 0 26px;--inset:138px}
+.qcap{font-size:12px;font-weight:700;color:var(--code-ink);text-transform:uppercase;letter-spacing:.09em;padding-bottom:8px;border-bottom:2px solid #ffb779}
+.qline{display:grid;grid-template-columns:var(--inset) minmax(0,1fr);padding:15px 0;border-bottom:1px solid var(--line)}
+.qtag{display:flex;gap:9px;align-items:center;font-weight:650;align-self:start;line-height:1.6}
+.qtag b{display:grid;place-items:center;color:var(--link);font-size:15px;line-height:1;background:#ffead6;border-radius:50%;width:27px;height:27px}
+.qline code{font-size:.92em;background:#f5f3f1;border-radius:3px;padding:1px 4px;color:var(--code-ink);overflow-wrap:anywhere}
+.qE{border-bottom:none;padding-bottom:4px}.qE .qtag b{background:var(--link);color:white}
+.qV{background:#f0f8f5;border:0;border-left:3px solid #377965;padding:15px 14px 15px 9px;grid-template-columns:calc(var(--inset) - 12px) minmax(0,1fr);border-radius:4px}
+.qV .qtag b{background:#246b57;color:white}
+.qline .predict{margin:10px 0 0;padding-left:12px;border-left:3px solid var(--header-orange);font-weight:500}
+.worked .query-result{margin-bottom:15px}.worked pre{margin-top:0}
+.prompts li{padding:5px 0}.prompts strong{color:var(--link)}
+@media(max-width:1040px){.method ol{grid-template-columns:1fr 1fr}.method li:nth-child(2){border:0}.worked{--inset:122px}}
+@media(max-width:610px){.qline{grid-template-columns:1fr;gap:8px}.method{padding:14px}.method li{border:0;padding:0}.method ol{gap:14px}.qV{padding:13px}}
+@media print{.qline{break-inside:avoid}}
