@@ -9,6 +9,7 @@
   restore();
   const controls = [...document.querySelectorAll('.os-control')];
   document.querySelectorAll('.setup-step .platform-name').forEach(h => h.hidden = true);
+  const primary = document.querySelector('#install-tools + .os-control');
   const targets = [...document.querySelectorAll('[data-system]')];
   function render(editing) {
     for (const target of targets) {
@@ -19,15 +20,17 @@
     controls.forEach((control) => {
       const choose = !current || control === editing;
       control.replaceChildren();
+      if (!current && primary && control !== primary) {
+        const link = document.createElement('a');
+        link.href = '#install-tools';
+        link.textContent = 'Choose your operating system in Section 1.2';
+        control.append(link);
+        return;
+      }
       if (choose) {
         const prompt = document.createElement('strong');
         prompt.textContent = 'Which operating system do you use?';
         control.append(prompt);
-        const note = document.createElement('p');
-        note.textContent = location.protocol === 'file:' ?
-          'Choose your system to see the matching keyboard shortcuts in this file.' :
-          'Choose once for this book in this browser. You can change your selection at any time.';
-        control.append(note);
       }
       const row = document.createElement('div');
       row.className = 'os-row';
@@ -46,7 +49,12 @@
         }
         row.append(label);
       }
-      if (current) {
+      if (control === primary && choose) {
+        const note = document.createElement('p');
+        note.textContent = 'Your selection determines which videos and instructions appear throughout this book. You can return to this section at any time to change your selection.';
+        control.append(note);
+      }
+      if (current && control === primary) {
         const action = document.createElement('button');
         action.type = 'button';
         action.className = 'os-change';
@@ -60,7 +68,9 @@
   function update(control, editing = false) {
     const top = control.getBoundingClientRect().top;
     render(editing ? control : null);
-    control.querySelector('button').focus({preventScroll:true});
+    const focusTarget = control.querySelector('button') || control.querySelector('.os-label');
+    if (focusTarget.tagName !== 'BUTTON') focusTarget.tabIndex = -1;
+    focusTarget.focus({preventScroll:true});
     window.scrollBy({top:control.getBoundingClientRect().top-top,behavior:'instant'});
   }
   render();
