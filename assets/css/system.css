@@ -1,8 +1,8 @@
 [data-system][hidden], .setup-step .platform-name[hidden] { display:none !important; }
 .os-control { margin:1.1rem 0 .8rem; }
 .os-control:empty { display:none; }
-.os-control > strong { font-size:1.12rem; }
-.os-control > p { margin:.3rem 0 .8rem; }
+.os-control > strong { display:block; font-size:1.12rem; margin-bottom:16px; }
+.os-control > p { margin:16px 0 .8rem; }
 .os-row { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem 1rem; }
 .os-row button { font:inherit; cursor:pointer; color:#794420; background:none; border:0; }
 .os-row .os-label { display:inline-flex; align-items:center; gap:.55rem; font-weight:650; color:#392b21; }
