@@ -1,0 +1,16 @@
+[data-system][hidden], .setup-step .platform-name[hidden] { display:none !important; }
+.os-control { margin:1.1rem 0 .8rem; }
+.os-control:empty { display:none; }
+.os-control > strong { font-size:1.12rem; }
+.os-control > p { margin:.3rem 0 .8rem; }
+.os-row { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem 1rem; }
+.os-row button { font:inherit; cursor:pointer; color:#794420; background:none; border:0; }
+.os-row .os-label { display:inline-flex; align-items:center; gap:.55rem; font-weight:650; color:#392b21; }
+.os-row strong.os-label { font-size:1.1rem; }
+.os-label::before { content:""; width:1.15rem; height:1.15rem; background:center/contain no-repeat url("../icons/windows.svg"); }
+.os-macOS::before { background-image:url("../icons/apple.svg"); }
+.os-row button.os-label { min-height:44px; padding:.45rem .95rem; border:1px solid #cbbdb4; border-radius:6px; }
+.os-row button.os-label:hover { border-color:#ad480d; color:#9c3c00; }
+.os-row .os-change { padding:.35rem 0; font-size:.94rem; text-decoration:underline; text-underline-offset:3px; }
+.os-row button:focus-visible { outline:2px solid #ad480d; outline-offset:3px; }
+@media print { .os-row button {display:none;} }

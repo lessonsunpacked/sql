@@ -169,7 +169,7 @@ function installVideoCards() {
         card.innerHTML = '<summary><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="13" fill="currentColor"/><path fill="white" d="M11 8.5v11l9-5.5z"/></svg><span></span><b></b><small></small></summary><div class="video-view"></div>';
         card.querySelector('span').textContent = kind;
         const platform = title.match(/\((macOS|Windows)\)$/);
-        card.querySelector('b').textContent = platform && item?.closest('.setup-step') ? platform[1] : title;
+        card.querySelector('b').textContent = title;
         card.querySelector('summary').setAttribute('aria-label', title + ' · ' + duration);
         card.querySelector('small').textContent = duration;
         const view = card.querySelector('.video-view');
@@ -185,6 +185,15 @@ function installVideoCards() {
                 link.replaceWith('Watch the video below');
             }
             paragraph.after(card);
+        }
+        const step = item?.closest('.setup-step');
+        if (step && platform) {
+            card.querySelector('b').textContent = 'Watch Video';
+            view.id = 'player-' + id;
+            card.querySelector('summary').setAttribute('aria-controls', view.id);
+            const media = item.closest('.platform-media');
+            if (media) media.after(view);
+            else step.append(view);
         }
         const transcript = document.getElementById('transcript-' + id);
         if (transcript) card.after(transcript.content.cloneNode(true));
