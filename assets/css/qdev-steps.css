@@ -1,0 +1,37 @@
+/* Step labels in the framework, roadmap, lessons and project. */
+.lesson-content .qtag b,
+.lesson-content .inquiry-letter,
+.tour #example .note[data-step]::before {
+  display:inline-grid;
+  place-items:center;
+  width:24px;
+  height:24px;
+  flex:none;
+  border-radius:50%;
+  background:#c84e00;
+  color:#fff;
+  font-size:14px;
+  font-weight:700;
+  line-height:1;
+  letter-spacing:normal;
+  vertical-align:middle;
+  print-color-adjust:exact;
+}
+.lesson-content .qtag,
+.lesson-content .inquiry-label {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:700;
+  color:var(--resource-heading);
+}
+.lesson-content .inquiry-list {
+  list-style:none;
+  padding-inline-start:0;
+}
+.lesson-content .inquiry-list li {margin:0 0 1rem;padding:0 0 0 34px}
+.lesson-content .inquiry-list .inquiry-label {margin:0 0 4px -34px}
+.lesson-content .method .inquiry-label {font-size:17px}
+.lesson-content .qV {background:var(--check);border-left-color:var(--header-orange)}
+.tour #inquiry .inquiry-label + p {margin-left:34px}
+@media(max-width:480px){.lesson-content .method ol{grid-template-columns:1fr}}
