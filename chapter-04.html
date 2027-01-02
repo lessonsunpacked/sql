@@ -30,8 +30,8 @@
 
 
 <p>In <a class="figure-reference" href="chapter-04.html#figure-4-1">Figure 4-1</a>, start by locating <code>students</code>, <code>enrollments</code>, and <code>sections</code>. A student record identifies a person. An enrollment records that person&#39;s registration in a section. A section identifies its catalog course and assigned instructor. The course identifies its department.</p>
-<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table style="min-width:520px">
+<colgroup><col style="width:22%"><col style="width:34%"><col style="width:44%"></colgroup><thead>
 <tr>
 <th><span style="display:inline-block; min-width:9rem">Table</span></th>
 <th>One row represents</th>
@@ -76,8 +76,8 @@
 <p>A <strong>field catalog</strong>, also called a data dictionary, records what each field means and how it is defined. The following catalog matches the installed Lakeview schema. “Required” means that <code>NULL</code> is not permitted. A PK is always required. An FK has the parent reference shown in the final column.</p>
 <p>Read one definition across before moving on. For <code>student_name</code>, <code>VARCHAR(80)</code> means text up to eighty characters, and “Yes” means a name must be supplied. For <code>email</code>, “No” means the value may be <code>NULL</code>. The remaining rows follow the same pattern.</p>
 <h3>Students</h3>
-<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table style="min-width:570px">
+<colgroup><col style="width:23%"><col style="width:21%"><col style="width:16%"><col style="width:40%"></colgroup><thead>
 <tr>
 <th>Field</th>
 <th>Type</th>
@@ -106,8 +106,8 @@
 </tbody></table></div>
 <p>A name describes a student but is not the identifier. Two people may have the same name. A missing email does not remove the student record.</p>
 <h3>Departments and instructors</h3>
-<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table style="min-width:680px">
+<colgroup><col style="width:34%"><col style="width:18%"><col style="width:15%"><col style="width:33%"></colgroup><thead>
 <tr>
 <th>Table and field</th>
 <th>Type</th>
@@ -142,8 +142,8 @@
 </tbody></table></div>
 <p>The dot in <code>departments.department_id</code> separates the table name from the column name. This <strong>qualified column name</strong> identifies a column unambiguously. It does not add a new field.</p>
 <h3>Courses</h3>
-<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table style="min-width:570px">
+<colgroup><col style="width:23%"><col style="width:21%"><col style="width:16%"><col style="width:40%"></colgroup><thead>
 <tr>
 <th>Field</th>
 <th>Type</th>
@@ -178,8 +178,8 @@
 </tbody></table></div>
 <p>A course title and its credits belong to the catalog course. They do not change simply because the college schedules another section.</p>
 <h3>Sections</h3>
-<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table style="min-width:570px">
+<colgroup><col style="width:23%"><col style="width:21%"><col style="width:16%"><col style="width:40%"></colgroup><thead>
 <tr>
 <th>Field</th>
 <th>Type</th>
@@ -220,8 +220,8 @@
 </tbody></table></div>
 <p>The combination (<code>course_id</code>, <code>term</code>, <code>section_number</code>) must also be unique. This alternate-key rule remains even though CRN is the selected PK. Another course or term may reuse section label <code>01</code>.</p>
 <h3>Enrollments</h3>
-<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table style="min-width:570px">
+<colgroup><col style="width:23%"><col style="width:21%"><col style="width:16%"><col style="width:40%"></colgroup><thead>
 <tr>
 <th>Field</th>
 <th>Type</th>
@@ -253,8 +253,8 @@
 <p><a id="references" style="display:block; scroll-margin-top:5rem"></a></p>
 <h2>4.3 Follow keys and references</h2>
 <p>A PK identifies a table&#39;s rows uniquely and cannot contain <code>NULL</code>. An FK refers to an identified record in another table. In this model, each FK refers to a PK:</p>
-<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table style="min-width:580px">
+<colgroup><col style="width:31%"><col style="width:33%"><col style="width:36%"></colgroup><thead>
 <tr>
 <th>FK in the child</th>
 <th>PK in the parent</th>
@@ -300,7 +300,7 @@
 
 <p>Use the endpoint guide in <a class="figure-reference" href="chapter-04.html#figure-4-2">Figure 4-2</a> to read the connections in <a class="figure-reference" href="chapter-04.html#figure-4-1">Figure 4-1</a>. To count enrollments for <strong>one student</strong>, look at the <code>enrollments</code> end of the line: the circle and foot mean zero or many. To count students required by <strong>one enrollment</strong>, look at the <code>students</code> end: the bars mean exactly one. Read the symbols nearest the table you are counting.</p>
 <div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<colgroup><col style="width:28%"><col style="width:37%"><col style="width:35%"></colgroup><thead>
 <tr>
 <th>Parent → child</th>
 <th>Children permitted for one parent</th>
@@ -567,7 +567,7 @@
 <p>This combined display is a view of related facts, not another stored table. <strong>One displayed row represents one of Maya&#39;s registrations.</strong> Later joins retrieve related facts using the same keys; this chapter requires no join syntax.</p>
 <h3>Distinguish missing information from absent participation</h3>
 <div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<colgroup><col style="width:42%"><col style="width:58%"></colgroup><thead>
 <tr>
 <th>Existing fact</th>
 <th>Interpretation</th>
@@ -601,7 +601,7 @@ Enrollment PK = (student_id, crn) together
 Section alternate key = (course_id, term, section_number)</code></pre></div><p>Bracket labels identify key roles; other documentation may use different conventions. Use the legend rather than assuming a key from color or field order.</p>
 <p>Before working with a table, establish four things:</p>
 <div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<colgroup><col style="width:38%"><col style="width:62%"></colgroup><thead>
 <tr>
 <th>Check</th>
 <th>Example</th>

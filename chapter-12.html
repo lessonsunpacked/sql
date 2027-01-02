@@ -22,7 +22,7 @@
 <p>In the administrator connection, check student 104 before creating the reader. Expect one registration in 10504 with a missing grade. If you see 10502 and C, complete Chapter 10 first. A permission denial is expected only at the labeled reader tests. Never submit your own password.</p>
 <p>Use two connections and two working files:</p>
 <div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<colgroup><col style="width:24%"><col style="width:33%"><col style="width:43%"></colgroup><thead>
 <tr>
 <th>Connection</th>
 <th>File</th>
@@ -69,7 +69,7 @@ TO 'lakeview_reader_demo'@'localhost';
 SHOW GRANTS FOR 'lakeview_reader_demo'@'localhost';</code></pre></div><div class="query-result" data-query-result="f681f6ff7590a474c6d9b55ff8c3b87157bf973ac2fcb92539734601a2dbacea-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:520px"><colgroup><col style="width:100.000000%"></colgroup><thead><tr><th scope="col"><code>Grants for lakeview_reader_demo@localhost</code></th></tr></thead><tbody><tr><td>GRANT USAGE ON *.* TO `lakeview_reader_demo`@`localhost`</td></tr><tr><td>GRANT SELECT ON `lakeview`.`courses` TO `lakeview_reader_demo`@`localhost`</td></tr></tbody></table></div></div><p>Find <code>SELECT</code> on <code>lakeview.courses</code>. The scope is one database table. No update or student-table permission has been added.</p>
 <p class="task-action">Now create the second SQLTools connection using the workflow from Chapter 1:</p>
 <div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<colgroup><col style="width:32%"><col style="width:68%"></colgroup><thead>
 <tr>
 <th>Setting</th>
 <th>Value</th>
@@ -137,7 +137,7 @@ FROM 'lakeview_reader_demo'@'localhost';
 SHOW GRANTS FOR 'lakeview_reader_demo'@'localhost';</code></pre></div><div class="query-result" data-query-result="3c5c902a98ca022c3971b51485b4d37e2a4fd8f263c957f57688a77a19430871-0-0"><div class="query-result-scroll table-scroll" role="region" aria-label="Query result" tabindex="0"><table class="query-result-table" style="min-width:520px"><colgroup><col style="width:100.000000%"></colgroup><thead><tr><th scope="col"><code>Grants for lakeview_reader_demo@localhost</code></th></tr></thead><tbody><tr><td>GRANT USAGE ON *.* TO `lakeview_reader_demo`@`localhost`</td></tr></tbody></table></div></div><p class="task-action">Disconnect and reconnect <strong>Practice Reader</strong> with <strong>Database</strong> still set to <code>lakeview</code>.</p>
 <p>A new connection specifying Lakeview is denied before it can run the course query. The reader account still exists, but the course-read grant that allowed access to this database has been removed.</p>
 <div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<colgroup><col style="width:42%"><col style="width:58%"></colgroup><thead>
 <tr>
 <th>Stage</th>
 <th>Observed outcome</th>

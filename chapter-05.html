@@ -24,7 +24,7 @@
 <h2>5.1 Structure and data are different</h2>
 <p>A <strong>SQL statement</strong> is a complete instruction sent to the DBMS. Statements in a script end with semicolons, which separate successive instructions. A <strong>script</strong> is a saved sequence of statements. Comments beginning with <code>-- </code> document the script and are not executed as instructions. SQL stands for Structured Query Language.</p>
 <div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<colgroup><col style="width:28%"><col style="width:32%"><col style="width:40%"></colgroup><thead>
 <tr>
 <th>Purpose</th>
 <th>Commands introduced here</th>
@@ -50,8 +50,8 @@
 <h3>Distinguish a result table from a completion message</h3>
 <p><code>SELECT</code> returns a <strong>result set</strong>: column headings and the rows found by the query. In these examples, <code>INSERT</code>, <code>UPDATE</code>, and <code>DELETE</code> change stored data but do not return a table showing the changed records. MySQL instead reports completion or an error; SQLTools can also show how many rows were affected. A separate <code>SELECT</code> reads the data so you can inspect the outcome.</p>
 <p>A statement&#39;s completion status and affected-row count describe its execution. The examples below distinguish successful changes from errors and from statements that match no rows. SQLTools may display these responses with different wording or in a different location.</p>
-<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table style="min-width:620px">
+<colgroup><col style="width:22%"><col style="width:24%"><col style="width:22%"><col style="width:32%"></colgroup><thead>
 <tr>
 <th>Situation</th>
 <th>Example status or output</th>
@@ -91,7 +91,7 @@
 <h2>5.2 Choose data types and constraints</h2>
 <p>A <strong>data type</strong> determines the kind of value a column stores. Section 3.3 explained how record meanings guide type choices, and Section 4.2 documented the installed Lakeview fields. The advisor table applies those ideas to the following fields:</p>
 <div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<colgroup><col style="width:22%"><col style="width:31%"><col style="width:47%"></colgroup><thead>
 <tr>
 <th>Type</th>
 <th>Example use</th>
@@ -119,8 +119,8 @@
 <h2>5.3 Create a disposable table</h2>
 <p>First, define where each advisor’s details will be stored. A <strong>disposable practice table</strong> is one created only for this exercise and removed at its end. It lets you practice structure changes while retaining the college’s registration records.</p>
 <section class="worked" aria-label="QDEV · Define a table"><div class="qcap">QDEV &nbsp; / &nbsp; Define a table</div><div class="qline qQ"><div class="qtag"><b aria-hidden="true">Q</b>Question</div><div>Where can we store advisor details without changing the six permanent tables?</div></div><div class="qline qD"><div class="qtag"><b aria-hidden="true">D</b>Data</div><div>Each row in <code>academic_advisors</code> represents one advisor. Use these four fields.</div></div>
-<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table style="min-width:570px">
+<colgroup><col style="width:25%"><col style="width:30%"><col style="width:45%"></colgroup><thead>
 <tr>
 <th>Field</th>
 <th>Definition</th>

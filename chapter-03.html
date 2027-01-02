@@ -64,8 +64,8 @@
 </tbody></table></div>
 <p>Read across Maya’s row. Her A belongs to 10501 and her B belongs to 10503. Leo already has a registration and is waiting for a grade. Nora has a student record and has yet to register. The full worksheet also carries the course title, class schedule, instructor, and department alongside each class.</p>
 <p>Registration staff reported three problems with this arrangement.</p>
-<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table style="min-width:460px">
+<colgroup><col style="width:27%"><col style="width:41%"><col style="width:32%"></colgroup><thead>
 <tr>
 <th>What the clerk tries to do</th>
 <th>What happens in the worksheet</th>
@@ -91,7 +91,7 @@
 <h3>How a database system would answer Maya</h3>
 <p>Lakeview is considering a database system so that the office can keep a course on file and record registrations independently. Four parts would work together when Maya calls.</p>
 <div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<colgroup><col style="width:29%"><col style="width:71%"></colgroup><thead>
 <tr>
 <th>Part</th>
 <th>Its role in the lookup</th>
@@ -122,7 +122,7 @@
 <h2>3.2 Identify entities, attributes, and instances</h2>
 <p>What does the office need to keep track of? Designers call the process of describing these things and their relationships <strong>data modeling</strong>. An <strong>entity</strong> is a person, place, thing, or event the office needs to distinguish and describe. An <strong>entity type</strong> names a category, such as Student. Maya Patel is one <strong>instance</strong> of Student. The facts we record about each student, such as a student ID, name, and email, are <strong>attributes</strong>.</p>
 <div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<colgroup><col style="width:23%"><col style="width:35%"><col style="width:42%"></colgroup><thead>
 <tr>
 <th>Entity type</th>
 <th>One instance at Lakeview</th>
@@ -172,7 +172,7 @@
 <p>The following types cover the fields you will encounter as you design Lakeview’s tables.</p>
 <aside class="callout chapter-resources media-block" aria-labelledby="media-_yja3nX6m9c"><p class="media-title" id="media-_yja3nX6m9c">Supplementary Video</p><div class="resource-groups"><div><ul role="list"><li><a href="https://youtu.be/_yja3nX6m9c">MySQL Data Types (supplement)</a></li></ul></div></div></aside>
 <div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<colgroup><col style="width:22%"><col style="width:36%"><col style="width:42%"></colgroup><thead>
 <tr>
 <th>Type</th>
 <th>Lakeview use</th>
@@ -321,7 +321,7 @@
 <h3>Identify a registration with a pair</h3>
 <p>Student <em>101</em> can appear in several registrations. CRN <em>10501</em> can also appear in several registrations because it contains several students. Neither identifier alone identifies one enrollment. Together, <strong>(<code>student_id</code>, <code>crn</code>)</strong> identify the registration, so the pair is one <strong>composite primary key</strong>.</p>
 <div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<colgroup><col style="width:36%"><col style="width:64%"></colgroup><thead>
 <tr>
 <th>Pair</th>
 <th>Registration identified</th>
@@ -353,7 +353,7 @@
 <p>Use this checklist as a preview. Start with the problems you can already spot. Sections 3.6–3.9 explain the normal forms. Then return here and justify each choice using one registration.</p>
 <p>We now have six related tables. Before accepting the design, we will check what one row describes and whether every fact belongs there. This process is called <strong>normalization</strong>. A check might uncover a reason to split a table and add another to the model. The number of tables by itself tells us little about the quality of the design.</p>
 <div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<colgroup><col style="width:32%"><col style="width:68%"></colgroup><thead>
 <tr>
 <th>Check</th>
 <th>Question to ask</th>
@@ -386,7 +386,7 @@
 <p>Suppose a clerk looks up Maya twice today, once for each of her classes. Both lookups use student ID 101. If her contact details have stayed the same, both should return the same email. Which field determines the email in those results?</p>
 <p>This rule is a <strong>functional dependency</strong>: a field or combination of fields determines another value. In <code>student_id</code> → <code>email</code>, read the arrow as “determines.” The left side is the <strong>determinant</strong>, and the right side is the <strong>dependent</strong> value. The table below applies that same reading to the other facts.</p>
 <div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<colgroup><col style="width:44%"><col style="width:56%"></colgroup><thead>
 <tr>
 <th>Dependency</th>
 <th>Meaning in this design</th>
@@ -571,8 +571,8 @@
 </tbody></table></div>
 <p><strong>After 2NF.</strong> The student name and email depend on student ID alone. The scheduled class details depend on CRN alone. Move the student facts to Student, keep the registration pair and its grade in Enrollment, and examine the remaining section facts. Section also has a candidate key made up of course ID, term, and section number. The course title and credits depend on course ID alone, so the course descriptions move to their own draft.</p>
 <p>The table below shows where each field belongs after the 2NF checks.</p>
-<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table style="min-width:530px">
+<colgroup><col style="width:25%"><col style="width:50%"><col style="width:25%"></colgroup><thead>
 <tr>
 <th>Table after the 2NF checks</th>
 <th>Complete fields</th>
@@ -612,7 +612,7 @@
 
 
 <div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<colgroup><col style="width:25%"><col style="width:75%"></colgroup><thead>
 <tr>
 <th>Final table</th>
 <th>Complete fields</th>
@@ -647,7 +647,7 @@
 <h2>3.10 Validate the design and preserve independent records</h2>
 <p>Follow Maya&#39;s original registration (101, 10501, A):</p>
 <div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<colgroup><col style="width:33%"><col style="width:30%"><col style="width:37%"></colgroup><thead>
 <tr>
 <th>Follow this identifier</th>
 <th>Record supplying the fact</th>
@@ -689,7 +689,7 @@
 <p>Also keep Nora&#39;s student record, catalog courses, scheduled sections, instructors, and departments from their independent source lists. A registration selection cannot produce a student who has never registered, nor an unrelated catalog course. Keeping such records is part of validating the information requirements.</p>
 <p>Try the three changes the registration office reported at the start.</p>
 <div class="table-scroll" role="region" aria-label="Data table" tabindex="0"><table>
-<thead>
+<colgroup><col style="width:32%"><col style="width:68%"></colgroup><thead>
 <tr>
 <th>Change</th>
 <th>What the clerk can now do</th>
