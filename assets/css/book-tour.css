@@ -68,3 +68,11 @@
 }
 @container(max-width:500px){.tour .grid{grid-template-columns:1fr}}
 @media print{.tour .grid article,.tour .scenes article,.tour .stage{break-inside:avoid}}
+
+/* Keep the worked example markers tied to the four inquiry steps. */
+.tour #example .note:before{content:attr(data-step)}
+.tour .res h2{font-size:1.2em;margin:0 0 .5em}
+.tour #inquiry caption{text-align:left;font-weight:600;padding-bottom:.5em}
+.tour #transfer summary{cursor:pointer;color:var(--link);font-weight:600}
+.tour #transfer details{padding:1em;background:var(--check);border-radius:.4em}
+.tour #example>h3{margin-top:.3em}
