@@ -462,3 +462,42 @@ input[type=checkbox] { accent-color:#ea580c; }
   display:flex; align-items:center; flex-wrap:wrap; column-gap:1.8rem;
 }
 .setup-step .platform-grid .transcript[open] {flex-basis:100%;}
+
+/* Reading flow. Keep internal spacing in figures, instructions and worked examples. */
+@media screen {
+  .lesson-content {
+    --gap-heading:16px;
+    --gap-paragraph:20px;
+    --gap-object:32px;
+    --gap-between-objects:40px;
+    --gap-subsection:48px;
+    --gap-section:64px;
+  }
+  :is(.lesson-content, .lesson-content.tour > section) > p + p:where(:not([class])) {
+    margin-top:var(--gap-paragraph);
+  }
+  .lesson-content > h2:not(:first-child,h1 + h2),
+  .lesson-content.tour > section:not(.worked,.callout) {
+    margin-top:var(--gap-section);
+  }
+  :is(.lesson-content, .lesson-content.tour > section) > h3:not(:first-child,h2 + h3) {
+    margin-top:var(--gap-subsection);
+  }
+  :is(.lesson-content, .lesson-content.tour > section) > :is(h2,h3,h4) {
+    margin-bottom:var(--gap-heading);
+  }
+  :is(.lesson-content, .lesson-content.tour > section) > :is(figure.book-figure,table,.table-scroll,.query-result,.query-error,.worked,.method,.callout,blockquote) {
+    margin-block:var(--gap-object);
+  }
+  :is(.lesson-content, .lesson-content.tour > section) > :is(figure.book-figure,table,.table-scroll,.query-result) + :is(figure.book-figure,table,.table-scroll,.query-result) {
+    margin-top:var(--gap-between-objects);
+  }
+  :is(.lesson-content, .lesson-content.tour > section) > :is(h2,h3,h4) + :is(figure.book-figure,table,.table-scroll,.query-result,.worked,.method,.callout,blockquote,.code-block,details,ul,ol) {
+    margin-top:var(--gap-heading);
+  }
+  :is(.lesson-content, .lesson-content.tour > section) > .code-block + :is(.query-result,.query-error,.table-scroll) {
+    margin-top:var(--gap-heading);
+  }
+  .lesson-content > .task-action + .code-block { margin-top:12px; }
+  .lesson-content .book-figure figcaption { margin-top:12px; }
+}
