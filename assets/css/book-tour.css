@@ -8,10 +8,10 @@
 .tour .res h3{margin:0 0 6px;font-size:18px}
 .tour .res p,.tour .solution p,.tour .intro6 p{margin:4px 0}
 .tour .guide-links{margin:32px 0 0}
-.tour .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 18px}
+.tour .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 32px}
 .tour .grid article{display:flex;flex-direction:column;border-top:2px solid var(--header-orange);padding-top:12px}
-.tour .grid h3{font-size:18px;margin:6px 0}
-.tour .grid p{font-size:15px}
+.tour .grid h3{font-size:16px;line-height:1.35;margin:6px 0}
+.tour .grid p{font-size:14px;line-height:1.5}
 .tour .grid article>a{margin-top:auto}
 .tour .grid img{width:100%;max-width:100%;height:auto;aspect-ratio:2/1;object-fit:contain;margin:0}
 .tour .stage{background:var(--check);padding:24px 3% 16px;border-radius:10px}
@@ -54,7 +54,7 @@
 .tour .flow em{font-style:normal}
 .tour .scenes article>a:last-child{color:var(--link)}
 @container(max-width:740px){
- .tour .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tour .grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
  .tour .leaf{padding:12px;font-size:14px}
  .tour .leaf pre code{font-size:12px}
  .tour .leaf .copy-code{position:static;margin-bottom:5px}
