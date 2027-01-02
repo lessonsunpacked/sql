@@ -14,6 +14,8 @@
 .tour .grid p{font-size:14px;line-height:1.5}
 .tour .grid article>a{margin-top:auto}
 .tour .grid img{width:100%;max-width:100%;height:auto;aspect-ratio:2/1;object-fit:contain;margin:0}
+/* The full-size PNG padding squeezes the diagram in a thumbnail. */
+.tour #chapters .grid img[src$=".png"]{box-sizing:border-box;padding:0 6%}
 .tour .stage{background:var(--check);padding:24px 3% 16px;border-radius:10px}
 .tour .spread{display:grid;grid-template-columns:minmax(0,60%) minmax(0,32%);gap:8%}
 .tour .leaf{background:white;border-radius:5px;padding:18px;box-shadow:0 3px 14px #53372313;align-self:start;font-size:15px}
