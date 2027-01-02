@@ -52,32 +52,33 @@ if (viewer) {
 const largeImage = viewer.querySelector('img');
 const closeImage = viewer.querySelector('.close-image');
 const originalImage = viewer.querySelector('.open-original');
-const zoomImage = viewer.querySelector('.zoom-image');
+const stage = viewer.querySelector('.image-stage');
+const sizeButtons = viewer.querySelectorAll('[data-mode]');
 const imageStatus = viewer.querySelector('.image-status');
 let imageTrigger;
-let actualSize = false;
-function setImageSize() {
-    largeImage.style.width = actualSize ? largeImage.naturalWidth + 'px' : 'calc(100% - 20px)';
-    zoomImage.textContent = actualSize ? 'Fit to window' : 'Actual size';
+function setImageSize(mode) {
+    stage.classList.toggle('actual', mode === 'actual');
+    sizeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
+    stage.scrollTo(0, 0);
 }
-largeImage.addEventListener('load', function () {
+sizeButtons.forEach(button => button.addEventListener('click', () => setImageSize(button.dataset.mode)));
+function showIllustration() {
     imageStatus.hidden = true;
     largeImage.hidden = false;
-    zoomImage.disabled = false;
-    setImageSize();
-});
+    sizeButtons.forEach(button => button.disabled = false);
+}
+largeImage.addEventListener('load', showIllustration);
 largeImage.addEventListener('error', function () {
     largeImage.hidden = true;
     imageStatus.hidden = false;
-    imageStatus.textContent = 'The illustration could not be loaded. Try opening the original image.';
+    imageStatus.textContent = 'The illustration could not be loaded. Select Open in a Browser to try again.';
 });
 function openImage(image, event) {
     if (!viewer.showModal) return;
     event.preventDefault();
     imageTrigger = image.closest('a') || image;
-    actualSize = false;
-    zoomImage.disabled = true;
-    zoomImage.textContent = 'Actual size';
+    setImageSize('fit');
+    sizeButtons.forEach(button => button.disabled = true);
     imageStatus.textContent = 'Loading illustration…';
     imageStatus.hidden = false;
     largeImage.hidden = true;
@@ -85,15 +86,7 @@ function openImage(image, event) {
     largeImage.alt = image.alt;
     largeImage.src = originalImage.href;
     viewer.showModal();
-    viewer.scrollTop = 0;
-    viewer.scrollLeft = 0;
-    // A previously loaded source may be available immediately from the cache.
-    if (largeImage.complete && largeImage.naturalWidth) {
-        imageStatus.hidden = true;
-        largeImage.hidden = false;
-        zoomImage.disabled = false;
-        setImageSize();
-    }
+    if (largeImage.complete && largeImage.naturalWidth) showIllustration();
 }
 document.querySelectorAll('.lesson-content img').forEach(function (image) {
     image.addEventListener('click', function (event) { openImage(image, event); });
@@ -109,10 +102,6 @@ document.querySelectorAll('.lesson-content img').forEach(function (image) {
             if (event.key === 'Enter' || event.key === ' ') openImage(image, event);
         });
     }
-});
-zoomImage.addEventListener('click', function () {
-    actualSize = !actualSize;
-    setImageSize();
 });
 closeImage.addEventListener('click', function () { viewer.close(); });
 viewer.addEventListener('close', function () {
